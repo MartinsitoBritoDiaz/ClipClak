@@ -53,5 +53,5 @@ Las carpetas `1_GRABACIONES` … `7_MEMES` se llenan solas. No se suben al repo:
 
 ## Para desarrollar
 - Node 22.18+ (corre TypeScript directo). `npm install`, `npm run tipos`, `npm test`.
-- Capturas: `node scripts/capturas.mjs` (con el panel encendido).
+- Capturas: `node scripts/capturas.mjs` · Auditoría móvil/iPad (errores JS, botones < 44 px, texto < 12 px): `node scripts/auditar-dashboard.mjs` (con el panel encendido).
 - Contexto completo del proyecto: `.claude/agents/casa-clips.md`.

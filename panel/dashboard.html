@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Clips"><meta name="theme-color" content="#0B0D12"><link rel="apple-touch-icon" href="/logo">
 <title>No Corre a Na’ · Dashboard</title>
 <meta name="theme-color" content="#0A0E1F">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
@@ -316,6 +317,96 @@ h2 .n{font:500 12px 'Poppins',sans-serif;background:#1B2030;color:#9BA2B5}
 @media(max-width:820px){.vz-cuerpo{grid-template-columns:1fr;grid-template-rows:minmax(0,42vh) minmax(0,1fr);overflow:auto}.vz-lado{border-left:0;border-top:1px solid var(--linea)}.vz-medio{padding:10px}.vz-top{padding:8px 12px}}
 </style>
 <script>if(/[?&]demo=1/.test(location.search)){document.head.insertAdjacentHTML('beforeend','<style>video,img:not(.logo-fijo),canvas{filter:blur(16px) saturate(.8)}</style>')}</script>
+<style id="mejoras">
+/* ===== mejoras móvil / iPad (docs/ANALISIS_HEURISTICO.md) ===== */
+:root{--toque:44px}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+/* 1) objetivos táctiles ≥44 px y texto ≥12 px (con tacto o pantalla chica) */
+.estpub,.chip,.clip .intro,.meme .tag,.tl-card .tg,.estado .pill,.rank .it b{font-size:12px}
+.clip .meta,.tl-card .tx small,.tl-hora small,.meta{font-size:12px}
+@media (pointer:coarse),(max-width:900px){
+  .btn,.btn.s,.fil,.det summary,.tabs button,.rank .it{min-height:var(--toque)}
+  .btn.s{padding:0 14px;font-size:13px}
+  .red{min-height:var(--toque);display:inline-flex;align-items:center;padding:0 14px;font-size:13px;cursor:pointer}
+  .sel{width:var(--toque);height:var(--toque);border-radius:12px}.sel input{width:24px;height:24px}
+  .tl-card .bt .btn,.cth .cb button{min-width:var(--toque);min-height:var(--toque)}
+  .minis .mn{width:72px}
+  .redes{gap:8px}
+}
+.valor{display:inline-flex;align-items:center;gap:4px;border:0;font:700 12px 'Poppins',sans-serif;padding:4px 10px;border-radius:999px;min-height:0}
+.valor-b{min-height:44px;background:none;border:0;padding:0 2px;cursor:pointer;display:inline-flex;align-items:center}.valor-b .valor{cursor:pointer}
+.valor.pend{animation:sk-t 1.2s infinite}@keyframes sk-t{50%{opacity:.45}}
+/* 2) estado del grabador siempre a la vista */
+#estadoBar{position:sticky;top:0;z-index:22;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;margin:-24px -40px 18px;background:rgba(11,13,18,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--linea);font-size:12px;color:#B4BACB}
+#estadoBar b{color:#fff;font-weight:600}#estadoBar .btn{min-height:36px}
+#estadoBar.mal{background:rgba(224,16,47,.18);border-color:#E0102F;color:#fff}
+#estadoBar .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}#estadoBar .dot.warn{background:var(--amarillo)}#estadoBar.mal .dot{background:#FF5C6F}
+/* 3) hoja (sheet) para detalles: nada depende de pasar el mouse */
+#hoja{position:fixed;inset:0;z-index:60;display:none;background:rgba(5,6,9,.62)}#hoja.on{display:block}
+#hoja .h{position:absolute;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:84vh;overflow:auto;background:#10131A;border:1px solid var(--linea);border-radius:20px 20px 0 0;padding:14px 18px calc(24px + env(safe-area-inset-bottom))}
+#hoja .h h3{margin:6px 0 4px;font:600 18px 'Poppins',sans-serif}
+.hv-n{font:700 44px/1 'Poppins',sans-serif}.hv-e{font-size:14px;margin:4px 0 14px}
+.hv-f{display:grid;grid-template-columns:130px 1fr 40px;gap:8px;align-items:center;font-size:13px;margin:6px 0}.hv-f i{display:block;height:8px;border-radius:4px;background:#1B2030;overflow:hidden}.hv-f i u{display:block;height:100%;background:var(--azul)}
+.hv-r{margin:10px 0;padding-left:18px;font-size:14px;line-height:1.6}
+#toastA{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:70;display:none;align-items:center;gap:12px;background:#E8EAF0;color:#0B0D12;border-radius:12px;padding:6px 8px 6px 16px;font-weight:600;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#toastA.on{display:flex}#toastA button{min-height:40px;border:0;border-radius:9px;background:#0B0D12;color:#fff;padding:0 14px;font:600 13px 'Poppins',sans-serif;cursor:pointer}
+/* 4) Resumen: qué hacer ahora */
+.hacer{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.hc{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:14px 16px}
+.hc b{display:block;font-weight:600;font-size:15px}.hc span{font-size:13px;color:#9BA2B5}.hc.mal{border-color:#E0102F;background:rgba(224,16,47,.12)}.hc.ok{border-color:rgba(52,199,123,.4)}
+.kpi-mas{grid-column:1/-1}.kpi-mas summary{cursor:pointer;color:var(--humo);font-size:13px;min-height:44px;display:flex;align-items:center}.kpi-mas .kpis{margin-top:6px}
+/* 5) cola */
+.tl-aviso div{line-height:1.5}.tl-card .err{color:#FF8A80;font-size:13px}
+.tl h2 .btn{margin-left:auto}.tl h2{display:flex;align-items:center;gap:8px}
+/* 6) carga con esqueleto */
+.sk{height:84px;border-radius:14px;margin:10px 0;background:linear-gradient(90deg,#10131A,#1B1F2B,#10131A);background-size:200% 100%;animation:sk 1.2s linear infinite}@keyframes sk{to{background-position:-200% 0}}
+/* 7) navegación: barra lateral desde 768 px (iPad), barra inferior en teléfono */
+#bnav{display:none}
+@media (min-width:768px) and (max-width:900px){
+  .side{position:sticky;transform:none;width:208px;padding:20px 10px}.veil{display:none!important}.ib{display:none}
+  .wrap{padding:18px 22px 56px}#estadoBar{margin:-18px -22px 16px}
+}
+@media (max-width:767px){
+  #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:28;background:rgba(11,13,18,.95);backdrop-filter:blur(12px);border-top:1px solid var(--linea);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  #bnav button{flex:1;min-height:52px;background:none;border:0;color:#9BA2B5;font:500 12px 'Poppins',sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;position:relative;cursor:pointer}
+  #bnav button.on{color:#fff;background:#171C2B}#bnav svg{width:22px;height:22px}
+  #bnav .pt{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--azul);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 4px}
+  .topbar .ib{display:none}
+  .wrap{padding:0 14px calc(88px + env(safe-area-inset-bottom))}
+  #estadoBar{margin:0 -14px 12px;padding:8px 14px}
+  .topbar{padding-top:6px}
+  #selBar{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+  #toastA{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+/* 8) Clips: el primer clip se ve sin tanto scroll */
+@media (max-width:900px){
+  .rank{padding:10px 12px}.rank h4{margin:0 0 6px}
+  .rank .fila{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;margin-bottom:6px;-webkit-overflow-scrolling:touch}
+  .rank .it{flex:none;scroll-snap-align:start;max-width:78vw}.rank .it span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rank>.meta{display:none}
+  .pubbox>span[style*="flex-basis"],.pubbox .pill:nth-of-type(n+2),#probarMeta{display:none}
+  #subt{display:none}
+  #vistaClips>h2{margin:14px 0 8px}
+  /* memes: filtros en filas deslizables */
+  #filPart,#filEmo{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+  #filPart .fil,#filEmo .fil{flex:none}
+}
+/* 9) iPad horizontal: lista + detalle (el visor se acopla a la derecha) */
+@media (min-width:1000px){
+  body.visor-on .main{margin-right:min(46vw,640px)}
+  .visor.on{inset:0 0 0 auto;width:min(46vw,640px);border-left:1px solid var(--linea)}
+  .visor.on .vz-cuerpo{grid-template-columns:1fr;grid-template-rows:minmax(0,46vh) minmax(0,1fr);overflow:auto}
+}
+small,.rec .e,.fuente .tipo,#bnav .pt,.pill{font-size:12px!important}.minis .mn i{font-size:12px}.minis .mn{min-height:128px}
+@media (pointer:coarse),(max-width:900px){
+  .ctrl .btn,.sidefoot .btn,.pubbox .btn{min-height:var(--toque)}
+  input:not([type=checkbox]):not([type=radio]),select{min-height:var(--toque)}
+  .sel input{appearance:none;-webkit-appearance:none;width:100%;height:100%;margin:0;border-radius:12px;background:transparent;cursor:pointer}
+  .sel input:checked{background:var(--azul) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/26px no-repeat}
+  .chk{min-height:var(--toque);display:flex;align-items:center;gap:10px}
+}
+</style>
 </head><body><div class="shell">
 <aside class="side" id="side">
   <div class="brand"><svg class="logo" viewBox="0 0 228 164" aria-hidden="true"><path d="M32 4H188A28 28 0 0 1 216 32V96A28 28 0 0 1 188 124H90L36 154L50 124H32A28 28 0 0 1 4 96V32A28 28 0 0 1 32 4Z" transform="translate(8 8)" fill="#2F5BFF" stroke="#2F5BFF" stroke-width="6" stroke-linejoin="round"/><path d="M32 4H188A28 28 0 0 1 216 32V96A28 28 0 0 1 188 124H90L36 154L50 124H32A28 28 0 0 1 4 96V32A28 28 0 0 1 32 4Z" fill="#E0102F" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><text x="110" y="58" text-anchor="middle" fill="#fff" style="font:italic 900 34px Archivo;font-stretch:80%">NO CORRE</text><text x="110" y="104" text-anchor="middle" fill="#fff" style="font:italic 900 50px Archivo;font-stretch:112%">A NA’</text></svg><div><b>No Corre a Na’</b><span>Panel de clips</span></div></div>
@@ -335,7 +426,11 @@ h2 .n{font:500 12px 'Poppins',sans-serif;background:#1B2030;color:#9BA2B5}
   </div>
 </aside>
 <div class="veil" id="veil"></div>
+<nav id="bnav" aria-label="Secciones"><button data-t="resumen" aria-label="Resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Resumen</button><button data-t="clips" aria-label="Clips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Clips</button><button data-t="cola" aria-label="Cola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Cola<span class="pt" id="bnCola" style="display:none"></span></button><button data-t="memes" aria-label="Memes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01"/></svg>Memes</button><button data-t="mas" aria-label="Más"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>Más</button></nav>
+<div id="hoja"><div class="h"></div></div><div id="toastA"><span id="toastAt"></span><button id="toastAb"></button></div>
+
 <main class="main"><div class="wrap">
+<div id="estadoBar" role="status" aria-live="polite">Conectando…</div>
 <div class="topbar"><button class="ib" id="menuBtn" aria-label="Abrir menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><h1 id="titulo">Clips</h1><p id="subt"></p></div></div>
 <div class="ios" id="avisoIos">📲 <b>Para guardar directo en Fotos</b> hay que activar la conexión segura (una sola vez, 3 pasos). <a href="/certificado">Activar ahora</a></div>
 <div class="modal" id="modalTel"><div class="box"><h2 style="margin:0">Abrir en el teléfono</h2><div style="color:#8A93B8;font-size:14px">Conecta el teléfono a la <b>misma wifi</b> que este Mac y escanea el código con la cámara.</div><div class="qr" id="qr"></div><input id="urlTel" readonly><div style="color:#8A93B8;font-size:12px">El enlace trae una clave: no lo compartas fuera de tu casa.</div><div id="telExtra" style="color:#8A93B8;font-size:12px;word-break:break-all"></div><button class="btn" id="cerrarTel">Cerrar</button></div></div>
@@ -343,6 +438,7 @@ h2 .n{font:500 12px 'Poppins',sans-serif;background:#1B2030;color:#9BA2B5}
 <div class="visor" id="visor" aria-hidden="true"><div class="vz-top"><button class="vzb" id="vzCerrar" aria-label="Cerrar">✕</button><div class="vz-tit" id="vzTit"></div><div class="vz-nav"><button class="vzb" id="vzPrev" aria-label="Anterior">‹</button><button class="vzb" id="vzNext" aria-label="Siguiente">›</button></div></div>
 <div class="vz-cuerpo"><div class="vz-medio" id="vzMedio"></div><div class="vz-lado" id="vzLado"></div></div></div>
 <div id="vistaResumen" style="display:none">
+<div class="hacer" id="hacer"></div>
 <div id="alertas"></div>
 <div class="kpis" id="kpis"></div>
 <h2>Creando ahora <span class="n" id="nCreando">0</span></h2>
@@ -385,8 +481,8 @@ h2 .n{font:500 12px 'Poppins',sans-serif;background:#1B2030;color:#9BA2B5}
   <h2>Fuentes <span class="n" id="nFuentes">1</span></h2>
   <div class="fuentes" id="fuentes"></div>
 </div>
-<div id="vistaCola" style="display:none"><div id="colaBox">Cargando…</div></div>
-<div id="vistaRendimiento" class="rend" style="display:none"><div id="rendBox">Cargando…</div></div>
+<div id="vistaCola" style="display:none"><div id="colaBox"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
+<div id="vistaRendimiento" class="rend" style="display:none"><div id="rendBox"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div>
 <div id="vistaTrivias" style="display:none">
   <div class="aviso"><b>Trivias e interacciones</b> con las fotos de los participantes y el logo. Toca una idea y se crea la imagen; abajo la mandas a la cola, a una hora exacta o la subes ya. Revisa cada una antes de subirla.</div>
   <div class="mbar"><button class="btn p" id="trTanda">✨ Crear 5 distintas</button></div>
@@ -453,15 +549,17 @@ function pintarControl(g) {
     : `${B('pausar', '⏸ Pausar grabación y clips', 'pausa')}${B('pausar_clips', '⏸ Solo pausar clips', 'pausa')}`;
 }
 function pintar(d) {
-  pintarControl(d.grabacion);
+  pintarControl(d.grabacion); pintarBarra(d.grabacion);
   const g = d.grabacion, e = ETQ[g.estado] || [g.estado, ''];
   $('#estado').innerHTML = `<span class="pill"><span class="dot ${e[1]}"></span>${esc(e[0])}</span>` +
     (g.calidad ? `<span class="pill mono">graba ${esc(g.calidad)} → clips ${esc(g.hq || '')}</span>` : '') +
     `<span class="pill mono">${g.libreGB ?? '—'} GB libres</span><span class="pill mono">señal ${hace(g.actualizado)}</span>`;
   $('#alertas').innerHTML = (g.alertas || []).map((a) => `<div class="alerta">${esc(a)}</div>`).join('');
   const k = d.kpis;
-  $('#kpis').innerHTML = [[k.clipsHoy, 'clips hoy'], [k.clips, 'clips en total'], [k.subidos, 'ya subidos'], [k.momentosNuevos, 'momentos sin revisar'], [g.horas + ' h', 'grabadas (ventana)'], [g.trozoActual ? (g.trozoActual || '').slice(9, 11) + ':' + (g.trozoActual || '').slice(11, 13) : '—', 'trozo actual']]
-    .map(([v, t]) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('');
+  { const pcola = ((d.publicacion || {}).cola || []).filter((x) => x.estado === 'pendiente').length;
+    const K = (v, t) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(t)}</span></div>`;
+    $('#kpis').innerHTML = K(k.clipsHoy, 'clips hoy') + K(k.subidos, 'ya subidos') + K(pcola, 'en cola') +
+      `<details class="kpi-mas"><summary>Más números</summary><div class="kpis">${K(k.clips, 'clips en total')}${K(k.momentosNuevos, 'momentos por revisar')}${K(g.horas + ' h', 'grabadas (ventana de 24 h)')}${K(g.trozoActual ? (g.trozoActual || '').slice(9, 11) + ':' + (g.trozoActual || '').slice(11, 13) : '—', 'trozo que se está grabando')}</div></details>`; }
 
   // creando ahora
   $('#nCreando').textContent = d.creando.length;
@@ -499,7 +597,7 @@ function pintar(d) {
         const { st, principal, ahora, estado } = botonesClip(c, P0);
         return `<div class="clip ${nuevos.has(c.id) ? 'nuevo' : ''}" data-id="${esc(c.id)}">
         ${c.archivo ? `<video controls preload="none" playsinline ${c.cuadro ? `poster="${f(c.cuadro)}"` : ''} src="${f(c.archivo)}#t=0.1"></video>` : ''}
-        <div class="c"><div class="redes">${valorChip(c)}${c.fuente ? `<span class="estpub fuente">${esc(c.fuente.nombre)}</span>` : ''}${c.origen && c.origen.hq === false ? '<span class="estpub error" title="Salió de la grabación de 360p: se ve borroso">baja calidad (360p)</span>' : ''}${c.intro ? `<span class="intro">${esc(c.intro)}</span>` : ''}${estado}</div>
+        <div class="c"><div class="redes">${valorChip(c)}${c.fuente ? `<span class="estpub fuente">${esc(c.fuente.nombre)}</span>` : ''}${c.origen && c.origen.hq === false ? '<span class="estpub error" title="Salió de la grabación de 360p: se ve borroso">baja calidad (360p)</span>' : ''}${estado}</div>
         <div class="tit">${esc(c.titulo || c.id)}</div>
         <div class="meta">${esc(c.id)} · ${dur(c.duracion)} · ${esc(c.fuente && c.fuente.tipo !== 'live' ? (c.hora || '') : horaRD(c.ts))} · ${c.mb} MB<br>${etiquetaBorra(c)}</div>
         ${principal}
@@ -518,6 +616,7 @@ function pintar(d) {
   }
 
   pintarRanking(clipsVis);
+  pintarHacer(d);
   vzRefrescar();
   // publicación
   const P = d.publicacion || {}, pc = P.cola || [];
@@ -528,7 +627,7 @@ function pintar(d) {
   $('#pub').innerHTML = `<div class="pubbox"><span class="dot ${P.configurado ? 'on' : 'warn'}" style="animation:none;background:${P.configurado ? 'var(--ok)' : 'var(--amarillo)'}"></span><span class="modo">${esc(modo)}</span>
     <span class="pill">${pend} en cola</span><span class="pill">${pc.filter((x) => x.estado === 'publicando').length} publicando</span><span class="pill">${pc.filter((x) => x.estado === 'publicado').length} publicados</span>
     ${P.automatico && P.configurado ? `<span class="pill">1 cada ${P.cadaMin} min${P.horario && P.horario !== '00-24' ? ' · ' + esc(P.horario) + ' h' : ' · a cualquier hora'}${prox && pend ? ' · próximo ' + prox : ''}</span>` : ''}
-    <span style="color:#8B92A5;font-size:13px;flex-basis:100%">${!P.configurado ? `Falta conectar Instagram: llena <code>.env</code> (falta: ${esc((P.faltan || []).join(', ') || 'una red')}). Guía: CONECTAR_META.md.` : P.automatico ? 'Toca «Programar en cola» en un clip y sale solo. «Publicar ahora» lo sube al instante.' : 'Toca «Publicar en Instagram» en un clip: sale en tu cuenta en 1–3 min. Nada se publica sin tocar ese botón.'}</span>
+    <span style="color:#8B92A5;font-size:13px;flex-basis:100%">${!P.configurado ? `Falta conectar Instagram: llena <code>.env</code> (falta: ${esc((P.faltan || []).join(', ') || 'una red')}). Guía: CONECTAR_META.md.` : P.automatico ? 'Toca «Programar» en un clip y sale solo. «Publicar ya» lo sube al instante.' : 'Toca «Publicar en Instagram» en un clip: sale en tu cuenta en 1–3 min. Nada se publica sin tocar ese botón.'}</span>
     ${P.configurado ? '<button class="btn s" id="probarMeta">Probar conexión</button>' : ''}</div>`;
 
   // actividad reciente
@@ -542,11 +641,11 @@ function pintar(d) {
 function botonesClip(c, P0) {
         const st = c.pub && c.pub.estado, puede = P0.configurado;
         const enlaces = Object.entries(c.enlaces || {}).filter(([, u]) => u).map(([r, u]) => `<a class="btn ok grande" href="${esc(u)}" target="_blank" rel="noopener">Ver en ${esc(r)} ↗</a>`).join('');
-        // acción principal: con la cola automática encendida es «Programar en cola»; sin ella, publicar. «Publicar ahora» es la segunda opción
+        // acción principal: con la cola automática encendida es «Programar»; sin ella, publicar. «Publicar ya» es la segunda opción
         const principal = !puede ? '' : st === 'publicado' ? enlaces : st === 'publicando' ? '' : st === 'pendiente' ? '<button class="btn ok grande" data-pub="quitar" title="Sale solo; toca para sacarlo de la cola">En cola · quitar</button>'
           : st === 'error' ? '<button class="btn p grande" data-pub="publicar">Reintentar publicación</button>'
-          : P0.automatico ? `<button class="btn p grande" data-pub="aprobar" title="Sale solo, 1 cada ${P0.cadaMin || 50} min">Programar en cola</button>` : '<button class="btn p grande" data-pub="publicar" title="Lo sube a Instagram ya">Publicar en Instagram</button>';
-        const ahora = puede && P0.automatico && (!st || st === 'pendiente') ? '<button class="btn s" data-pub="publicar" title="Lo sube a Instagram ya, sin esperar la cola">Publicar ahora</button>' : '';
+          : P0.automatico ? `<button class="btn p grande" data-pub="aprobar" title="Sale solo, 1 cada ${P0.cadaMin || 50} min">Programar</button>` : '<button class="btn p grande" data-pub="publicar" title="Lo sube a Instagram ya">Publicar en Instagram</button>';
+        const ahora = puede && P0.automatico && (!st || st === 'pendiente') ? '<button class="btn s" data-pub="publicar" title="Lo sube a Instagram ya, sin esperar la cola">Publicar ya</button>' : '';
         const estado = c.pub ? `<span class="estpub ${esc(st)}">${esc({ pendiente: 'en cola · sale solo', publicando: (c.pub.paso || 'publicando…'), publicado: 'publicado', error: 'error al publicar' }[st] || st)}</span>` : '';
   return { st, principal, ahora, estado };
 }
@@ -712,8 +811,8 @@ function botonesImg(pub) {
   const principal = st === 'publicado' ? (pub.enlace ? `<a class="btn ok grande" href="${esc(pub.enlace)}" target="_blank" rel="noopener">Ver en Instagram ↗</a>` : '<span class="estpub publicado">publicado</span>')
     : st === 'publicando' ? `<span class="estpub publicando">${esc(pub.paso || 'publicando…')}</span>`
     : st === 'pendiente' ? `<button class="btn ok grande" data-img="quitar" title="Toca para sacarla de la cola">En cola${pub.programado ? ' · sale ' + horaCorta(pub.programado) : ''} · quitar</button>`
-    : st === 'error' ? '<button class="btn p grande" data-img="publicar">Reintentar</button>' : `<button class="btn p grande" data-img="aprobar" title="Sale sola, 1 imagen cada ${IMG_CADA} min">Programar en cola</button>`;
-  const ahora = !st || st === 'pendiente' ? '<button class="btn s" data-img="publicar" title="La sube a Instagram ya">Subir ya</button>' + (!st ? '<button class="btn s" data-img="hora" title="Sale a la hora que elijas">🕘 A una hora</button>' : '') : '';
+    : st === 'error' ? '<button class="btn p grande" data-img="publicar">Reintentar</button>' : `<button class="btn p grande" data-img="aprobar" title="Sale sola, 1 imagen cada ${IMG_CADA} min">Programar</button>`;
+  const ahora = !st || st === 'pendiente' ? '<button class="btn s" data-img="publicar" title="La sube a Instagram ya">Publicar ya</button>' + (!st ? '<button class="btn s" data-img="hora" title="Sale a la hora que elijas">🕘 Elegir hora</button>' : '') : '';
   return { principal, ahora, error: st === 'error' && pub.error ? `<div class="meta" style="color:#FF8A80">${esc(pub.error)}</div>` : '' };
 }
 let MEMES = [], FIL = { part: '', emo: '', ocultarUsados: false }, firmaMemes = '';
@@ -892,17 +991,18 @@ function vzPintarCarrusel() {
   $('#vzLado').innerHTML = `<div style="display:flex;flex-direction:column;gap:14px"><h3>Recap de la casa (carrusel)</h3>
     <div class="vz-cnt">Una sola publicación con ${SEL.length} fotos. La primera es la portada: muévelas con ‹ ›. De 2 a 10 fotos.</div>
     <h3>Descripción</h3><textarea id="vzDesc" rows="8" maxlength="2200">${esc(desc)}</textarea>
-    <button class="btn p grande" data-car="aprobar" ${SEL.length < 2 ? 'disabled' : ''} title="Sale sola, en la fila de imágenes (1 cada ${IMG_CADA} min)">Programar en cola</button>
-    <div class="acc"><button class="btn s" data-car="publicar" ${SEL.length < 2 ? 'disabled' : ''}>Subir ya</button><button class="btn s" data-car="limpiar">Quitar todas</button></div>
+    <button class="btn p grande" data-car="aprobar" ${SEL.length < 2 ? 'disabled' : ''} title="Sale sola, en la fila de imágenes (1 cada ${IMG_CADA} min)">Programar</button>
+    <div class="acc"><button class="btn s" data-car="publicar" ${SEL.length < 2 ? 'disabled' : ''}>Publicar ya</button><button class="btn s" data-car="limpiar">Quitar todas</button></div>
     <div class="vz-cnt">${IMG_LISTA ? '' : '<span style="color:#F2C14E">Faltan los datos de Cloudinary en .env para poder subirlas.</span>'}</div></div>`;
 }
 
+const NIVEL = (p) => p >= 68 ? ['alto', 'Alta'] : p >= 58 ? ['medio', 'Media'] : ['bajo', 'Baja'];
 function valorChip(c) {
   const v = c.valor;
-  if (!v) return '<span class="valor pend" title="Calculando la puntuación…">…</span>';
+  if (!v) return '<span class="valor pend">Calculando…</span>';
   if (v.puntos == null) return '';
-  const k = v.puntos >= 68 ? 'alto' : v.puntos >= 58 ? 'medio' : 'bajo';
-  return `<span class="valor ${k}" title="${esc((v.razones || []).join(' · ') || 'Cuánto creo que va a gustar')}">🔥 ${v.puntos}</span>`;
+  const [k, nom] = NIVEL(v.puntos);
+  return `<button class="valor-b" data-valor="${esc(c.id)}" aria-label="Puntuación ${v.puntos}, ${nom}. Toca para ver por qué"><span class="valor ${k}">🔥 ${v.puntos} · ${nom}</span></button>`;
 }
 function miniaturasHtml(c) {
   const v = c.valor; if (!v || !(v.miniaturas || []).length) return '';
@@ -914,7 +1014,7 @@ function miniaturasHtml(c) {
 function pintarRanking(clips) {
   const el = $('#rankClips'); const con = clips.filter((c) => c.valor && c.valor.puntos != null).sort((a, b) => b.valor.puntos - a.valor.puntos);
   if (con.length < 2) { el.style.display = 'none'; return; }
-  const it = (c) => `<div class="it" data-ir="${esc(c.id)}"><b class="valor ${c.valor.puntos >= 68 ? 'alto' : c.valor.puntos >= 58 ? 'medio' : 'bajo'}">${c.valor.puntos}</b><span>${esc((c.titulo || c.id).slice(0, 34))}</span></div>`;
+  const it = (c) => `<div class="it" data-ir="${esc(c.id)}"><b class="valor ${NIVEL(c.valor.puntos)[0]}" style="min-height:0;padding:3px 7px">${c.valor.puntos}</b><span>${esc((c.titulo || c.id).slice(0, 34))}</span></div>`;
   el.style.display = 'block';
   el.innerHTML = `<h4>🔥 Los que creo que más van a gustar</h4><div class="fila">${con.slice(0, 4).map(it).join('')}</div><h4>🧊 Los que menos</h4><div class="fila">${con.slice(-3).reverse().map(it).join('')}</div><div class="meta">Es un estimado: mira el movimiento, el audio, cuánta gente sale y lo que dicen. Pasa el dedo por la puntuación para ver por qué.</div>`;
 }
@@ -1022,15 +1122,19 @@ async function cargarCola() {
   const mini = (x) => x.thumb ? `<img class="mi" loading="lazy" src="${f(x.thumb)}" alt="">` : '<div class="mi"></div>';
   const tag = (x) => `<span class="tg ${x.tipo === 'imagen' ? 'img' : ''}">${x.n ? `🖼 Carrusel · ${x.n} fotos` : x.tipo === 'imagen' ? '🖼 Imagen' : '🎬 Reel'}</span>`;
   const fila = (x, cls, hora, sub, bt) => `<div class="tl-fila ${cls}" data-id="${esc(x.id)}"><div class="tl-hora"><b>${hora}</b><small>${sub}</small></div><div class="tl-eje"><i></i></div><div class="tl-card">${mini(x)}<div class="tx">${tag(x)}<b>${esc(x.titulo)}</b>${x.error ? `<small style="color:#FF8A80">${esc(x.error)}</small>` : ''}${x.paso ? `<small>${esc(x.paso)}</small>` : ''}</div><div class="bt">${bt || ''}</div></div></div>`;
-  const avisos = [`<b>Reels:</b> 1 cada ${d.cadaMin} min · <b>Imágenes:</b> 1 cada ${d.imgCadaMin} min (cada tipo va en su propia fila). Puedes cambiar el orden con ▲ ▼ mientras falten más de <b>${d.minBloqueo} min</b>; después queda fijo 🔒.`];
+  const avisos = [`<div>🎬 <b>Reels:</b> uno cada ${d.cadaMin} min</div>`, `<div>🖼 <b>Imágenes:</b> una cada ${d.imgCadaMin} min (cada tipo tiene su propia fila)</div>`, `<div>↕ Cambia el orden con ▲ ▼ hasta ${d.minBloqueo} min antes de salir; después queda fijo 🔒</div>`];
   if (!d.configurado) avisos.push('<span class="adv">Instagram no está conectado: nada va a salir.</span>');
   else if (!d.automatico) avisos.push('<span class="adv">La cola automática está apagada (PUBLICACION_AUTOMATICA en .env): los horarios son estimados y nada sale solo.</span>');
   if (!d.imagenesListas) avisos.push('<span class="adv">Para las imágenes faltan los datos de Cloudinary en .env. Los reels no se afectan.</span>');
   const botones = (x) => x.bloqueado ? '<span class="fijo">🔒 fijo</span><button class="btn s" data-qcola title="Sacar de la cola">✕</button>' : `<button class="btn s" data-mover="arriba" ${x.sube ? '' : 'disabled'} title="Que salga antes">▲</button><button class="btn s" data-mover="abajo" ${x.baja ? '' : 'disabled'} title="Que salga después">▼</button><button class="btn s" data-qcola title="Sacar de la cola">✕</button>`;
   let h = `<div class="tl-aviso">${avisos.join('')}</div><div class="tl">`;
   if (d.publicando.length) h += '<h2>Publicando ahora</h2>' + d.publicando.map((x) => fila(x, 'ahora', 'Ahora', 'subiendo…', '')).join('');
-  h += `<h2>Próximos <span class="n">${d.pendientes.length}</span></h2>` + (d.pendientes.length ? d.pendientes.map((x) => fila(x, (x.tipo === 'imagen' ? 'img ' : '') + (x.bloqueado ? 'fijo' : ''), horaCorta(x.programado), falta(x.programado), botones(x))).join('') : '<div class="vacio">No hay nada en cola. Toca «Programar en cola» en un clip o en un meme.</div>');
-  if (d.errores.length) h += '<h2>Con error</h2>' + d.errores.map((x) => fila(x, '', '—', 'error', '<button class="btn s" data-qcola title="Sacar de la lista">✕</button>')).join('');
+  h += `<h2>Próximos <span class="n">${d.pendientes.length}</span></h2>` + (d.pendientes.length ? d.pendientes.map((x) => fila(x, (x.tipo === 'imagen' ? 'img ' : '') + (x.bloqueado ? 'fijo' : ''), horaCorta(x.programado), falta(x.programado), botones(x))).join('') : '<div class="vacio">No hay nada en cola. Toca «Programar» en un clip o en un meme.</div>');
+  window.__errCola = d.errores.map((x) => x.id);
+  if (d.errores.length) h += `<h2>Con error <span class="n">${d.errores.length}</span><button class="btn s" data-qtodos>Quitar todos</button></h2>` + d.errores.map((x) => {
+    const sePuede = x.thumb && !String(x.id).startsWith('img:') && !String(x.id).startsWith('car:');
+    return `<div class="tl-fila" data-id="${esc(x.id)}"><div class="tl-hora"><b>Error</b><small>no salió</small></div><div class="tl-eje"><i style="background:#FF5C6F"></i></div><div class="tl-card">${mini(x)}<div class="tx">${tag(x)}<b>${esc(x.titulo)}</b><span class="err">${esc(sePuede ? humano(x.error) : (x.thumb ? humano(x.error) : 'El clip ya no existe: solo se puede quitar.'))}</span></div><div class="bt">${sePuede ? '<button class="btn s p" data-reintentar>Reintentar</button>' : ''}<button class="btn s" data-qcola title="Quitar de la lista" aria-label="Quitar de la lista">✕</button></div></div></div>`;
+  }).join('');
   if (d.salieron.length) h += '<h2>Ya salieron</h2>' + d.salieron.map((x) => fila(x, 'ya', horaCorta(x.publicadoEn), hace(x.publicadoEn), x.enlace ? `<a class="btn s" href="${esc(x.enlace)}" target="_blank" rel="noopener">Ver ↗</a>` : '')).join('');
   $('#colaBox').innerHTML = h + '</div>';
 }
@@ -1038,8 +1142,75 @@ document.addEventListener('click', async (e) => {
   const mv = e.target.closest('[data-mover]');
   if (mv) { const id = mv.closest('[data-id]').dataset.id; const r = await post('/api/cola/mover', { id, dir: mv.dataset.mover }); if (!r.ok) toast(r.error || 'No se pudo mover'); firmaCola = ''; return cargarCola(); }
   const qc = e.target.closest('[data-qcola]');
-  if (qc) { const id = qc.closest('[data-id]').dataset.id; if (id.startsWith('img:')) await post('/api/imagen', { accion: 'quitar', archivo: id.slice(4) }); else if (id.startsWith('car:')) await post('/api/carrusel', { accion: 'quitar', id }); else await post('/api/publicacion', { id, accion: 'quitar' }); toast('Quitado de la cola'); firmaCola = ''; firmaClips = ''; firmaMemes = ''; cargarCola(); return cargar(); }
+  if (qc) { const id = qc.closest('[data-id]').dataset.id; if (id.startsWith('img:')) await post('/api/imagen', { accion: 'quitar', archivo: id.slice(4) }); else if (id.startsWith('car:')) await post('/api/carrusel', { accion: 'quitar', id }); else await post('/api/publicacion', { id, accion: 'quitar' }); { const reel = !id.startsWith('img:') && !id.startsWith('car:'); if (reel) toastAccion('Quitado de la cola', 'Deshacer', async () => { await post('/api/publicacion', { id, accion: 'aprobar' }); firmaCola = ''; firmaClips = ''; cargarCola(); cargar(); }); else toast('Quitado de la cola'); } firmaCola = ''; firmaClips = ''; firmaMemes = ''; cargarCola(); return cargar(); }
 });
+
+// ===== mejoras móvil / iPad =====
+const nf2 = (n) => Number(n || 0).toLocaleString('es-DO');
+function hoja(html) { $('#hoja .h').innerHTML = '<div style="display:flex;justify-content:flex-end"><button class="btn s" data-cerrarhoja>Cerrar</button></div>' + html; $('#hoja').classList.add('on'); }
+function cerrarHoja() { $('#hoja').classList.remove('on'); }
+function hojaValor(id) {
+  const c = (window.__clips || {})[id], v = c && c.valor; if (!v || v.puntos == null) return;
+  const [k, nom] = NIVEL(v.puntos);
+  const ES = { alto: 'Creo que a la gente le va a gustar.', medio: 'Puede funcionar, no es seguro.', bajo: 'Probablemente pase desapercibido.' }[k];
+  const P = [['movimiento', 'Movimiento'], ['audio', 'Energía del audio'], ['gente', 'Gente en cuadro'], ['texto', 'Palabras con drama'], ['duracion', 'Duración']];
+  hoja(`<div class="hv-n valor ${k}" style="display:inline-block;padding:6px 12px;min-height:0;font-size:44px;border-radius:14px">${v.puntos}</div><div class="hv-e"><b>Puntuación ${nom.toLowerCase()}.</b> ${ES}</div>
+    <h3>Por qué</h3><ul class="hv-r">${(v.razones || []).map((r) => `<li>${esc(r)}</li>`).join('') || '<li>Sin datos extra.</li>'}</ul>
+    ${P.map(([a, n]) => `<div class="hv-f"><span>${n}</span><i><u style="width:${Math.round(100 * ((v.partes || {})[a] || 0))}%"></u></i><b>${Math.round(100 * ((v.partes || {})[a] || 0))}%</b></div>`).join('')}
+    <div class="meta" style="margin-top:10px">Es un estimado: mide movimiento, audio, gente y palabras. Mientras publiques más, lo comparo con tus vistas reales.</div>
+    <div data-id="${esc(id)}" style="margin-top:12px">${miniaturasHtml(c)}</div>
+    <div class="acc" style="margin-top:12px"><button class="btn s" data-recalcular="${esc(id)}">Volver a calcular</button></div>`);
+}
+let _ta;
+function toastAccion(txt, label, fn) {
+  $('#toastAt').textContent = txt; const b = $('#toastAb'); b.textContent = label; b.onclick = () => { $('#toastA').classList.remove('on'); clearTimeout(_ta); fn(); };
+  $('#toastA').classList.add('on'); clearTimeout(_ta); _ta = setTimeout(() => $('#toastA').classList.remove('on'), 7000);
+}
+function pintarBarra(g) {
+  const e = ETQ[g.estado] || [g.estado, '']; const mal = g.atascado || g.estado === 'sin_señal';
+  const b = $('#estadoBar'); b.classList.toggle('mal', !!mal);
+  b.innerHTML = `<span class="dot ${mal ? '' : e[1]}"></span><b>${mal ? (g.atascado ? 'Grabador atascado' : 'Sin señal del grabador') : esc(e[0])}</b>` +
+    `<span>${mal && g.atascado ? 'sin avanzar hace ' + g.atascado + ' min' : 'señal ' + hace(g.actualizado)}</span><span>${g.libreGB ?? '—'} GB libres</span>` +
+    (mal ? '<button class="btn s p" data-gr="reiniciar">Reiniciar grabador</button>' : '');
+}
+function pintarHacer(d) {
+  const g = d.grabacion, P = d.publicacion || {}, pc = P.cola || [], clips = d.clips || [];
+  const pend = pc.filter((x) => x.estado === 'pendiente').length, err = pc.filter((x) => x.estado === 'error').length;
+  const buenos = clips.filter((c) => c.valor && c.valor.puntos >= 68 && !(c.pub && c.pub.estado) && !(c.subido && c.subido.instagram));
+  const T = [];
+  if (g.atascado) T.push(['mal', `El grabador no avanza hace ${g.atascado} min`, 'Puede estar atascado. Reiniciarlo recupera la última hora.', '<button class="btn p" data-gr="reiniciar">Reiniciar grabador</button>']);
+  if (err) T.push(['mal', `${err} reel${err > 1 ? 's' : ''} con error en la cola`, 'Reintenta o quítalos de la lista.', '<button class="btn p" data-irtab="cola">Ver la cola</button>']);
+  if (buenos.length) T.push(['', `${buenos.length} clip${buenos.length > 1 ? 's' : ''} con 68+ puntos sin programar`, 'Son los que creo que más van a gustar.', '<button class="btn p" data-irtab="clips">Ver clips</button>']);
+  if (P.configurado && P.automatico && pend === 0) T.push(['', 'La cola está vacía', 'No sale nada hasta que programes un clip.', '<button class="btn" data-irtab="clips">Programar uno</button>']);
+  if (!T.length) T.push(['ok', 'Todo en orden ✓', `${pend} en cola · el grabador está bien.`, '']);
+  $('#hacer').innerHTML = '<h2 style="margin-top:0">Qué hacer ahora</h2>' + T.map(([c, a, b, btn]) => `<div class="hc ${c}"><div><b>${esc(a)}</b><span>${esc(b)}</span></div>${btn}</div>`).join('');
+  const n = $('#bnCola'); if (n) { n.textContent = pend; n.style.display = pend ? '' : 'none'; }
+}
+const humano = (t) => { t = String(t || ''); if (/processing failed/i.test(t)) return 'Instagram no pudo procesar el video. Prueba de nuevo.'; if (/token|permission|oauth/i.test(t)) return 'Instagram rechazó el permiso. Hay que renovar la conexión.'; if (/no encuentro/i.test(t)) return 'El clip ya no existe.'; return t.replace(/^(instagram|facebook):\s*(ERROR\s*)?/i, '').slice(0, 140) || 'No se pudo publicar.'; };
+// navegación: barra inferior (teléfono)
+{
+  const _ir = irTab; irTab = function (t) { _ir(t); document.querySelectorAll('#bnav button[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === TAB)); };
+  document.querySelectorAll('#bnav button[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === TAB));
+  new MutationObserver(() => { const on = $('#visor').classList.contains('on'); document.body.classList.toggle('visor-on', on); if (on && innerWidth >= 1000) document.body.style.overflow = ''; }).observe($('#visor'), { attributes: true, attributeFilter: ['class'] });
+}
+document.addEventListener('click', async (e) => {
+  const bn = e.target.closest('#bnav button[data-t]');
+  if (bn) { if (bn.dataset.t === 'mas') document.body.classList.toggle('menu'); else irTab(bn.dataset.t); return; }
+  const it = e.target.closest('[data-irtab]'); if (it) { irTab(it.dataset.irtab); return; }
+  const vl = e.target.closest('[data-valor]'); if (vl) { hojaValor(vl.dataset.valor); return; }
+  if (e.target.closest('[data-cerrarhoja]') || e.target.id === 'hoja') { cerrarHoja(); return; }
+  const rc = e.target.closest('[data-recalcular]');
+  if (rc) { rc.disabled = true; rc.textContent = 'Calculando…'; const r = await post('/api/clip/valor', { id: rc.dataset.recalcular }); toast(r.ok ? 'Puntuación actualizada ✓' : (r.error || 'No pude')); firmaClips = ''; cerrarHoja(); return cargar(); }
+  const ri = e.target.closest('[data-reintentar]');
+  if (ri) { const id = ri.closest('[data-id]').dataset.id; ri.disabled = true; const r = await post('/api/publicacion', { id, accion: 'aprobar' }); toast(r.ok ? 'Vuelve a la cola ✓' : (r.error || 'No pude reintentar')); firmaCola = ''; firmaClips = ''; cargarCola(); return cargar(); }
+  if (e.target.closest('[data-qtodos]')) {
+    const ids = window.__errCola || []; if (!ids.length) return;
+    for (const id of ids) { if (id.startsWith('img:')) await post('/api/imagen', { accion: 'quitar', archivo: id.slice(4) }); else if (id.startsWith('car:')) await post('/api/carrusel', { accion: 'quitar', id }); else await post('/api/publicacion', { id, accion: 'quitar' }); }
+    toast('Quité ' + ids.length + ' con error'); firmaCola = ''; firmaClips = ''; cargarCola(); return cargar();
+  }
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarHoja(); });
+
 cargar(); setInterval(cargar, 4000);
 setInterval(() => { if (TAB === 'cola') cargarCola(); if (TAB === 'memes') cargarMemes(); if (TAB === 'fuentes') cargarFuentes(); if (TAB === 'rendimiento') cargarRend(); }, 4000);
 fetch('/api/memes', { cache: 'no-store' }).then((r) => r.json()).then((d) => { $('#nMemes').textContent = (d.memes || []).length; }).catch(() => { });

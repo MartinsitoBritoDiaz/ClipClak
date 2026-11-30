@@ -89,6 +89,13 @@ function listarTrozos() {
   }
   return out.sort((a, b) => a.archivo.localeCompare(b.archivo));
 }
+// ¿el grabador está «vivo» pero ya no avanza? (pasó hoy: lista de YouTube vieja → 2 h sin trozos nuevos)
+let PROGRESO = { firma: '', desde: Date.now() };
+function minutosSinAvanzar(e) {
+  const firma = e ? [e.trozoActual, e.segsEnTrozo, e.ultimoSeq].join('|') : '';
+  if (firma !== PROGRESO.firma) PROGRESO = { firma, desde: Date.now() };
+  return Math.round((Date.now() - PROGRESO.desde) / 60000);
+}
 function estadoGrabacion() {
   const e = rj(ESTADO, null);
   const trozos = listarTrozos();
@@ -99,9 +106,11 @@ function estadoGrabacion() {
   const alertas = [];
   if (e && e.estado === 'grabando' && !vivo) alertas.push('El grabador no da señales hace más de 3 minutos. Revisa que la ventana del grabador siga abierta.');
   if (libre != null && libre < cfg.grabacion.discoMinimoGB) alertas.push(`Queda poco espacio en el disco (${libre} GB). El grabador se pausa solo cuando queden menos de ${cfg.grabacion.discoMinimoGB} GB.`);
+  const atascado = e && e.estado === 'grabando' && vivo ? minutosSinAvanzar(e) : 0;
+  if (atascado >= 15) alertas.push(`El grabador no avanza hace ${atascado} min (puede estar atascado). Toca «Reiniciar grabador».`);
   if (e && e.alerta) alertas.push(String(e.alerta));
   const pz = rj(path.join(DIRS.grab, 'pausa.json'), {}) || {};
-  return { pausa: pz.todo ? 'todo' : pz.clips ? 'clips' : null, estado: e ? (e.estado === 'grabando' && !vivo ? 'sin_señal' : e.estado) : 'sin_grabar', desde: e && e.desde, actualizado: e && e.actualizado, calidad: e && e.calidad, hq: e && e.hq, retrasoSeg: e && e.retrasoSeg, trozoActual: e && e.trozoActual, ultimoTrozo: trozos.length ? trozos[trozos.length - 1].archivo : null, trozos: trozos.length, mbTotal: Math.round(mb), horas: Math.round(trozos.reduce((s, t) => s + (t.segundos || 0), 0) / 360) / 10, libreGB: libre, alertas, directo: cfg.directo, ultimos: trozos.slice(-8).reverse() };
+  return { atascado: atascado >= 15 ? atascado : 0, pausa: pz.todo ? 'todo' : pz.clips ? 'clips' : null, estado: e ? (e.estado === 'grabando' && !vivo ? 'sin_señal' : e.estado) : 'sin_grabar', desde: e && e.desde, actualizado: e && e.actualizado, calidad: e && e.calidad, hq: e && e.hq, retrasoSeg: e && e.retrasoSeg, trozoActual: e && e.trozoActual, ultimoTrozo: trozos.length ? trozos[trozos.length - 1].archivo : null, trozos: trozos.length, mbTotal: Math.round(mb), horas: Math.round(trozos.reduce((s, t) => s + (t.segundos || 0), 0) / 360) / 10, libreGB: libre, alertas, directo: cfg.directo, ultimos: trozos.slice(-8).reverse() };
 }
 
 // ---------- momentos ----------
@@ -428,6 +437,15 @@ async function api(req, res, u) {
       // si se reanuda y el grabador no está corriendo, se enciende
       if (b.accion === 'reanudar' && !vivo) b.accion = 'iniciar'; // reanudar con el grabador apagado = encenderlo
       else return json(res, 200, { ok: true, pausa: z.todo ? 'todo' : z.clips ? 'clips' : null, msg: { pausar: 'Pausado: no graba ni hace clips.', pausar_clips: 'Clips en pausa: sigue grabando el directo.', reanudar: 'Reanudado.', reanudar_clips: 'Clips reanudados.' }[b.accion] });
+    }
+    if (b.accion === 'reiniciar') {
+      // lo apaga y lo vuelve a encender recuperando la última hora (arregla la lista vieja de YouTube)
+      if (vivo) { try { process.kill(p.pid, 'SIGKILL'); } catch { } }
+      fs.mkdirSync(path.join(ROOT, '_notas'), { recursive: true });
+      const lf2 = fs.openSync(path.join(ROOT, '_notas', 'grabador.log'), 'a');
+      spawn(NODE, [path.join(SCRIPTS, 'grabador.mjs'), '--minutos', '10', '--atras', '60'], { env: { ...process.env, GTA_DIR: ROOT }, detached: true, stdio: ['ignore', lf2, lf2], windowsHide: true }).unref();
+      PROGRESO = { firma: '', desde: Date.now() };
+      return json(res, 200, { ok: true, msg: 'Grabador reiniciado: recupera la última hora.' });
     }
     if (b.accion === 'iniciar') {
       if (vivo) return json(res, 200, { ok: true, msg: 'El grabador ya está grabando.' });

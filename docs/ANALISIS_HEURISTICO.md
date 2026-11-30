@@ -31,24 +31,26 @@
 | 14 | 1 | Cola: texto | El párrafo de ayuda se corta en fragmentos con negritas sueltas («más de **10 min** ; después queda fijo 🔒 .»). | `ipad-cola.png` | Reescribir como frases cortas con un ícono. |
 | 15 | 1 | App en pantalla de inicio | No hay `manifest`, ícono de iPad (`apple-touch-icon`) ni `viewport-fit=cover`. En el iPad se ve como una pestaña de Safari con barra. | revisión del `<head>` | Hacerla instalable (PWA ligera): pantalla completa, ícono propio, zonas seguras. |
 
-## Plan propuesto
+## Estado: aplicado (2026-11-30)
 
-**Rápido (un día, bajo riesgo)**
-1. Objetivos táctiles ≥ 44 px y texto ≥ 12 px (#5, #10).
-2. Razón de la puntuación al tocar, con texto y no solo color (#6).
-3. Errores de la cola en español, con **Reintentar** (#1).
-4. Barra de estado del grabador + alarma de atasco (#2).
-5. Vocabulario único de botones (#8) y párrafo de la cola (#14).
+| # | Hallazgo | Qué se hizo |
+|---|---|---|
+| 1 | Errores de la cola sin salida | Mensaje en español simple, un solo mensaje, **Reintentar** (si el clip existe), «Quitar todos». Si el clip ya se borró, lo dice y solo deja quitar. |
+| 2 | Estado del grabador escondido | **Barra de estado fija arriba** (grabando, señal, GB libres). Si no avanza 15 min o no hay señal se pone roja con **Reiniciar grabador** (recupera la última hora). El servidor detecta el atasco. |
+| 3 | Clips enterrados | Ranking en carrusel horizontal, caja de publicación resumida, subtítulo oculto en teléfono. |
+| 4 | Navegación | iPad (≥ 768 px): barra lateral fija. Teléfono: **barra inferior** (Resumen · Clips · Cola · Memes · Más) con contador de la cola. |
+| 5 | Objetivos táctiles | Todo lo tocable ≥ 44 px (botones, casillas de memes, interruptores de red, miniaturas, puntuación). Medido con `node scripts/auditar-dashboard.mjs`: 0 por debajo de 44 px. |
+| 6 | Puntuación solo en tooltip | La puntuación es un botón con texto («🔥 52 · Baja»); al tocar abre una hoja con las razones, las barras y las miniaturas. |
+| 7 | Filtros de Memes | Filas deslizables en lugar de 4 filas de chips. |
+| 8 | Vocabulario | Un solo vocabulario: **Programar · Publicar ya · Elegir hora**. Se quitó la etiqueta repetida de cada clip. |
+| 9 | Resumen sin acción | Tarjeta **Qué hacer ahora** (grabador atascado, errores, clips buenos sin programar, cola vacía); números técnicos en «Más números». |
+| 10 | Texto chico | Mínimo 12 px en todas las pantallas (auditado). |
+| 11 | Acciones destructivas | **Deshacer** de 7 s al quitar un reel de la cola; confirmación al borrar memes. |
+| 12 | iPad horizontal | Vista lista + detalle: el visor se acopla a la derecha (≥ 1000 px). |
+| 13 | Estados de carga | Esqueletos en Cola y Rendimiento; «Calculando…» en la puntuación. |
+| 14 | Párrafo de la cola | Tres líneas cortas con íconos. |
+| 15 | App en el iPad | Metaetiquetas para pantalla completa, ícono y zonas seguras. Falta un `manifest` (necesita que el panel lo sirva sin clave). |
 
-**Medio (2–3 días)**
-6. Navegación: barra lateral en iPad y barra inferior en teléfono (#4).
-7. Clips: ranking en carrusel y primer clip visible sin scroll (#3). Filtros de Memes en una hoja (#7).
-8. Resumen con «Qué hacer ahora» (#9). Deshacer en acciones destructivas (#11).
+**Cómo se comprueba:** `node scripts/auditar-dashboard.mjs` abre el Dashboard como iPhone, iPad vertical e iPad horizontal en las 7 pestañas y reporta errores de JavaScript, desbordamiento horizontal, objetivos táctiles < 44 px y texto < 12 px.
 
-**Después**
-9. Vista lista + detalle en iPad horizontal (#12). PWA instalable (#15). Esqueletos de carga (#13).
-
-## Cómo comprobar que mejoró
-- Repetir `node scripts/capturas.mjs` y volver a medir objetivos táctiles (meta: 0 por debajo de 44 px).
-- Tareas de prueba con el teléfono real: «programar el mejor clip de la noche» (hoy: ~6 toques y 2 pantallas de scroll; meta: ≤ 3 toques sin scroll) y «reintentar un reel con error».
-- Probar con el iPad en vertical y horizontal, y con el teléfono con una mano.
+**Pendiente / no verificado:** probar con el teléfono y el iPad reales (la auditoría usa emulación de Chrome); el `manifest`; pruebas con tareas reales («programar el mejor clip» en ≤ 3 toques).
