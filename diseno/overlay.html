@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!-- overlay.html — sistema «No Corre a Na'» (diseño del usuario: diseno/No Corre a Na - sistema de overlays (original).html)
+     convertido en plantilla. scripts/overlay-render.mjs la abre en Chrome sin ventana, llama a pintar(estado) y saca un PNG transparente
+     1080×1920 (o 1440×2560 con deviceScaleFactor) por cada estado distinto del clip. Los estilos son los del diseño original. -->
+<html lang="es"><head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:'Archivo';font-style:italic;font-weight:100 900;font-stretch:62% 125%;src:url("fuentes/archivo-italic.woff2") format('woff2')}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;src:url("fuentes/archivo.woff2") format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500 700;src:url("fuentes/jetbrains-mono.woff2") format('woff2')}
+html,body{margin:0;background:transparent}
+#r{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Archivo',sans-serif;color:#FFFFFF}
+.abs{position:absolute}
+.chip-rojo{padding:6px 20px;background:#E0102F;border:6px solid #FFF;border-radius:14px;font-weight:900;font-style:italic;font-stretch:112%;font-size:34px;color:#FFF;white-space:nowrap}
+.chip-noche{padding:6px 20px;background:#0A0E1F;border:6px solid #FFF;border-radius:14px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:26px;line-height:41px;color:#FFF;white-space:nowrap}
+.chip-azul{padding:6px 20px;background:#2F5BFF;border:6px solid #FFF;border-radius:14px;font-weight:900;font-style:italic;font-stretch:112%;font-size:34px;color:#FFF;white-space:nowrap}
+.hook{padding:22px 34px;background:#FFF;border-radius:22px;box-shadow:12px 12px 0 #2F5BFF;transform:rotate(-2deg);font-weight:900;font-style:italic;font-stretch:112%;line-height:.95;letter-spacing:-.02em;color:#0A0E1F;text-transform:uppercase}
+.esq{position:absolute;box-sizing:border-box;width:72px;height:72px}
+.subs{position:absolute;text-align:center;font-weight:800;font-stretch:100%;font-size:60px;line-height:1.25;text-transform:uppercase;color:#FFF;
+  text-shadow:5px 0 0 #0A0E1F,-5px 0 0 #0A0E1F,0 5px 0 #0A0E1F,0 -5px 0 #0A0E1F,4px 4px 0 #0A0E1F,-4px 4px 0 #0A0E1F,4px -4px 0 #0A0E1F,-4px -4px 0 #0A0E1F,0 10px 0 #0A0E1F}
+.clave{display:inline-block;padding:0 18px;background:#E0102F;border-radius:12px;transform:rotate(-2deg);text-shadow:none;box-shadow:6px 6px 0 #0A0E1F}
+.credito{display:flex;white-space:nowrap;align-items:center;gap:16px;padding:12px 24px 12px 12px;background:#FFF;border-radius:18px;box-shadow:10px 10px 0 #2F5BFF;transform:rotate(-2deg)}
+.puntos{background-color:#0A0E1F;background-image:radial-gradient(rgba(255,255,255,.08) 2px,rgba(255,255,255,0) 2.2px);background-size:40px 40px}
+</style>
+</head><body><div id="r"></div>
+<script>
+const $r = document.getElementById('r');
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// burbuja del logo (SVG del diseño). w = ancho en px (200 en el diseño)
+function burbuja(w, extra = '') {
+  const k = w / 200, h = Math.round(144 * k);
+  return `<div style="position:relative;width:${w}px;height:${h}px;flex-shrink:0;transform:rotate(-6deg);${extra}">
+    <svg viewBox="0 0 228 164" width="${w}" height="${h}" style="position:absolute;left:0;top:0;overflow:visible" aria-hidden="true">
+      <path d="M32 4H188A28 28 0 0 1 216 32V96A28 28 0 0 1 188 124H90L36 154L50 124H32A28 28 0 0 1 4 96V32A28 28 0 0 1 32 4Z" transform="translate(8 8)" fill="#2F5BFF" stroke="#2F5BFF" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M32 4H188A28 28 0 0 1 216 32V96A28 28 0 0 1 188 124H90L36 154L50 124H32A28 28 0 0 1 4 96V32A28 28 0 0 1 32 4Z" fill="#E0102F" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+    </svg>
+    <div style="position:absolute;left:${4 * k}px;top:${4 * k}px;width:${186 * k}px;height:${105 * k}px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-style:italic;line-height:.88;letter-spacing:-.02em;white-space:nowrap;color:#FFF">
+      <span style="font-stretch:80%;font-size:${32 * k}px">NO CORRE</span><span style="font-stretch:112%;font-size:${48 * k}px">A NA’</span></div></div>`;
+}
+const chips = (lista) => `<div style="display:flex;gap:14px">${(lista || []).map((c) => `<span class="chip-${c.tipo || 'rojo'}">${esc(c.t)}</span>`).join('')}</div>`;
+const hook = (lineas, px, align) => `<div class="hook" style="font-size:${px}px;text-align:${align}">${(lineas || []).map(esc).join('<br>')}</div>`;
+const credito = (c) => `<div class="credito"><span style="padding:8px 14px;background:#E0102F;border-radius:10px;font-weight:800;font-size:20px;letter-spacing:.08em;color:#FFF;white-space:nowrap">CLIP DE</span>
+  <span style="font-weight:900;font-style:italic;font-stretch:112%;font-size:${Math.min(34, Math.floor(430 / Math.max(1, String(c.cuenta).length) * 1.55))}px;letter-spacing:-.01em;color:#0A0E1F;white-space:nowrap">${esc(c.cuenta)}</span>
+  <span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:18px;letter-spacing:.06em;color:#4A5480">${esc(c.red)}</span></div>`;
+// subtítulo: líneas con la palabra clave marcada como [[palabra]]
+const sub = (lineas) => (lineas || []).map((l) => esc(l).replace(/\[\[(.+?)\]\]/g, '<span class="clave">$1</span>')).join('<br>');
+function esquinas(top, bottom, left, right, tam, radio) {
+  const b = '8px solid #FFFFFF';
+  return `<div class="esq" style="left:${left}px;top:${top}px;width:${tam}px;height:${tam}px;border-top:${b};border-left:${b};border-top-left-radius:${radio}px"></div>
+  <div class="esq" style="left:${right - tam}px;top:${top}px;width:${tam}px;height:${tam}px;border-top:${b};border-right:${b};border-top-right-radius:${radio}px"></div>
+  <div class="esq" style="left:${left}px;top:${bottom - tam}px;width:${tam}px;height:${tam}px;border-bottom:${b};border-left:${b};border-bottom-left-radius:${radio}px"></div>
+  <div class="esq" style="left:${right - tam}px;top:${bottom - tam}px;width:${tam}px;height:${tam}px;border-bottom:${b};border-right:${b};border-bottom-right-radius:${radio}px"></div>`;
+}
+
+// estado = { modo:'completa'|'clasico', chips:[{t,tipo}], hook:[líneas], intro:{lineas, chips, pop(0..1)}|null,
+//            credito:{cuenta, red}, tag:{nombre, detalle}|null, sub:[líneas]|null, final:{texto, handle}|null }
+window.pintar = function (e) {
+  let h = '';
+  if (e.final) {
+    // Pantalla final (últimos 2 s): logo + llamado a seguir, a pantalla completa
+    h = `<div class="abs puntos" style="inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:56px">
+      ${burbuja(440)}
+      <div style="max-width:860px;text-align:center;font-weight:900;font-style:italic;font-stretch:112%;font-size:92px;line-height:1;letter-spacing:-.01em;color:#FFF;text-transform:uppercase">${esc(e.final.texto)}</div>
+      <span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:44px;color:#C9CFEA">${esc(e.final.handle)}</span></div>`;
+    $r.innerHTML = h; return;
+  }
+  if (e.modo === 'compacta' || e.modo === 'compacta2') { pintarCompacta(e); return; }
+  if (e.modo === 'juego') { pintarJuego(e); return; }
+  if (e.modo === 'burbuja') { // solo la burbuja del logo (para exportarla como PNG transparente: memes)
+    $r.innerHTML = `<div class="abs" style="left:120px;top:120px">${burbuja(600)}</div>`; return;
+  }
+  if (e.modo === 'logoSubs' || e.modo === 'soloLogo') {
+    // «Overlay 9:16 · logo pequeño + subtítulos» (burbuja 140 px arriba-izq.) y «solo logo pequeñito abajo» (burbuja 110 px abajo al centro, sin subtítulos)
+    h = e.modo === 'logoSubs' ? `<div class="abs" style="left:40px;top:236px">${burbuja(140)}</div>` : `<div class="abs" style="left:485px;top:1387px">${burbuja(110)}</div>`;
+    if (e.modo === 'logoSubs' && e.sub && e.sub.length) h += `<div class="abs" style="left:64px;top:1316px;width:820px;height:150px;display:flex;align-items:flex-end;justify-content:center">
+      <div class="subs subv" style="position:static;font-size:60px;line-height:1.2">${e.sub.map((l) => esc(l).replace(/\[\[(.+?)\]\]/g, '<span class="clave">$1</span>')).join('<br>')}</div></div>`;
+    $r.innerHTML = h;
+    const sv = $r.querySelector('.subv'); if (sv) { let fs = 60; while ((sv.scrollWidth > 820 || sv.scrollHeight > 150) && fs > 36) { fs -= 2; sv.style.fontSize = fs + 'px'; } }
+    return;
+  }
+  if (e.modo === 'simple') {
+    // «simple»: video a pantalla completa + logo pequeño (foto de perfil) + subtítulos. Nada más.
+    h = `<img src="logo-perfil.png" class="abs" style="left:40px;top:150px;width:150px;height:150px;border-radius:30px;box-shadow:0 6px 18px rgba(0,0,0,.45)">`;
+    if (e.sub && e.sub.length) h += `<div class="abs" style="left:64px;top:1316px;width:820px;height:150px;display:flex;align-items:flex-end;justify-content:center">
+      <div class="subs subv" style="position:static;font-size:60px;line-height:1.2">${e.sub.map((l) => esc(l).replace(/\[\[(.+?)\]\]/g, '<span class="clave">$1</span>')).join('<br>')}</div></div>`;
+    $r.innerHTML = h;
+    const sv = $r.querySelector('.subv'); if (sv) { let fs = 60; while ((sv.scrollWidth > 820 || sv.scrollHeight > 150) && fs > 36) { fs -= 2; sv.style.fontSize = fs + 'px'; } }
+    return;
+  }
+  const clasico = e.modo === 'clasico';
+  if (clasico) {
+    h += `<div class="abs puntos" style="left:0;top:0;width:1080px;height:600px"></div><div class="abs puntos" style="left:0;top:1208px;width:1080px;height:712px"></div>`;
+    h += esquinas(624, 1184, 24, 1056, 64, 14);
+  } else {
+    h += esquinas(240, 1460, 40, 1040, 72, 16);
+  }
+  if (e.intro) {
+    // Hook introductorio: grande y centrado, entra con «pop»; oscurece un poco el video detrás para que se lea en 1 segundo
+    const p = e.intro.pop == null ? 1 : e.intro.pop;
+    const esc_ = p >= 1 ? 1 : p < 0.7 ? 0.6 + 0.5 * (p / 0.7) : 1.1 - 0.1 * ((p - 0.7) / 0.3); // pop: 0.6 → 1.1 → 1
+    h += `<div class="abs" style="inset:0;background:radial-gradient(ellipse at 50% 46%, rgba(10,14,31,.62), rgba(10,14,31,.25) 70%);opacity:${Math.min(1, p * 1.4)}"></div>`;
+    h += `<div class="abs" style="left:0;right:0;top:${clasico ? 560 : 640}px;display:flex;flex-direction:column;align-items:center;gap:30px;transform:scale(${esc_});transform-origin:50% 40%;opacity:${Math.min(1, p * 2)}">
+      ${chips(e.intro.chips)}${hook(e.intro.lineas, 112, 'center')}</div>`;
+  } else if (e.hook && e.hook.length) {
+    h += clasico
+      ? `<div class="abs" style="left:64px;top:236px;display:flex;flex-direction:column;align-items:flex-start;gap:22px">${chips(e.chips)}${hook(e.hook, 84, 'left')}</div>`
+      : `<div class="abs" style="left:0;right:0;top:280px;display:flex;flex-direction:column;align-items:center;gap:22px">${chips(e.chips)}${hook(e.hook, 80, 'center')}</div>`;
+  }
+  if (e.tag && !e.intro) {
+    h += `<div class="abs" style="left:${clasico ? 104 : 72}px;top:${clasico ? 1036 : 900}px;display:flex;flex-direction:column;align-items:flex-start">
+      <span style="position:relative;z-index:1;padding:8px 26px;background:#2F5BFF;border:6px solid #FFF;border-radius:16px;transform:rotate(-2deg);font-weight:900;font-style:italic;font-stretch:112%;font-size:44px;letter-spacing:-.01em;color:#FFF;text-transform:uppercase">${esc(e.tag.nombre)}</span>
+      ${e.tag.detalle ? `<span style="margin-left:26px;margin-top:-2px;padding:10px 20px;background:#0A0E1F;border-radius:0 0 14px 14px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:22px;color:#FFF">${esc(e.tag.detalle)}</span>` : ''}</div>`;
+  }
+  if (e.sub && e.sub.length) h += `<div class="subs" style="left:64px;top:${clasico ? 1262 : 1084}px;width:820px">${sub(e.sub)}</div>`;
+  if (e.credito) {
+    h += clasico
+      ? `<div class="abs" style="left:824px;top:536px">${burbuja(200)}</div><div class="abs" style="left:104px;top:644px">${credito(e.credito)}</div>`
+      : `<div class="abs" style="left:136px;top:1286px;display:flex;align-items:center;gap:22px">${burbuja(200)}${credito(e.credito)}</div>`;
+  }
+  $r.innerHTML = h;
+};
+
+// «Marco 9:16 · Encabezado compacto (v2)»: TODO el texto vive en el encabezado (0–372 px);
+// el video (1080×1548 desde y=372) queda libre de texto para que se vean bien los personajes.
+// «compacta2» (v2 mejorada · versión 2): encabezado de 280 px, video 1080×1640, subtítulos SOBRE el video abajo (y=1316),
+// justo encima de la zona que tapa TikTok.
+function pintarCompacta(e) {
+  const V = e.modo === 'compacta2' ? { hdr: 280, hook: 128, esq: 302 } : { hdr: 372, hook: 134, esq: 394 };
+  let h = `<div class="abs puntos" style="left:0;top:0;width:1080px;height:${V.hdr}px"></div>
+    <div class="abs" style="left:0;top:${V.hdr - 8}px;width:1080px;height:8px;background:#E0102F"></div>`;
+  // banda blanca del hook: los primeros segundos muestra el hook de intro (entra con «pop»), después el título
+  const lin = e.intro ? e.intro.lineas : (e.hook || []);
+  if (lin.length) {
+    const p = e.intro ? (e.intro.pop == null ? 1 : e.intro.pop) : 1;
+    const sc = p >= 1 ? 1 : p < 0.7 ? 0.6 + 0.5 * (p / 0.7) : 1.1 - 0.1 * ((p - 0.7) / 0.3);
+    const fs = lin.length === 1 ? 58 : 48;
+    h += `<div class="abs" style="left:-20px;top:${V.hook}px;width:1120px;height:118px;display:flex;align-items:center;justify-content:center;background:#FFF;box-shadow:0 8px 0 #2F5BFF;transform:rotate(-1.5deg) scale(${sc});opacity:${Math.min(1, p * 2)}">
+      <div class="hookc" style="text-align:center;font-weight:900;font-style:italic;font-stretch:112%;font-size:${fs}px;line-height:.95;letter-spacing:-.02em;color:#0A0E1F;text-transform:uppercase;white-space:nowrap">${lin.map(esc).join('<br>')}</div></div>`;
+  }
+  // fila de arriba: logo + chips + crédito
+  h += `<div class="abs" style="left:24px;top:14px">${burbuja(150)}</div>`;
+  h += `<div class="abs chipsc" style="left:200px;top:38px;display:flex;align-items:center;gap:10px">${(e.chips || []).map((c) => c.tipo === 'noche'
+    ? `<span style="padding:3px 16px;background:#0A0E1F;border:5px solid #FFF;border-radius:12px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:20px;line-height:32px;color:#FFF;white-space:nowrap">${esc(c.t)}</span>`
+    : `<span style="padding:3px 16px;background:#E0102F;border:5px solid #FFF;border-radius:12px;font-weight:900;font-style:italic;font-stretch:112%;font-size:26px;color:#FFF;white-space:nowrap">${esc(c.t)}</span>`).join('')}</div>`;
+  if (e.credito) h += `<div class="abs credc" style="right:28px;top:34px;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;background:#FFF;border-radius:14px;box-shadow:6px 6px 0 #2F5BFF;transform:rotate(-2deg);white-space:nowrap">
+      <span style="padding:5px 9px;background:#E0102F;border-radius:8px;font-weight:800;font-size:15px;letter-spacing:.08em;color:#FFF">CLIP DE</span>
+      <span class="cuentac" style="font-weight:900;font-style:italic;font-stretch:112%;font-size:22px;letter-spacing:-.01em;color:#0A0E1F">${esc(e.credito.cuenta)}</span>
+      <span class="redc" style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;letter-spacing:.06em;color:#4A5480">${esc(e.credito.red)}</span></div>`;
+  // subtítulos: UNA línea, pegados al video; palabra clave en caja roja con sombra azul
+  if (e.sub && e.sub.length && e.modo === 'compacta2') h += `<div class="abs" style="left:64px;top:1316px;width:820px;height:150px;display:flex;align-items:flex-end;justify-content:center">
+      <div class="subs subv" style="position:static;font-size:60px;line-height:1.2">${e.sub.map((l) => esc(l).replace(/\[\[(.+?)\]\]/g, '<span class="clave">$1</span>')).join('<br>')}</div></div>`;
+  else if (e.sub && e.sub.length) h += `<div class="abs" style="left:40px;top:278px;width:1000px;height:80px;display:flex;align-items:center;justify-content:center">
+      <div class="subc" style="text-align:center;font-weight:800;font-stretch:100%;font-size:46px;line-height:1.1;text-transform:uppercase;white-space:nowrap;color:#FFF">${esc(e.sub.join(' ')).replace(/\[\[(.+?)\]\]/g, '<span style="display:inline-block;padding:0 14px;background:#E0102F;border-radius:10px;transform:rotate(-2deg);box-shadow:5px 5px 0 #2F5BFF">$1</span>')}</div></div>`;
+  // esquinas de visor del video
+  const b = '8px solid #FFFFFF';
+  h += `<div class="esq" style="left:24px;top:${V.esq}px;width:56px;height:56px;border-top:${b};border-left:${b};border-top-left-radius:12px"></div>
+    <div class="esq" style="left:1000px;top:${V.esq}px;width:56px;height:56px;border-top:${b};border-right:${b};border-top-right-radius:12px"></div>
+    <div class="esq" style="left:24px;top:1840px;width:56px;height:56px;border-bottom:${b};border-left:${b};border-bottom-left-radius:12px"></div>
+    <div class="esq" style="left:1000px;top:1840px;width:56px;height:56px;border-bottom:${b};border-right:${b};border-bottom-right-radius:12px"></div>`;
+  $r.innerHTML = h;
+  // si un texto no cabe, se achica (nunca se sale ni se parte)
+  const ajustar = (el, max, min) => { if (!el) return; let fs = parseFloat(el.style.fontSize); while (el.scrollWidth > max && fs > min) { fs -= 2; el.style.fontSize = fs + 'px'; } };
+  ajustar($r.querySelector('.subc'), 1000, 28);
+  const sv = $r.querySelector('.subv'); if (sv) { let fs = 60; while ((sv.scrollWidth > 820 || sv.scrollHeight > 150) && fs > 36) { fs -= 2; sv.style.fontSize = fs + 'px'; } }
+  ajustar($r.querySelector('.hookc'), 1040, 30);
+  // el crédito (arriba a la derecha) no puede montarse sobre los chips: se achica y, si hace falta, se quita «YOUTUBE»
+  const chipsEl = $r.querySelector('.chipsc'), credEl = $r.querySelector('.credc');
+  if (chipsEl && credEl) {
+    const choca = () => credEl.getBoundingClientRect().left < chipsEl.getBoundingClientRect().right + 14;
+    const cuenta = credEl.querySelector('.cuentac'), red = credEl.querySelector('.redc');
+    let fs = 22;
+    while (choca() && fs > 15) { fs -= 1; cuenta.style.fontSize = fs + 'px'; }
+    if (choca() && red) red.remove();
+  }
+}
+
+// «Marco 9:16 · Clásico (clip 16:9 al centro)» ajustado para videos horizontales de otras fuentes (GTA VI, otros directos…):
+// bandas con puntos arriba y abajo, el video 16:9 COMPLETO en la ventana de 1080×608 (y=600; lo pone ffmpeg), chips + título arriba,
+// crédito de la FUENTE dentro del video (arriba-izq.), logo «No Corre a Na'» en el borde, subtítulos debajo del video.
+function pintarJuego(e) {
+  let h = `<div class="abs puntos" style="left:0;top:0;width:1080px;height:600px"></div><div class="abs puntos" style="left:0;top:1208px;width:1080px;height:712px"></div>`;
+  h += esquinas(624, 1184, 24, 1056, 64, 14);
+  if (e.hook && e.hook.length) h += `<div class="abs" style="left:64px;top:236px;display:flex;flex-direction:column;align-items:flex-start;gap:22px">${chips(e.chips)}<div class="hook hookj" style="font-size:84px;text-align:left;white-space:nowrap">${e.hook.map(esc).join('<br>')}</div></div>`;
+  h += `<div class="abs" style="left:824px;top:536px">${burbuja(200)}</div>`;
+  if (e.credito && e.credito.cuenta) h += `<div class="abs" style="left:104px;top:644px">${credito(e.credito)}</div>`;
+  if (e.sub && e.sub.length) h += `<div class="subs subj" style="left:70px;top:1262px;width:940px">${sub(e.sub)}</div>`;
+  $r.innerHTML = h;
+  const hk = $r.querySelector('.hookj'); // el título nunca se sale de la pantalla: se achica hasta que quepa
+  if (hk) { let fs = 84; while (hk.getBoundingClientRect().right > 1020 && fs > 44) { fs -= 2; hk.style.fontSize = fs + 'px'; } }
+  const sj = $r.querySelector('.subj'); if (sj) { let fs = 60; while ((sj.scrollWidth > 940 || sj.scrollHeight > 170) && fs > 36) { fs -= 2; sj.style.fontSize = fs + 'px'; } }
+}
+</script></body></html>

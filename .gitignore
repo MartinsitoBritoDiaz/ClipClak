@@ -1,0 +1,32 @@
+# secretos y claves
+.env
+.env.*
+!.env.example
+panel_config.json
+panel/certs/
+*.pem
+
+# datos que se generan (grabaciones, momentos, clips, memes, publicaciones, logs)
+1_GRABACIONES/*
+2_MOMENTOS/*
+3_CLIPS/*
+4_LISTOS/*
+5_PUBLICAR/*
+7_MEMES/*
+_notas/*
+fuentes/*
+!*/.gitkeep
+
+# participantes: fotos reales y galería de caras NO se suben
+6_PARTICIPANTES/*
+!6_PARTICIPANTES/.gitkeep
+!6_PARTICIPANTES/prioridad.json
+
+# herramientas pesadas (se instalan con instalar-mac.sh)
+herramientas/*
+!herramientas/.gitkeep
+herramientas_nuevas/
+
+.DS_Store
+__pycache__/
+*.pyc

@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No Corre a Na’ · Dashboard</title>
+<meta name="theme-color" content="#0A0E1F">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<style>
+@font-face{font-family:'Archivo';font-style:italic;font-weight:100 900;font-stretch:62% 125%;src:url("/fuentes/archivo-italic.woff2") format('woff2')}
+@font-face{font-family:'Archivo';font-style:normal;font-weight:100 900;font-stretch:62% 125%;src:url("/fuentes/archivo.woff2") format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500 700;src:url("/fuentes/jetbrains-mono.woff2") format('woff2')}
+:root{--noche:#0A0E1F;--panel:#141B36;--panel2:#1C2547;--rojo:#E0102F;--azul:#2F5BFF;--blanco:#FFFFFF;--humo:#8A93B8;--ok:#2ECC71;--amarillo:#FFC23D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--noche);background-image:radial-gradient(rgba(255,255,255,.06) 1.5px,transparent 1.6px);background-size:28px 28px;color:var(--blanco);font:15px/1.45 'Archivo',system-ui,sans-serif;min-height:100vh}
+.mono{font-family:'JetBrains Mono',monospace}
+.wrap{max-width:1400px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+header h1{margin:0;font-weight:900;font-style:italic;font-stretch:112%;font-size:30px;letter-spacing:-.01em}
+header .sub{color:var(--humo);font-size:13px}
+.estado{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:var(--panel);border:2px solid var(--panel2);font-weight:700;font-size:13px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--humo)}
+.dot.on{background:var(--rojo);box-shadow:0 0 0 0 rgba(224,16,47,.7);animation:lat 1.6s infinite}
+.dot.warn{background:var(--amarillo)}
+@keyframes lat{70%{box-shadow:0 0 0 10px rgba(224,16,47,0)}100%{box-shadow:0 0 0 0 rgba(224,16,47,0)}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:26px}
+.kpi{background:var(--panel);border-radius:16px;padding:14px 16px;border:2px solid var(--panel2)}
+.kpi b{display:block;font-weight:900;font-style:italic;font-stretch:112%;font-size:30px;line-height:1.1}
+.kpi span{color:var(--humo);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+h2{display:flex;align-items:center;gap:10px;margin:28px 0 12px;font-weight:900;font-style:italic;font-stretch:112%;font-size:22px}
+h2 .n{font-family:'JetBrains Mono',monospace;font-style:normal;font-size:13px;background:var(--panel2);padding:2px 10px;border-radius:999px;color:var(--humo)}
+.vacio{background:var(--panel);border:2px dashed var(--panel2);border-radius:16px;padding:18px;color:var(--humo);text-align:center}
+.trabajos{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.trabajo{background:var(--panel);border-radius:16px;padding:14px 16px;border:2px solid var(--azul);box-shadow:6px 6px 0 var(--azul)}
+.trabajo.analisis{border-color:var(--panel2);box-shadow:none}
+.trabajo .t{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.trabajo .meta{color:var(--humo);font-size:13px;margin-top:2px}
+.barra{height:10px;background:var(--panel2);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--rojo),var(--azul));border-radius:999px;transition:width .6s}
+.cola{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:5px 12px;border-radius:10px;border:3px solid var(--blanco);font-weight:900;font-style:italic;font-stretch:112%;font-size:14px;background:var(--rojo)}
+.chip.noche{background:var(--noche);font-family:'JetBrains Mono',monospace;font-style:normal;font-weight:700;font-size:12px}
+.chip.azul{background:var(--azul)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.clip,.kpi,.trabajo{min-width:0}
+html,body{overflow-x:hidden;max-width:100%}
+video{max-width:100%}
+.clip{background:var(--panel);border-radius:18px;overflow:hidden;border:2px solid var(--panel2);display:flex;flex-direction:column}
+.clip video{width:100%;aspect-ratio:9/16;background:#000;display:block;object-fit:cover}
+.clip .c{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex-grow:1}
+.clip .tit{font-weight:900;font-style:italic;font-stretch:112%;font-size:17px;line-height:1.05;text-transform:uppercase}
+.clip .intro{align-self:flex-start;background:var(--blanco);color:var(--noche);padding:2px 10px;border-radius:8px;font-weight:900;font-style:italic;font-size:12px;box-shadow:4px 4px 0 var(--azul);transform:rotate(-2deg)}
+.clip .meta{color:var(--humo);font-size:12px}
+.clip .txt{color:#C9CFEA;font-size:12px;max-height:3.9em;overflow:hidden}
+.acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.btn{appearance:none;border:0;cursor:pointer;padding:8px 12px;border-radius:10px;font:800 13px 'Archivo',sans-serif;color:var(--blanco);background:var(--panel2);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.p{background:var(--rojo)}
+.btn:hover{filter:brightness(1.15)}
+.redes{display:flex;gap:6px;flex-wrap:wrap}
+.red{font:700 11px 'JetBrains Mono',monospace;padding:4px 8px;border-radius:8px;border:2px solid var(--panel2);color:var(--humo);cursor:pointer;user-select:none}
+.red.si{background:var(--ok);border-color:var(--ok);color:var(--noche)}
+.nuevo{outline:3px solid var(--amarillo);outline-offset:-3px}
+.btn.s{padding:6px 10px;font-size:12px}
+.btn.az{background:var(--azul)}
+.btn.ok{background:var(--ok);color:var(--noche)}
+.valor{font:800 12px 'JetBrains Mono',monospace;padding:4px 9px;border-radius:8px;color:var(--noche);cursor:default}
+.valor.alto{background:#3DDC84}.valor.medio{background:#F2C14E}.valor.bajo{background:#FF8A80}.valor.pend{background:var(--panel2);color:var(--texto,#ccc)}
+.rank{background:var(--panel);border:2px solid var(--panel2);border-radius:16px;padding:12px 14px;margin-bottom:14px;display:none}
+.rank h4{margin:0 0 8px;font-size:14px}.rank .fila{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.rank .it{display:flex;gap:8px;align-items:center;border:1px solid var(--panel2);border-radius:10px;padding:6px 10px;font-size:13px;cursor:pointer;min-height:44px;box-sizing:border-box}
+.rank .it b{font:800 12px 'JetBrains Mono',monospace;padding:3px 7px;border-radius:7px;color:var(--noche)}
+.minis{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.minis .mn{flex:none;width:64px;border-radius:8px;overflow:hidden;border:3px solid transparent;cursor:pointer;position:relative;padding:0;background:none}
+.minis .mn img{display:block;width:100%}.minis .mn.on{border-color:#3DDC84}.minis .mn i{position:absolute;left:2px;bottom:2px;font:700 10px 'JetBrains Mono',monospace;background:rgba(0,0,0,.7);color:#fff;padding:1px 4px;border-radius:5px;font-style:normal}
+.estpub{font:700 11px 'JetBrains Mono',monospace;padding:4px 8px;border-radius:8px;background:var(--panel2)}
+.estpub.pendiente{background:var(--amarillo);color:var(--noche)}.estpub.publicando{background:var(--azul)}.estpub.publicado{background:var(--ok);color:var(--noche)}.estpub.error{background:var(--rojo)}
+.pubbox{background:var(--panel);border:2px solid var(--panel2);border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.pubbox .modo{font-weight:900;font-style:italic;font-stretch:112%;font-size:18px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--blanco);color:var(--noche);font-weight:800;padding:10px 18px;border-radius:12px;box-shadow:6px 6px 0 var(--azul);z-index:9;display:none}
+.recientes{display:flex;flex-direction:column;gap:6px}
+.rec{display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:8px 12px;font-size:13px}
+.rec .e{font:700 11px 'JetBrains Mono',monospace;padding:2px 8px;border-radius:6px;background:var(--panel2)}
+.rec .e.listo{background:var(--ok);color:var(--noche)}.rec .e.error,.rec .e.interrumpido{background:var(--rojo)}
+.rec .x{color:var(--humo);margin-left:auto;white-space:nowrap}
+.alerta{background:rgba(224,16,47,.15);border:2px solid var(--rojo);border-radius:14px;padding:10px 14px;margin-bottom:16px}
+.logo{width:92px;flex-shrink:0;transform:rotate(-6deg)}
+.ig{background:var(--panel2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.ig b{font-size:12px;letter-spacing:.04em;color:var(--humo);text-transform:uppercase}
+.ig textarea{width:100%;min-height:120px;resize:vertical;background:var(--noche);color:#fff;border:1px solid #2B3350;border-radius:8px;padding:8px;font:13px/1.4 'Archivo',sans-serif}
+.ig .fila{display:flex;gap:8px;flex-wrap:wrap}
+.btn.grande{padding:12px 16px;font-size:15px;flex:1;justify-content:center}
+.modal{position:fixed;inset:0;background:rgba(10,14,31,.85);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal .box{background:var(--panel);border:2px solid var(--panel2);border-radius:18px;padding:20px;max-width:420px;width:100%;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.modal .qr{background:#fff;padding:12px;border-radius:12px}
+.modal input{width:100%;background:var(--noche);color:#fff;border:1px solid #2B3350;border-radius:8px;padding:8px;font:12px 'JetBrains Mono',monospace}
+@media (max-width:600px){
+  .wrap{padding:14px 12px 48px}
+  header{gap:10px;margin-bottom:14px}header h1{font-size:22px}.logo{width:64px}.estado{margin-left:0;width:100%}
+  .pill{font-size:11px;padding:5px 10px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi b{font-size:22px}.kpi span{font-size:11px}
+  h2{font-size:19px;margin:22px 0 10px}
+  .grid,.trabajos{grid-template-columns:minmax(0,1fr);gap:14px}
+  .clip video{max-height:72vh;object-fit:contain}
+  .btn{padding:11px 14px;font-size:14px}.btn.s{padding:10px 12px;font-size:13px}
+  .red{padding:8px 10px;font-size:12px}
+  .solo-mac{display:none!important}
+  .btn.grande{flex:1 1 100%}
+}
+
+.tabs{display:flex;gap:8px;margin:0 0 18px;position:sticky;top:0;z-index:5;background:linear-gradient(var(--noche) 70%,transparent);padding:8px 0 10px}
+.tabs button{appearance:none;border:2px solid var(--panel2);background:var(--panel);color:var(--humo);font:900 italic 16px 'Archivo',sans-serif;font-stretch:112%;padding:10px 18px;border-radius:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tabs button.on{background:var(--rojo);border-color:var(--blanco);color:var(--blanco);box-shadow:5px 5px 0 var(--azul);transform:rotate(-1.5deg)}
+
+.rend{max-width:100%;overflow-x:hidden}.rend *{min-width:0;overflow-wrap:anywhere}.rend h3{font:900 italic 18px 'Archivo',sans-serif;margin:22px 0 8px}
+.rkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.rkpi{background:var(--panel);border:2px solid var(--panel2);border-radius:14px;padding:12px}.rkpi b{display:block;font:900 24px 'Archivo',sans-serif}.rkpi span{color:var(--humo);font-size:12px}
+.rins{background:var(--panel);border-left:5px solid var(--azul);border-radius:10px;padding:10px 14px;margin:8px 0;line-height:1.4;font-size:14px}.rins.ok{border-color:var(--ok)}.rins.aviso{border-color:var(--amarillo)}
+.rgrp{background:var(--panel);border:2px solid var(--panel2);border-radius:14px;padding:12px;margin:10px 0}.rgrp h4{margin:0 0 8px;font-size:14px;color:var(--humo)}
+.rfila{display:grid;grid-template-columns:minmax(110px,1.3fr) 2fr 70px;gap:8px;align-items:center;font-size:13px;margin:4px 0}.rbar{height:10px;background:var(--panel2);border-radius:6px;overflow:hidden}.rbar i{display:block;height:100%;background:var(--azul)}.rfila small{color:var(--humo)}
+.rrk{display:flex;gap:10px;background:var(--panel);border:2px solid var(--panel2);border-radius:12px;padding:10px;margin:6px 0;align-items:center;text-decoration:none;color:inherit}.rrk .v{font:900 20px 'Archivo',sans-serif;min-width:64px;text-align:right}.rrk .t{flex:1;min-width:0}.rrk .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rrk .t small{color:var(--humo)}
+.tabs .n{font:700 12px 'JetBrains Mono',monospace;font-style:normal;background:rgba(255,255,255,.18);padding:1px 8px;border-radius:999px}
+.mbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.fil{appearance:none;border:2px solid var(--panel2);background:var(--panel);color:var(--humo);font:700 12px 'Archivo',sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer}
+.fil.on{background:var(--blanco);color:var(--noche);border-color:var(--blanco)}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.meme{background:var(--panel);border:2px solid var(--panel2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.meme.usado{opacity:.55}
+.meme img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#000}
+.meme .c{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.meme .nom{font-weight:900;font-style:italic;font-stretch:112%;font-size:15px;text-transform:uppercase}
+.meme .tag{align-self:flex-start;background:var(--rojo);border:3px solid #fff;border-radius:10px;padding:1px 10px;font:900 italic 12px 'Archivo',sans-serif;font-stretch:112%;text-transform:uppercase}
+.meme .acc{margin-top:0}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.ctrl .btn{padding:10px 16px;font-size:14px}
+.ctrl .btn.pausa{background:var(--amarillo);color:var(--noche)}
+.ctrl .btn.play{background:var(--ok);color:var(--noche)}
+.ctrl .msg{color:var(--amarillo);font-weight:800;font-size:14px}
+.ios{background:var(--panel);border:2px solid var(--azul);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:14px;display:none}
+.ios a{color:#fff;font-weight:800}
+.btn.listo{background:var(--ok);color:var(--noche)}
+.aviso{background:var(--panel);border:2px dashed var(--panel2);border-radius:14px;padding:12px 14px;color:var(--humo);font-size:13px;margin-bottom:12px}
+.gen{background:var(--panel);border:2px solid var(--azul);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+@media (max-width:600px){.tabs{flex-wrap:wrap}.tabs button{flex:1 1 40%;font-size:14px}.ctrl .btn{flex:1 1 45%;justify-content:center}.tabs button{flex:1;justify-content:center;padding:12px 10px}.mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.meme .c{padding:8px 8px 10px}.meme .nom{font-size:13px}.meme .btn.s{padding:9px 8px;font-size:12px;flex:1;justify-content:center}}
+
+.form{background:var(--panel);border:2px solid var(--panel2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;margin-bottom:6px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--humo);font-weight:800;text-transform:uppercase;letter-spacing:.05em;min-width:0}
+.form input,.form select{background:var(--noche);color:#fff;border:1px solid #2B3350;border-radius:8px;padding:10px;font:16px 'Archivo',sans-serif;min-width:0;width:100%}
+.form .fila{display:flex;gap:8px}.form .fila input{flex:1}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.seg{display:flex;gap:8px}.seg button{flex:1;appearance:none;border:2px solid var(--panel2);background:var(--noche);color:var(--humo);font:800 14px 'Archivo',sans-serif;padding:10px;border-radius:12px;cursor:pointer}
+.seg button.on{background:var(--azul);border-color:var(--blanco);color:#fff}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;color:#fff!important;font-weight:700!important}.chk input{width:auto}
+.fuentes{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.fuente{background:var(--panel);border:2px solid var(--panel2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.fuente.activa{border-color:var(--azul);box-shadow:5px 5px 0 var(--azul)}
+.fuente .nom{font-weight:900;font-style:italic;font-stretch:112%;font-size:18px;text-transform:uppercase;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fuente .tipo{font:700 11px 'JetBrains Mono',monospace;background:var(--panel2);padding:2px 8px;border-radius:6px;font-style:normal;text-transform:none}
+.estpub.fuente{background:var(--azul)}
+.revinfo{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+@media (max-width:600px){.fuentes{grid-template-columns:minmax(0,1fr)}.form .fila{flex-direction:column}}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;src:url("/fuentes/poppins-400.woff2") format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;src:url("/fuentes/poppins-500.woff2") format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;src:url("/fuentes/poppins-600.woff2") format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;src:url("/fuentes/poppins-700.woff2") format('woff2')}
+
+/* ===== tema minimalista (Poppins + menú lateral). Va al final para pisar los estilos anteriores ===== */
+:root{--noche:#0B0D12;--panel:#10131A;--panel2:#1B1F2B;--azul:#4C6FFF;--blanco:#E8EAF0;--humo:#8B92A5;--ok:#34C77B;--amarillo:#F2C14E;--linea:#1B1F2B}
+body{background:var(--noche);background-image:none;font:14px/1.5 'Poppins',system-ui,sans-serif;color:var(--blanco)}
+.mono{font-family:inherit;font-variant-numeric:tabular-nums}
+h2,.rend h3{font:600 15px 'Poppins',sans-serif;font-style:normal;font-stretch:100%;margin:28px 0 12px;letter-spacing:0}
+h2 .n{font:500 12px 'Poppins',sans-serif;background:#1B2030;color:#9BA2B5}
+.pill,.kpi,.vacio,.trabajo,.clip,.pubbox,.meme,.rkpi,.rgrp,.rrk,.form,.fuente,.red,.fil,.seg button,.modal .box,.gen,.aviso,.ios,.rins{border-width:1px;border-color:var(--linea)}
+.trabajo,.fuente.activa,.toast,.clip .intro{box-shadow:none}
+.trabajo{border-color:var(--linea)}.fuente.activa{border-color:var(--azul)}
+.toast{background:#E8EAF0;border-radius:12px;font-weight:600}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.kpi{border-radius:14px;padding:18px 20px}
+.kpi b,.rkpi b{font:600 28px/1.15 'Poppins',sans-serif;font-style:normal;font-stretch:100%;letter-spacing:-.02em}
+.kpi span{text-transform:none;letter-spacing:0;font-size:13px}
+.barra i{background:var(--azul)}.barra{height:6px}
+.chip{border:0;background:#1B2030;color:#E8EAF0;font:500 12px 'Poppins',sans-serif;font-style:normal;font-stretch:100%;border-radius:999px;padding:4px 12px}
+.chip.noche{background:#1B2030;font-family:inherit}.chip.azul{background:var(--azul)}
+.btn{font:500 13px 'Poppins',sans-serif;background:transparent;border:1px solid var(--linea);color:#B4BACB;border-radius:10px;min-height:40px;padding:0 14px;justify-content:center}
+.btn:hover{filter:none;background:#141824;color:#fff}
+.btn.p,.btn.az{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:600}
+.btn.p:hover,.btn.az:hover{background:#6482FF}
+.btn.ok,.btn.listo{background:rgba(52,199,123,.14);border-color:transparent;color:var(--ok)}
+.btn.s{min-height:34px;padding:0 12px;font-size:12px}
+.btn.grande{min-height:44px;flex:1 1 100%;font-size:14px}
+.btn svg{width:16px;height:16px;flex:none}
+.estpub,.red{font:500 11px 'Poppins',sans-serif;border-radius:999px;padding:3px 10px}
+.estpub{background:#1B2030;color:#B4BACB}
+.estpub.pendiente{background:rgba(242,193,78,.16);color:var(--amarillo)}.estpub.publicando{background:rgba(76,111,255,.18);color:#9DB0FF}.estpub.publicado{background:rgba(52,199,123,.16);color:var(--ok)}.estpub.error{background:rgba(255,107,107,.16);color:#FF8A80}.estpub.fuente{background:rgba(76,111,255,.18);color:#9DB0FF}
+.red.si{background:rgba(52,199,123,.16);border-color:transparent;color:var(--ok)}
+.clip{border-radius:16px}
+.clip .tit,.meme .nom,.fuente .nom,.pubbox .modo{font:600 15px/1.35 'Poppins',sans-serif;font-style:normal;font-stretch:100%;text-transform:none}
+.clip .intro{background:#1B2030;color:#E8EAF0;transform:none;font:500 11px 'Poppins',sans-serif;font-style:normal;border-radius:999px;padding:2px 10px}
+.meme .tag{background:#1B2030;border:0;transform:none;font:500 11px 'Poppins',sans-serif;font-style:normal;text-transform:none;border-radius:999px}
+.fuente .tipo{font-family:inherit}
+.nuevo{outline:1px solid var(--azul);outline-offset:-1px}
+.ig{background:transparent;padding:0}.ig b{font-weight:500}
+.ig textarea{background:#0B0D12;border:1px solid var(--linea);font:13px/1.45 'Poppins',sans-serif;min-height:150px}
+.det{border-top:1px solid var(--linea);padding-top:6px;display:flex;flex-direction:column;gap:10px}
+.det summary{cursor:pointer;color:var(--humo);font-size:12px;min-height:32px;display:flex;align-items:center;gap:6px;list-style:none}
+.det summary::-webkit-details-marker{display:none}
+.det summary::before{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.det[open] summary::before{transform:rotate(45deg)}
+.form input,.form select,.modal input{font-family:'Poppins',sans-serif;background:#0B0D12;border-color:var(--linea)}
+.form label{font-weight:500;text-transform:none;letter-spacing:0;font-size:12px}
+.seg button{font:500 13px 'Poppins',sans-serif;background:transparent}.seg button.on{background:var(--azul);border-color:var(--azul)}
+.fil{font:500 12px 'Poppins',sans-serif;padding:7px 14px}
+.fil.on{background:#E8EAF0;color:#0B0D12;border-color:#E8EAF0}
+.pubbox{border-radius:14px}
+.rkpi{border-radius:14px}.rins{border-left-width:3px}
+.rrk .v{font:600 18px 'Poppins',sans-serif}
+.alerta{border-width:1px;border-radius:12px}
+.modal .box{border-radius:18px}
+.btn.grande{flex:none!important;width:100%}
+.pill{font-weight:500;border-radius:999px}
+.estado{align-items:flex-start!important;margin-left:0!important}
+.clip .c{gap:10px}.clip .meta{line-height:1.5}
+/* menú lateral */
+.shell{display:flex;min-height:100vh}
+.side{width:248px;flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid var(--linea);padding:24px 16px;display:flex;flex-direction:column;gap:26px;background:var(--noche);z-index:30}
+.brand{display:flex;gap:12px;align-items:center;padding:0 8px}
+.brand .logo{width:48px;transform:none;flex:none}.brand b{display:block;font-weight:600;font-size:15px;line-height:1.2}.brand span{font-size:12px;color:var(--humo)}
+.side .tabs{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;position:static;background:none;flex-wrap:nowrap}
+.side .tabs button{flex:none;width:100%;border:0;background:transparent;color:#9BA2B5;font:500 14px 'Poppins',sans-serif;font-style:normal;font-stretch:100%;padding:10px 12px;border-radius:10px;min-height:46px;justify-content:flex-start;gap:12px;transform:none;box-shadow:none}
+.side .tabs button:hover{background:#141824;color:#fff}
+.side .tabs button.on{background:#171C2B;color:#fff;transform:none;box-shadow:none}
+.side .tabs svg{width:20px;height:20px;flex:none}
+.side .tabs .n{margin-left:auto;font:500 12px 'Poppins',sans-serif;background:#1B2030;color:#9BA2B5}
+.sidefoot{margin-top:auto;display:flex;flex-direction:column;gap:12px;border:1px solid var(--linea);border-radius:14px;padding:14px;background:var(--panel)}
+.estado{display:flex;flex-direction:column;gap:4px;margin:0}
+.estado .pill{background:transparent;border:0;padding:0;font:500 12px 'Poppins',sans-serif;white-space:normal;color:#9BA2B5}
+.estado .pill:first-child{font-weight:600;font-size:14px;color:#E8EAF0}
+.sidefoot .ctrl{margin:0;display:flex;flex-direction:column;gap:8px}
+.ctrl .btn{width:100%;min-height:36px;font-size:12px;padding:0 10px}
+.ctrl .btn.pausa{background:transparent;color:var(--amarillo);border-color:rgba(242,193,78,.3)}
+.ctrl .btn.play{background:var(--ok);border-color:var(--ok);color:#06140C;font-weight:600}
+.ctrl .msg{font:500 12px 'Poppins',sans-serif;color:var(--amarillo)}
+.main{flex:1;min-width:0}
+.wrap{max-width:1320px;padding:24px 40px 64px}
+.topbar{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.topbar h1{margin:0;font:600 24px/1.2 'Poppins',sans-serif;letter-spacing:-.01em}
+.topbar p{margin:2px 0 0;color:var(--humo);font-size:13px}
+.ib{display:none;width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--linea);background:transparent;color:#E8EAF0;align-items:center;justify-content:center;cursor:pointer}
+.ib svg{width:20px;height:20px}
+.veil{display:none}
+@media (max-width:900px){
+  .side{position:fixed;left:0;top:0;width:286px;transform:translateX(-104%);transition:transform .2s ease;box-shadow:none}
+  body.menu .side{transform:none}
+  .veil{display:block;position:fixed;inset:0;background:rgba(5,6,9,.62);z-index:25;opacity:0;pointer-events:none;transition:opacity .2s}
+  body.menu .veil{opacity:1;pointer-events:auto}
+  .ib{display:flex}
+  .wrap{padding:14px 14px 56px}
+  .topbar h1{font-size:20px}
+  .side .tabs button{flex:none;padding:10px 12px}
+}
+
+
+/* timeline de la cola */
+.tl-aviso{border:1px solid var(--linea);border-radius:14px;background:var(--panel);padding:14px 16px;color:#B4BACB;font-size:13px;display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.tl-aviso b{color:#fff;font-weight:600;display:inline}.tl-aviso .adv{color:#F2C14E}
+.tl{display:flex;flex-direction:column}
+.tl-fila{display:grid;grid-template-columns:92px 22px minmax(0,1fr);gap:0 12px;align-items:stretch}
+.tl-hora{text-align:right;padding-top:14px;display:flex;flex-direction:column;line-height:1.25}
+.tl-hora b{font-size:14px;font-weight:600}.tl-hora small{color:#8B92A5;font-size:12px}
+.tl-eje{position:relative}.tl-eje::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--linea)}
+.tl-eje i{position:absolute;left:5px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--azul);border:2px solid var(--noche)}
+.tl-fila.img .tl-eje i{background:#B28CFF}.tl-fila.fijo .tl-eje i{background:var(--amarillo)}.tl-fila.ya .tl-eje i{background:var(--ok)}.tl-fila.ahora .tl-eje i{background:#fff}
+.tl-card{display:flex;gap:12px;align-items:center;border:1px solid var(--linea);background:var(--panel);border-radius:14px;padding:10px;margin:4px 0}
+.tl-card .mi{width:52px;height:68px;border-radius:9px;object-fit:cover;background:#1B2030;flex:none}
+.tl-card .tx{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.tl-card .tx b{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-card .tx small{color:#8B92A5;font-size:12px}
+.tl-card .tg{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;background:#1B2030;color:#B4BACB;width:fit-content}
+.tl-card .tg.img{background:#2A2150;color:#C9B2FF}
+.tl-card .bt{display:flex;gap:6px;flex:none;align-items:center}
+.tl-card .bt .btn{min-height:40px;min-width:40px;padding:0 10px}
+.tl-card .fijo{color:#F2C14E;font-size:12px;white-space:nowrap}
+.tl h2{margin:18px 0 8px}
+@media(max-width:560px){.tl-fila{grid-template-columns:64px 16px minmax(0,1fr);gap:0 8px}.tl-card{flex-wrap:wrap}.tl-card .bt{width:100%;justify-content:flex-end}}
+
+/* elegir memes para un carrusel (recap) */
+.meme{position:relative}
+.sel{position:absolute;left:10px;top:10px;z-index:2;width:30px;height:30px;border-radius:9px;background:rgba(11,13,18,.72);border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sel input{width:18px;height:18px;accent-color:#4C6FFF;cursor:pointer;margin:0}
+#selBar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:30;display:none;align-items:center;gap:12px;background:#171C2B;border:1px solid #2B3350;border-radius:16px;padding:10px 12px 10px 18px;box-shadow:0 10px 40px rgba(0,0,0,.5);font-size:14px}
+#selBar.on{display:flex}
+.vz-medio.car{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start;overflow:auto;align-items:start}
+.cth{position:relative}.vz-medio .cth img{width:100%;max-height:none;aspect-ratio:4/5;object-fit:cover;border-radius:10px}
+.cth .no{position:absolute;left:8px;top:8px;background:#4C6FFF;color:#fff;font-size:12px;font-weight:600;border-radius:999px;min-width:24px;text-align:center;padding:1px 6px}
+.cth .cb{display:flex;gap:6px;justify-content:center;margin-top:6px}.cth .cb button{min-width:40px;min-height:36px;border-radius:9px;border:1px solid var(--linea);background:transparent;color:#E8EAF0;cursor:pointer}
+/* visor a pantalla grande (clips y memes) */
+.visor{position:fixed;inset:0;z-index:40;background:#07080C;display:none;flex-direction:column;font-family:'Poppins',sans-serif}
+.visor.on{display:flex}
+.vz-top{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--linea);flex:none}
+.vz-tit{flex:1;min-width:0;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vz-nav{display:flex;gap:8px}
+.vzb{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--linea);background:transparent;color:#E8EAF0;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.vzb:hover{background:#141824}
+.vz-cuerpo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(360px,.9fr)}
+.vz-medio{min-height:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#0B0D12;overflow:hidden}
+.vz-medio video,.vz-medio img{max-width:100%;max-height:100%;border-radius:14px;background:#000;display:block;object-fit:contain}
+.vz-lado{overflow:auto;padding:20px 24px 40px;display:flex;flex-direction:column;gap:14px;border-left:1px solid var(--linea)}
+.vz-lado .clip,.vz-lado .tit{font-size:18px}
+.vz-lado textarea{width:100%;background:#0B0D12;color:#fff;border:1px solid var(--linea);border-radius:10px;padding:12px;font:14px/1.5 'Poppins',sans-serif;resize:vertical}
+.vz-lado .acc,.vz-lado .fila{display:flex;flex-wrap:wrap;gap:8px}
+.vz-lado h3{margin:4px 0 0;font-size:13px;font-weight:600;color:#8B92A5;text-transform:uppercase;letter-spacing:.04em}
+.vz-cnt{font-size:12px;color:#8B92A5}
+@media(max-width:820px){.vz-cuerpo{grid-template-columns:1fr;grid-template-rows:minmax(0,42vh) minmax(0,1fr);overflow:auto}.vz-lado{border-left:0;border-top:1px solid var(--linea)}.vz-medio{padding:10px}.vz-top{padding:8px 12px}}
+</style>
+</head><body><div class="shell">
+<aside class="side" id="side">
+  <div class="brand"><svg class="logo" viewBox="0 0 228 164" aria-hidden="true"><path d="M32 4H188A28 28 0 0 1 216 32V96A28 28 0 0 1 188 124H90L36 154L50 124H32A28 28 0 0 1 4 96V32A28 28 0 0 1 32 4Z" transform="translate(8 8)" fill="#2F5BFF" stroke="#2F5BFF" stroke-width="6" stroke-linejoin="round"/><path d="M32 4H188A28 28 0 0 1 216 32V96A28 28 0 0 1 188 124H90L36 154L50 124H32A28 28 0 0 1 4 96V32A28 28 0 0 1 32 4Z" fill="#E0102F" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><text x="110" y="58" text-anchor="middle" fill="#fff" style="font:italic 900 34px Archivo;font-stretch:80%">NO CORRE</text><text x="110" y="104" text-anchor="middle" fill="#fff" style="font:italic 900 50px Archivo;font-stretch:112%">A NA’</text></svg><div><b>No Corre a Na’</b><span>Panel de clips</span></div></div>
+  <nav class="tabs" aria-label="Secciones">
+    <button data-tab="resumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Resumen</button>
+    <button data-tab="clips" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Clips <span class="n" id="nClipsTab">0</span></button>
+    <button data-tab="memes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2M9 9.5h.01M15 9.5h.01"/></svg>Memes <span class="n" id="nMemes">0</span></button>
+    <button data-tab="trivias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>Trivias</button>
+    <button data-tab="cola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Cola <span class="n" id="nColaTab">0</span></button>
+    <button data-tab="fuentes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></svg>Fuentes <span class="n" id="nFuentesTab">0</span></button>
+    <button data-tab="rendimiento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Rendimiento</button>
+  </nav>
+  <div class="sidefoot">
+    <div class="estado" id="estado"></div>
+    <div class="ctrl" id="ctrl"></div>
+    <button class="btn s solo-mac" id="abrirTel" style="display:none">Abrir en el teléfono</button>
+  </div>
+</aside>
+<div class="veil" id="veil"></div>
+<main class="main"><div class="wrap">
+<div class="topbar"><button class="ib" id="menuBtn" aria-label="Abrir menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div><h1 id="titulo">Clips</h1><p id="subt"></p></div></div>
+<div class="ios" id="avisoIos">📲 <b>Para guardar directo en Fotos</b> hay que activar la conexión segura (una sola vez, 3 pasos). <a href="/certificado">Activar ahora</a></div>
+<div class="modal" id="modalTel"><div class="box"><h2 style="margin:0">Abrir en el teléfono</h2><div style="color:#8A93B8;font-size:14px">Conecta el teléfono a la <b>misma wifi</b> que este Mac y escanea el código con la cámara.</div><div class="qr" id="qr"></div><input id="urlTel" readonly><div style="color:#8A93B8;font-size:12px">El enlace trae una clave: no lo compartas fuera de tu casa.</div><div id="telExtra" style="color:#8A93B8;font-size:12px;word-break:break-all"></div><button class="btn" id="cerrarTel">Cerrar</button></div></div>
+<div id="selBar"><span id="selTxt"></span><button class="btn p" id="armarCar">Armar recap</button><button class="btn s" id="selLimpiar">Limpiar</button></div>
+<div class="visor" id="visor" aria-hidden="true"><div class="vz-top"><button class="vzb" id="vzCerrar" aria-label="Cerrar">✕</button><div class="vz-tit" id="vzTit"></div><div class="vz-nav"><button class="vzb" id="vzPrev" aria-label="Anterior">‹</button><button class="vzb" id="vzNext" aria-label="Siguiente">›</button></div></div>
+<div class="vz-cuerpo"><div class="vz-medio" id="vzMedio"></div><div class="vz-lado" id="vzLado"></div></div></div>
+<div id="vistaResumen" style="display:none">
+<div id="alertas"></div>
+<div class="kpis" id="kpis"></div>
+<h2>Creando ahora <span class="n" id="nCreando">0</span></h2>
+<div id="creando"></div>
+<h2>En cola de análisis <span class="n" id="nCola">0</span></h2>
+<div id="cola"></div>
+<h2>Actividad reciente</h2>
+<div class="recientes" id="recientes"></div>
+</div>
+<div id="vistaClips">
+<h2 style="margin-top:0">Publicación <span class="n" id="nPub">0</span></h2>
+<div id="pub"></div>
+<h2>Clips listos <span class="n" id="nClips">0</span></h2>
+<div class="chips" id="filFuente" style="margin-bottom:12px"></div>
+<div class="rank" id="rankClips"></div>
+<div class="grid" id="clips"></div>
+</div>
+<div id="vistaFuentes" style="display:none">
+  <div class="aviso">Pásale <b>otros directos o videos</b> (por ejemplo GTA VI) para sacar cortes. Cada fuente trabaja <b>aparte</b>: no cambia ni frena lo de La Casa de Alofoke (cede el paso cuando el directo principal está ocupado). Los clips salen en la pestaña <b>Clips</b>, con su etiqueta. Respeta los derechos del dueño del video: el crédito sale en el clip y en el texto.</div>
+  <h2>Agregar fuente</h2>
+  <div class="form">
+    <div class="seg"><button data-ftipo="enlace" class="on">🔗 Enlace (YouTube u otro)</button><button data-ftipo="archivo">📁 Subir un video</button></div>
+    <div id="fEnlaceBox" class="fila"><input id="fUrl" type="url" placeholder="Pega el enlace del directo o del video…" autocomplete="off" autocapitalize="off"><button class="btn az" id="fRevisar">🔍 Revisar</button></div>
+    <div id="fArchivoBox" style="display:none"><label>Video (mp4, mov, mkv…)<input id="fArchivo" type="file" accept="video/*,.mkv"></label></div>
+    <div id="fInfo"></div>
+    <div class="grid2">
+      <label>Nombre de la fuente<input id="fNombre" placeholder="GTA VI" maxlength="40"></label>
+      <label>Tipo de contenido<select id="fPerfil"><option value="juego">🎮 Juego / video horizontal 16:9 (video completo al centro)</option><option value="personas">🗣 Personas hablando (sigue a quien habla)</option></select></label>
+      <label>Crédito (cuenta de la fuente)<input id="fCredito" placeholder="@RockstarGames" maxlength="50"></label>
+      <label>Segunda etiqueta (opcional)<input id="fChip2" placeholder="[GAMEPLAY]" maxlength="18"></label>
+      <label>Hashtags<input id="fTags" placeholder="#gta6 #gtavi #rockstar"></label>
+      <label>Idioma del audio<select id="fIdioma"><option value="auto">Automático</option><option value="es">Español</option><option value="en">Inglés</option></select></label>
+      <label>Calidad máxima a bajar<select id="fAltura"><option value="1440">2K (1440p)</option><option value="1080">Full HD (1080p)</option><option value="2160">4K (2160p)</option></select></label>
+      <label>Máximo de clips<input id="fMax" type="number" value="10" min="1" max="40" inputmode="numeric"></label>
+    </div>
+    <label class="chk"><input id="fFinal" type="checkbox"> Pantalla final de 2 s («Síguenos pa’ más clips»)</label>
+    <div id="fSubida"></div>
+    <button class="btn p grande" id="fEmpezar">▶ Empezar a sacar cortes</button>
+  </div>
+  <h2>Fuentes <span class="n" id="nFuentes">1</span></h2>
+  <div class="fuentes" id="fuentes"></div>
+</div>
+<div id="vistaCola" style="display:none"><div id="colaBox">Cargando…</div></div>
+<div id="vistaRendimiento" class="rend" style="display:none"><div id="rendBox">Cargando…</div></div>
+<div id="vistaTrivias" style="display:none">
+  <div class="aviso"><b>Trivias e interacciones</b> con las fotos de los participantes y el logo. Toca una idea y se crea la imagen; abajo la mandas a la cola, a una hora exacta o la subes ya. Revisa cada una antes de subirla.</div>
+  <div class="mbar"><button class="btn p" id="trTanda">✨ Crear 5 distintas</button></div>
+  <div class="chips" id="trIdeas" style="margin:8px 0 14px"></div>
+  <div class="aviso"><b>Hacer la tuya</b>
+    <div class="fila" style="margin-top:8px;flex-wrap:wrap;gap:8px"><input id="trPreg" maxlength="120" placeholder="Escribe tu pregunta…" style="flex:1;min-width:220px">
+    <select id="trGrupo"><option value="todos">Todos</option><option value="mujeres">Solo mujeres</option><option value="hombres">Solo hombres</option></select>
+    <select id="trModo"><option value="grid">Todos los participantes</option><option value="duelo">Duelo de 2</option></select>
+    <button class="btn p" id="trCrear">Crear</button></div></div>
+  <h2>Listas para subir <span class="n" id="nTrivias">0</span></h2><div class="mgrid" id="triviasLista"></div>
+</div>
+<div id="vistaMemes" style="display:none">
+  <div class="aviso">Imágenes <b>sin texto</b> con las expresiones de los participantes y el logo pequeño, sacadas del directo en 1080p. Salen solas con cada clip; con el botón buscas en los momentos más recientes. <b>Revisa cada una antes de subirla</b> (nada íntimo ni que deje mal a alguien) y bórrala si no sirve.</div>
+  <div class="mbar"><button class="btn p" id="genMemes">✨ Generar memes ahora</button><div class="chips" id="filPart"></div></div>
+  <div class="mbar"><div class="chips" id="filEmo"></div><button class="fil" id="filUsados">Ocultar usados</button></div>
+  <div id="genMemesEstado"></div>
+  <div id="conTextoBox" style="display:none"><h2>Con texto · listos para subir <span class="n" id="nConTexto">0</span></h2><div class="mgrid" id="conTexto"></div><h2>Imágenes originales</h2></div>
+  <div class="mgrid" id="memes"></div>
+</div>
+</div></main></div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const f = (p) => '/f?p=' + encodeURIComponent(p);
+const hace = (ms) => { if (!ms) return '—'; const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? `hace ${s} s` : s < 3600 ? `hace ${Math.round(s / 60)} min` : `hace ${Math.round(s / 360) / 10} h`; };
+const dur = (s) => { s = Math.round(s || 0); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const horaRD = (iso) => iso ? new Date(iso).toLocaleString('es-DO', { timeZone: 'America/Santo_Domingo', hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' }) : '';
+const ETQ = { grabando: ['Grabando', 'on'], esperando_directo: ['Esperando el directo', 'warn'], pausado: ['Pausado', 'warn'], 'sin_señal': ['Sin señal del grabador', 'warn'], parado: ['Grabador parado', ''], sin_grabar: ['Sin grabar', ''], arrancando: ['Arrancando…', 'warn'] };
+let firmaClips = '', vistos = null;
+
+// ---------- iPad/iPhone: guardar directo en FOTOS (Safari solo comparte archivos por https; por http solo baja a «Archivos») ----------
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const SEGURO = window.isSecureContext && !!navigator.share && !!navigator.canShare;
+const btnDescarga = (url, nombre, tipo, etiqueta, clases) => IOS
+  ? `<button class="btn ${clases}" data-foto="${esc(url)}" data-nombre="${esc(nombre)}" data-tipo="${esc(tipo)}">📲 Guardar en Fotos</button><a class="btn s" href="${esc(url)}&dl=1" download="${esc(nombre)}" title="Se guarda en Archivos">Archivos</a>`
+  : `<a class="btn ${clases}" href="${esc(url)}&dl=1" download="${esc(nombre)}">${etiqueta}</a>`;
+const ARCH = new Map(); // archivos ya descargados a memoria (para compartir con el segundo toque)
+async function guardarEnFotos(btn) {
+  const url = btn.dataset.foto, nombre = btn.dataset.nombre, tipo = btn.dataset.tipo;
+  if (!SEGURO) { $('#avisoIos').style.display = 'block'; window.scrollTo({ top: 0, behavior: 'smooth' }); return toast('Primero activa la conexión segura (arriba)'); }
+  const compartir = (file) => navigator.share({ files: [file] });
+  let file = ARCH.get(url);
+  if (!file) {
+    const txt = btn.textContent; btn.disabled = true; btn.textContent = '⏳ Preparando…';
+    try { const blob = await (await fetch(url)).blob(); file = new File([blob], nombre, { type: tipo }); }
+    catch { btn.disabled = false; btn.textContent = txt; return toast('No pude preparar el archivo'); }
+    ARCH.set(url, file); if (ARCH.size > 3) ARCH.delete(ARCH.keys().next().value);
+    btn.disabled = false; btn.textContent = txt;
+  }
+  if (!navigator.canShare({ files: [file] })) return toast('Este archivo no se puede compartir desde aquí');
+  try { await compartir(file); toast(tipo.startsWith('video') ? 'Elige «Guardar video»' : 'Elige «Guardar imagen»'); }
+  catch (err) {
+    if (err && err.name === 'AbortError') return; // lo canceló
+    // Safari pide un toque nuevo si pasó mucho tiempo preparando el archivo: ya está listo, falta tocar otra vez
+    btn.textContent = '✅ Listo · toca otra vez'; btn.classList.add('listo'); setTimeout(() => { btn.textContent = '📲 Guardar en Fotos'; btn.classList.remove('listo'); }, 20000);
+  }
+}
+function pintarControl(g) {
+  const parado = ['sin_grabar', 'parado'].includes(g.estado);
+  const B = (a, t, c) => `<button class="btn ${c || ''}" data-gr="${a}">${t}</button>`;
+  $('#ctrl').innerHTML = parado ? B('iniciar', '▶ Empezar a grabar', 'play')
+    : g.pausa === 'todo' ? `<span class="msg">⏸ En pausa: no graba ni hace clips</span>${B('reanudar', '▶ Reanudar', 'play')}`
+    : g.pausa === 'clips' ? `<span class="msg">⏸ Clips en pausa (sigue grabando)</span>${B('reanudar_clips', '▶ Reanudar clips', 'play')}${B('pausar', '⏸ Pausar todo', 'pausa')}`
+    : `${B('pausar', '⏸ Pausar grabación y clips', 'pausa')}${B('pausar_clips', '⏸ Solo pausar clips', 'pausa')}`;
+}
+function pintar(d) {
+  pintarControl(d.grabacion);
+  const g = d.grabacion, e = ETQ[g.estado] || [g.estado, ''];
+  $('#estado').innerHTML = `<span class="pill"><span class="dot ${e[1]}"></span>${esc(e[0])}</span>` +
+    (g.calidad ? `<span class="pill mono">graba ${esc(g.calidad)} → clips ${esc(g.hq || '')}</span>` : '') +
+    `<span class="pill mono">${g.libreGB ?? '—'} GB libres</span><span class="pill mono">señal ${hace(g.actualizado)}</span>`;
+  $('#alertas').innerHTML = (g.alertas || []).map((a) => `<div class="alerta">${esc(a)}</div>`).join('');
+  const k = d.kpis;
+  $('#kpis').innerHTML = [[k.clipsHoy, 'clips hoy'], [k.clips, 'clips en total'], [k.subidos, 'ya subidos'], [k.momentosNuevos, 'momentos sin revisar'], [g.horas + ' h', 'grabadas (ventana)'], [g.trozoActual ? (g.trozoActual || '').slice(9, 11) + ':' + (g.trozoActual || '').slice(11, 13) : '—', 'trozo actual']]
+    .map(([v, t]) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('');
+
+  // creando ahora
+  $('#nCreando').textContent = d.creando.length;
+  $('#creando').innerHTML = d.creando.length ? '<div class="trabajos">' + d.creando.map((p) => {
+    const pct = p.pasos ? Math.round(((p.paso - 1 + 0.5) / p.pasos) * 100) : 5;
+    const nombre = p.tipo === 'clip' ? `${esc(p.clip)} · ${esc(p.titulo || 'sin título')}` : `Buscando momentos · ${esc(p.trozo)}`;
+    return `<div class="trabajo ${p.tipo === 'analisis' ? 'analisis' : ''}"><div class="t"><span>${nombre}</span><span class="mono" style="color:#8A93B8">${dur((Date.now() - p.inicio) / 1000)}</span></div>
+      <div class="meta">${p.tipo === 'clip' ? `momento ${esc(p.momento)} · ${esc(p.hora || '')}${p.score != null ? ' · ' + p.score + ' pts' : ''}` : 'análisis automático'}</div>
+      <div class="barra"><i style="width:${pct}%"></i></div><div class="meta">Paso ${p.paso || 0}/${p.pasos || '?'} · ${esc(p.texto)} ${p.detalle ? '· ' + esc(p.detalle) : ''}</div></div>`;
+  }).join('') + '</div>' : '<div class="vacio">No se está creando nada en este momento. Cada 10 min el grabador busca momentos y hace los mejores solo.</div>';
+
+  // cola
+  const enCola = (d.cola && d.cola.pendientes) || [];
+  $('#nCola').textContent = enCola.length;
+  $('#cola').innerHTML = enCola.length ? '<div class="cola">' + enCola.map((t) => t.tipo === 'clip'
+    ? `<span class="chip">${esc(t.id)} · ${t.score} pts</span>` : `<span class="chip noche">analizar ${esc(t.archivo)}</span>`).join('') + '</div>'
+    : '<div class="vacio">Nada en cola.</div>';
+
+  // clips listos (solo se redibujan si cambian, para no cortar un video que se está viendo)
+  const P0 = d.publicacion || {};
+  window.__clips = Object.fromEntries(d.clips.map((c) => [c.id, c])); window.__P0 = d.publicacion || {};
+  const clipsVis = d.clips.filter((c) => !FFILT || (FFILT === 'principal' ? !c.fuente : c.fuente && c.fuente.id === FFILT)); // filtro por fuente (sin fuentes adicionales muestra todo, como siempre)
+  $('#nClips').textContent = clipsVis.length; $('#nClipsTab').textContent = d.clips.length; $('#nFuentesTab').textContent = d.fuentesN || 0;
+  pintarFiltroFuente(d.clips);
+  RETENCION = d.retencionHoras || 0;
+  const firma = clipsVis.map((c) => c.id + ':' + c.modificado + ':' + JSON.stringify(c.subido) + ':' + JSON.stringify(c.pub) + ':' + (c.fijado ? 1 : 0) + ':' + (c.valor ? c.valor.puntos : '') + ':' + (c.miniaturaT || '')).join('|') + '|' + FFILT + '|' + RETENCION + '|' + (P0.configurado ? 1 : 0) + (P0.automatico ? 1 : 0) + (P0.cadaMin || 0);
+  if (firma !== firmaClips) {
+    const nuevos = vistos ? new Set(d.clips.filter((c) => !vistos.has(c.id + c.modificado)).map((c) => c.id)) : new Set();
+    vistos = new Set(d.clips.map((c) => c.id + c.modificado));
+    const reproduciendo = [...document.querySelectorAll('#clips video')].find((v) => !v.paused) || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#clips')) || String(window.getSelection && window.getSelection()).length > 0;
+    if (!reproduciendo) {
+      firmaClips = firma;
+      setTimeout(actualizarBorra, 0);
+      $('#clips').innerHTML = clipsVis.length ? clipsVis.map((c) => {
+        const { st, principal, ahora, estado } = botonesClip(c, P0);
+        return `<div class="clip ${nuevos.has(c.id) ? 'nuevo' : ''}" data-id="${esc(c.id)}">
+        ${c.archivo ? `<video controls preload="none" playsinline ${c.cuadro ? `poster="${f(c.cuadro)}"` : ''} src="${f(c.archivo)}#t=0.1"></video>` : ''}
+        <div class="c"><div class="redes">${valorChip(c)}${c.fuente ? `<span class="estpub fuente">${esc(c.fuente.nombre)}</span>` : ''}${c.origen && c.origen.hq === false ? '<span class="estpub error" title="Salió de la grabación de 360p: se ve borroso">baja calidad (360p)</span>' : ''}${c.intro ? `<span class="intro">${esc(c.intro)}</span>` : ''}${estado}</div>
+        <div class="tit">${esc(c.titulo || c.id)}</div>
+        <div class="meta">${esc(c.id)} · ${dur(c.duracion)} · ${esc(c.fuente && c.fuente.tipo !== 'live' ? (c.hora || '') : horaRD(c.ts))} · ${c.mb} MB<br>${etiquetaBorra(c)}</div>
+        ${principal}
+        <div class="acc">${ahora}<button class="btn s" data-copiar="instagram">Copiar texto</button>${c.archivo ? btnDescarga(f(c.archivo), c.id + '.mp4', 'video/mp4', 'Descargar', 's') : ''}<button class="btn s" data-vz="clip" title="Abrir en pantalla grande">⤢ Abrir</button><button class="btn s ${c.fijado ? 'ok' : ''}" data-fijar="${c.fijado ? 0 : 1}" title="Un clip fijado no se borra solo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M8 3h8l-1 7 3 3H6l3-3z"/></svg>${c.fijado ? 'Fijado' : 'Fijar'}</button></div>
+        ${c.pub && st === 'error' && c.pub.error ? `<div class="meta" style="color:#FF8A80">${esc(c.pub.error)}</div>` : ''}
+        <details class="det"><summary>Descripción y más</summary>
+          ${miniaturasHtml(c)}
+          <div class="redes">${['tiktok', 'instagram', 'facebook'].map((r) => `<span class="red ${c.subido[r] ? 'si' : ''}" data-red="${r}" title="Marca dónde ya lo subiste">${c.subido[r] ? '✓ ' : ''}${r}</span>`).join('')}</div>
+          <div class="ig"><b>Texto para Instagram (puedes editarlo)</b><textarea data-texto="instagram" rows="8" spellcheck="true">${esc((c.textos || {}).instagram || '')}</textarea>
+            <div class="fila"><button class="btn s" data-copiar="facebook">Copiar para Facebook</button><button class="btn s" data-copiar="tiktok">Copiar para TikTok</button></div></div>
+          ${c.texto ? `<div class="txt">«${esc(c.texto)}…»</div>` : ''}
+          <div class="acc">${c.srt ? `<a class="btn s" href="${f(c.srt)}&dl=1" download="${esc(c.id)}.es_LA.srt" title="Subtítulos para Facebook">SRT</a>` : ''}${c.txt ? `<a class="btn s" href="${f(c.txt)}&dl=1" download="${esc(c.id)}_transcripcion.txt">Transcripción</a>` : ''}${LOCAL ? `<button class="btn s solo-mac" data-abrir="${esc(c.archivo || '')}">Ver en carpeta</button>` : ''}</div>
+        </details></div></div>`; }).join('')
+        : '<div class="vacio">Todavía no hay clips listos.</div>';
+    }
+  }
+
+  pintarRanking(clipsVis);
+  vzRefrescar();
+  // publicación
+  const P = d.publicacion || {}, pc = P.cola || [];
+  const pend = pc.filter((x) => x.estado === 'pendiente').length;
+  $('#nPub').textContent = pend; $('#nColaTab').textContent = pend;
+  const modo = !P.configurado ? 'Falta conectar Instagram' : P.automatico ? 'Cola automática' : 'Publicas tú con un toque';
+  const prox = P.proxima ? new Date(P.proxima).toLocaleTimeString('es-DO', { timeZone: 'America/Santo_Domingo', hour: 'numeric', minute: '2-digit' }) : '';
+  $('#pub').innerHTML = `<div class="pubbox"><span class="dot ${P.configurado ? 'on' : 'warn'}" style="animation:none;background:${P.configurado ? 'var(--ok)' : 'var(--amarillo)'}"></span><span class="modo">${esc(modo)}</span>
+    <span class="pill">${pend} en cola</span><span class="pill">${pc.filter((x) => x.estado === 'publicando').length} publicando</span><span class="pill">${pc.filter((x) => x.estado === 'publicado').length} publicados</span>
+    ${P.automatico && P.configurado ? `<span class="pill">1 cada ${P.cadaMin} min${P.horario && P.horario !== '00-24' ? ' · ' + esc(P.horario) + ' h' : ' · a cualquier hora'}${prox && pend ? ' · próximo ' + prox : ''}</span>` : ''}
+    <span style="color:#8B92A5;font-size:13px;flex-basis:100%">${!P.configurado ? `Falta conectar Instagram: llena <code>.env</code> (falta: ${esc((P.faltan || []).join(', ') || 'una red')}). Guía: CONECTAR_META.md.` : P.automatico ? 'Toca «Programar en cola» en un clip y sale solo. «Publicar ahora» lo sube al instante.' : 'Toca «Publicar en Instagram» en un clip: sale en tu cuenta en 1–3 min. Nada se publica sin tocar ese botón.'}</span>
+    ${P.configurado ? '<button class="btn s" id="probarMeta">Probar conexión</button>' : ''}</div>`;
+
+  // actividad reciente
+  const hist = ((d.cola && d.cola.historial) || []).slice().reverse().slice(0, 6).map((h) => ({ e: h.ok === false ? 'error' : 'listo', t: h.tipo === 'clip' ? `Clip de ${h.id}` : `Análisis de ${h.archivo}`, fin: h.fin }));
+  const rec = d.recientes.map((p) => ({ e: p.estado, t: p.tipo === 'clip' ? `${p.clip} · ${p.titulo || ''}` : `Análisis ${p.trozo}`, fin: p.fin || p.actualizado, err: p.error }));
+  const todo = [...rec, ...hist].sort((a, b) => (b.fin || 0) - (a.fin || 0)).slice(0, 10);
+  $('#recientes').innerHTML = todo.length ? todo.map((r) => `<div class="rec"><span class="e ${esc(r.e)}">${esc(r.e)}</span><span>${esc(r.t)}${r.err ? ` — <span style="color:#ff8a80">${esc(r.err)}</span>` : ''}</span><span class="x">${hace(r.fin)}</span></div>`).join('') : '<div class="vacio">Sin actividad todavía.</div>';
+}
+
+// botones de un clip (los mismos en la tarjeta y en el visor grande)
+function botonesClip(c, P0) {
+        const st = c.pub && c.pub.estado, puede = P0.configurado;
+        const enlaces = Object.entries(c.enlaces || {}).filter(([, u]) => u).map(([r, u]) => `<a class="btn ok grande" href="${esc(u)}" target="_blank" rel="noopener">Ver en ${esc(r)} ↗</a>`).join('');
+        // acción principal: con la cola automática encendida es «Programar en cola»; sin ella, publicar. «Publicar ahora» es la segunda opción
+        const principal = !puede ? '' : st === 'publicado' ? enlaces : st === 'publicando' ? '' : st === 'pendiente' ? '<button class="btn ok grande" data-pub="quitar" title="Sale solo; toca para sacarlo de la cola">En cola · quitar</button>'
+          : st === 'error' ? '<button class="btn p grande" data-pub="publicar">Reintentar publicación</button>'
+          : P0.automatico ? `<button class="btn p grande" data-pub="aprobar" title="Sale solo, 1 cada ${P0.cadaMin || 50} min">Programar en cola</button>` : '<button class="btn p grande" data-pub="publicar" title="Lo sube a Instagram ya">Publicar en Instagram</button>';
+        const ahora = puede && P0.automatico && (!st || st === 'pendiente') ? '<button class="btn s" data-pub="publicar" title="Lo sube a Instagram ya, sin esperar la cola">Publicar ahora</button>' : '';
+        const estado = c.pub ? `<span class="estpub ${esc(st)}">${esc({ pendiente: 'en cola · sale solo', publicando: (c.pub.paso || 'publicando…'), publicado: 'publicado', error: 'error al publicar' }[st] || st)}</span>` : '';
+  return { st, principal, ahora, estado };
+}
+async function cargar() {
+  try { const r = await fetch('/api/dashboard', { cache: 'no-store' }); pintar(await r.json()); }
+  catch { $('#estado').innerHTML = '<span class="pill"><span class="dot warn"></span>No hay conexión con el panel</span>'; }
+}
+const toast = (t) => { let el = document.getElementById('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; document.body.appendChild(el); } el.textContent = t; el.style.display = 'block'; clearTimeout(el._t); el._t = setTimeout(() => (el.style.display = 'none'), 2600); };
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+// copiar: portapapeles moderno (Mac/HTTPS) o el método clásico, que sí funciona en el teléfono por http (iPhone incluido)
+const copiar = async (t, origen) => {
+  if (navigator.clipboard && window.isSecureContext) { try { await navigator.clipboard.writeText(t); return true; } catch { } }
+  const a = origen || document.createElement('textarea');
+  if (!origen) { a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(a); }
+  const ro = a.readOnly; a.readOnly = false; a.contentEditable = 'true';
+  a.focus(); a.select(); a.setSelectionRange(0, 999999);
+  let ok = false; try { ok = document.execCommand('copy'); } catch { }
+  a.readOnly = ro; a.blur(); if (!origen) a.remove();
+  window.getSelection && window.getSelection().removeAllRanges();
+  return ok;
+};
+document.addEventListener('click', async (e) => {
+  const cp = e.target.closest('[data-copiar]');
+  if (cp) { const card = cp.closest('[data-id]'), c = window.__clips[card.dataset.id], ta = cp.dataset.copiar === 'instagram' ? card.querySelector('textarea[data-texto=instagram]') : null; const ok = await copiar((ta && ta.value) || (c.textos || {})[cp.dataset.copiar] || '', ta); return toast(ok ? 'Texto para ' + cp.dataset.copiar + ' copiado ✓' : 'Mantén presionado el texto → Seleccionar todo → Copiar'); }
+  if (e.target.id === 'abrirTel') {
+    const r = await (await fetch('/api/red')).json(); const seguro = (r.https || [])[0], url = seguro || (r.urls || [])[0];
+    if (!r.activa || !url) return toast('El panel no está abierto a la red (red:false en panel_config.json)');
+    $('#urlTel').value = url; $('#qr').innerHTML = ''; if (window.QRCode) new QRCode($('#qr'), { text: url, width: 220, height: 220 }); else $('#qr').textContent = 'Sin internet para dibujar el QR: copia el enlace de abajo.';
+    $('#telExtra').innerHTML = (seguro ? `<b>iPad / iPhone:</b> este enlace es seguro (https) para <b>guardar en Fotos</b>. La <b>primera vez</b> instala el certificado: <a href="${esc(r.certificado)}" style="color:#fff">${esc(r.certificado.replace(/k=.*/, 'k=…'))}</a><br>` : '') + `Si no abre: <a href="${esc((r.urls || [])[0] || '#')}" style="color:#fff">enlace normal (http)</a>`;
+    $('#modalTel').style.display = 'flex'; return;
+  }
+  if (e.target.id === 'cerrarTel' || e.target.id === 'modalTel') { $('#modalTel').style.display = 'none'; return; }
+  const pb = e.target.closest('[data-pub]');
+  if (pb && pb.dataset.pub === 'publicar') {
+    const card = pb.closest('[data-id]'), id = card.dataset.id, ta = card.querySelector('[data-texto="instagram"]');
+    if (!confirm('¿Publicar este clip en Instagram ahora?\n\n«' + ((ta && ta.value || '').split('\n')[0] || id) + '»\n\nSale en @nocorreana de inmediato.')) return;
+    pb.disabled = true; const r = await post('/api/publicacion', { id, accion: 'publicar', texto: ta ? ta.value : '' });
+    toast(r.ok ? 'Publicando en Instagram… tarda 1–3 min' : (r.error || 'No se pudo publicar')); firmaClips = ''; return cargar();
+  }
+  if (pb) { const id = pb.closest('[data-id]').dataset.id; await fetch('/api/publicacion', { method: 'POST', body: JSON.stringify({ id, accion: pb.dataset.pub }) }); firmaClips = ''; toast(pb.dataset.pub === 'aprobar' ? 'Aprobado: entra en la cola de publicación' : 'Quitado de la cola'); return cargar(); }
+  if (e.target.id === 'probarMeta') { const r = await (await fetch('/api/publicacion/probar', { method: 'POST' })).json(); return toast(r.ok ? 'Conexión OK' + (r.cuentas.instagram ? ' · IG @' + r.cuentas.instagram.username : '') + (r.cuentas.facebook ? ' · FB ' + r.cuentas.facebook.name : '') : 'Error: ' + r.error); }
+  const red = e.target.closest('[data-red]');
+  if (red) { const id = red.closest('[data-id]').dataset.id; await fetch('/api/clip/marcar', { method: 'POST', body: JSON.stringify({ id, red: red.dataset.red, si: !red.classList.contains('si') }) }); firmaClips = ''; return cargar(); }
+  const ab = e.target.closest('[data-abrir]');
+  if (ab && ab.dataset.abrir) fetch('/api/abrir', { method: 'POST', body: JSON.stringify({ ruta: ab.dataset.abrir }) });
+});
+if (LOCAL) $('#abrirTel').style.display = '';
+// ---------- pestañas (la pestaña queda en la dirección: #memes) ----------
+let TAB = 'clips';
+const TITULOS = { resumen: ['Resumen', 'Lo que está pasando ahora mismo.'], clips: ['Clips', 'Listos para publicar. Se borran solos a la hora de generados.'], memes: ['Memes', 'Imágenes con las expresiones de los participantes.'], trivias: ['Trivias', 'Preguntas con fotos para que los seguidores voten.'], cola: ['Cola', 'Lo que va a salir en Instagram y a qué hora.'], fuentes: ['Fuentes', 'Otros directos o videos de donde sacar clips.'], rendimiento: ['Rendimiento', 'Qué clips funcionan en Instagram.'] };
+function irTab(t) {
+  TAB = ['resumen', 'memes', 'trivias', 'cola', 'fuentes', 'rendimiento'].includes(t) ? t : 'clips';
+  for (const v of ['Resumen', 'Clips', 'Memes', 'Trivias', 'Cola', 'Fuentes', 'Rendimiento']) $('#vista' + v).style.display = TAB === v.toLowerCase() ? '' : 'none';
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === TAB));
+  $('#titulo').textContent = TITULOS[TAB][0]; $('#subt').textContent = TITULOS[TAB][1];
+  document.title = TITULOS[TAB][0] + ' · No Corre a Na’';
+  document.body.classList.remove('menu');
+  try { history.replaceState(null, '', TAB !== 'clips' ? '#tab-' + TAB : location.pathname + location.search); } catch { }
+  window.scrollTo(0, 0);
+  if (TAB === 'memes' || TAB === 'trivias') cargarMemes();
+  if (TAB === 'trivias') cargarIdeas();
+  actualizarSel();
+  if (TAB === 'cola') cargarCola();
+  if (TAB === 'fuentes') cargarFuentes();
+  if (TAB === 'rendimiento') cargarRend();
+}
+// ---------- Fuentes (otros directos o videos) ----------
+let RETENCION = 1;
+// cuánto falta para que el clip se borre solo (se actualiza cada 30 s sin redibujar la tarjeta)
+const fmtMin = (m) => (m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min');
+function etiquetaBorra(c) {
+  if (c.fijado) return '<span class="borra" style="color:#2ECC71">📌 fijado: no se borra solo</span>';
+  if (!(RETENCION > 0) || (c.pub && ['pendiente', 'publicando'].includes(c.pub.estado))) return '';
+  const fin = Date.parse(c.creado) + RETENCION * 3600e3;
+  return `<span class="borra" data-fin="${fin}"></span>`;
+}
+function actualizarBorra() {
+  document.querySelectorAll('.borra[data-fin]').forEach((el) => { const m = Math.round((+el.dataset.fin - Date.now()) / 60000); el.textContent = m > 0 ? '🕐 se borra en ' + fmtMin(m) : '🕐 se borra en un momento'; el.style.color = m <= 10 ? '#FFC23D' : '#8A93B8'; });
+}
+setInterval(actualizarBorra, 30000);
+let FFILT = '', FTIPO = 'enlace', FREV = null, firmaFuentes = '';
+const post = async (u, b) => (await fetch(u, { method: 'POST', body: JSON.stringify(b || {}) })).json();
+function pintarFiltroFuente(clips) {
+  const el = $('#filFuente'), fu = new Map();
+  clips.forEach((c) => { if (c.fuente) fu.set(c.fuente.id, c.fuente.nombre); });
+  if (!fu.size && !FFILT) { el.innerHTML = ''; return; } // sin fuentes adicionales no hay nada que filtrar
+  const chip = (v, t, n) => `<button class="fil ${FFILT === v ? 'on' : ''}" data-ff="${esc(v)}">${esc(t)} · ${n}</button>`;
+  el.innerHTML = chip('', 'Todos', clips.length) + chip('principal', 'La Casa de Alofoke', clips.filter((c) => !c.fuente).length) + [...fu].map(([id, nom]) => chip(id, nom, clips.filter((c) => c.fuente && c.fuente.id === id).length)).join('');
+}
+async function revisarEnlace() {
+  const url = $('#fUrl').value.trim(); if (!url) return toast('Pega el enlace primero');
+  $('#fInfo').innerHTML = '<div class="revinfo">🔍 Revisando el enlace…</div>';
+  const r = await post('/api/fuentes/revisar', { url });
+  if (r.error) { FREV = null; $('#fInfo').innerHTML = `<div class="alerta">${esc(r.error)}</div>`; return null; }
+  FREV = { ...r, urlIngresada: url };
+  // el nombre se autollena solo si el título es corto (p. ej. «GTA VI Trailer 2»); si es largo se deja vacío para que pongas uno corto («GTA 6»): sale en el clip
+  const corto = String(r.titulo || '').replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (!$('#fNombre').value && corto && corto.split(' ').length <= 3 && corto.length <= 22) $('#fNombre').value = corto;
+  else if (!$('#fNombre').value) $('#fNombre').placeholder = 'Nombre corto, ej. GTA 6 (sale en el clip)';
+  if (!$('#fCredito').value) $('#fCredito').value = r.handle || '';
+  const h = Math.floor(r.duracion / 3600), m = Math.round((r.duracion % 3600) / 60), alt = +$('#fAltura').value, gb = r.tamGB && r.tamGB[alt];
+  const falta = gb && r.libreGB != null && gb * 2.2 > r.libreGB - 8;
+  $('#fInfo').innerHTML = `<div class="revinfo"><b>${esc(r.titulo)}</b><span style="color:#8A93B8">${esc(r.canal)} · ${esc(r.plataforma)}</span>
+    <span>${r.enVivo ? '🔴 <b>EN VIVO</b>: se graba mientras dure y se sacan cortes solos' : `🎬 Video de ${h ? h + ' h ' : ''}${m} min`}${r.alturaMax ? ` · hasta ${r.alturaMax}p` : ''}${gb ? ` · ≈ ${gb} GB a ${alt}p` : ''} · ${r.libreGB} GB libres</span>
+    ${r.enVivo && !r.esYoutube ? '<span style="color:#ff8a80">⚠ Solo se pueden grabar directos de YouTube. Para este, pasa el video cuando termine.</span>' : ''}
+    ${falta ? '<span style="color:#ff8a80">⚠ Puede que no quepa en el disco: libera espacio o baja la calidad.</span>' : ''}</div>`;
+  return FREV;
+}
+function subirArchivo(id, file) {
+  return new Promise((ok, fail) => {
+    const x = new XMLHttpRequest(); x.open('POST', '/api/fuentes/subir?id=' + encodeURIComponent(id) + '&nombre=' + encodeURIComponent(file.name));
+    x.upload.onprogress = (e) => { if (e.lengthComputable) { const p = Math.round((e.loaded / e.total) * 100); $('#fSubida').innerHTML = `<div class="revinfo">Subiendo el video… <b>${p} %</b> (${(e.loaded / 1e9).toFixed(2)} de ${(e.total / 1e9).toFixed(2)} GB)<div class="barra"><i style="width:${p}%"></i></div></div>`; } };
+    x.onload = () => { let r = {}; try { r = JSON.parse(x.responseText); } catch { } x.status === 200 ? ok(r) : fail(new Error(r.error || 'No se pudo subir el video')); };
+    x.onerror = () => fail(new Error('Se cortó la conexión al subir el video')); x.send(file);
+  });
+}
+async function empezarFuente() {
+  const nombre = $('#fNombre').value.trim(); if (!nombre) return toast('Ponle un nombre a la fuente (ej. GTA VI)');
+  const base = { nombre, perfil: $('#fPerfil').value, credito: $('#fCredito').value.trim(), chip2: $('#fChip2').value.trim(), hashtags: $('#fTags').value, idioma: $('#fIdioma').value, altura: $('#fAltura').value, maxClips: $('#fMax').value, final: $('#fFinal').checked };
+  $('#fEmpezar').disabled = true;
+  try {
+    let r;
+    if (FTIPO === 'archivo') {
+      const file = $('#fArchivo').files[0]; if (!file) { $('#fEmpezar').disabled = false; return toast('Elige un video'); }
+      r = await post('/api/fuentes/agregar', { ...base, tipo: 'archivo' }); if (r.error) throw new Error(r.error);
+      await subirArchivo(r.fuente.id, file);
+    } else {
+      const url = $('#fUrl').value.trim(); if (!url) { $('#fEmpezar').disabled = false; return toast('Pega el enlace'); }
+      if (!FREV || FREV.urlIngresada !== url) { if (!(await revisarEnlace())) { $('#fEmpezar').disabled = false; return; } }
+      if (FREV.enVivo && !FREV.esYoutube) { $('#fEmpezar').disabled = false; return toast('Solo se graban directos de YouTube'); }
+      r = await post('/api/fuentes/agregar', { ...base, url: FREV.url, tipo: FREV.enVivo ? 'live' : 'video', canal: FREV.canal, plataforma: FREV.plataforma, titulo: FREV.titulo, duracion: FREV.duracion }); if (r.error) throw new Error(r.error);
+    }
+    toast('Listo: empezó a trabajar en «' + r.fuente.nombre + '»');
+    ['fUrl', 'fNombre', 'fCredito', 'fChip2', 'fTags'].forEach((i) => ($('#' + i).value = '')); $('#fArchivo').value = ''; $('#fInfo').innerHTML = ''; $('#fSubida').innerHTML = ''; FREV = null;
+    cargarFuentes();
+  } catch (e) { toast(e.message); }
+  $('#fEmpezar').disabled = false;
+}
+async function cargarFuentes() {
+  let d; try { d = await (await fetch('/api/fuentes', { cache: 'no-store' })).json(); } catch { return; }
+  $('#nFuentes').textContent = (d.fuentes || []).length + 1; $('#nFuentesTab').textContent = (d.fuentes || []).length;
+  const P = d.principal || {}, pe = { grabando: 'Grabando', esperando_directo: 'Esperando el directo', pausado: 'En pausa', sin_grabar: 'Sin grabar', parado: 'Parado', 'sin_señal': 'Sin señal' }[P.estado] || P.estado;
+  const card = (F) => { const e = F.estadoFuente || {}, act = e.activo, pct = e.pct;
+    return `<div class="fuente ${act ? 'activa' : ''}" data-fid="${esc(F.id)}"><div class="nom">${esc(F.nombre)} <span class="tipo">${F.tipo === 'live' ? '🔴 en vivo' : F.tipo === 'archivo' ? '📁 archivo' : '🎬 video'}</span><span class="tipo">${F.perfil === 'juego' ? '🎮 16:9' : '🗣 personas'}</span></div>
+      <div style="font-size:14px">${esc(e.texto || (act ? 'Trabajando…' : ''))}</div>${pct != null && act ? `<div class="barra"><i style="width:${pct}%"></i></div>` : ''}
+      ${e.error ? `<div style="color:#ff8a80;font-size:13px">${esc(e.error)}</div>` : ''}
+      <div class="meta mono">${F.clips} clips · ${F.altura}p · ${F.idioma} · máx. ${F.maxClips}${F.credito ? ' · ' + esc(F.credito) : ''}</div>
+      <div class="acc"><button class="btn s az" data-fver="${esc(F.id)}">Ver clips</button>${act ? `<button class="btn s" data-faccion="detener">⏹ Detener</button>` : `<button class="btn s ok" data-faccion="reanudar">▶ ${e.estado === 'listo' ? 'Buscar más' : 'Reanudar'}</button>${F.tipo !== 'live' ? '<button class="btn s" data-faccion="liberar" title="Borra el video descargado y los archivos de trabajo; los clips terminados se quedan">🧹 Liberar espacio</button>' : ''}<button class="btn s" data-faccion="borrar" title="Borra la fuente Y sus clips">🗑 Borrar</button>`}</div></div>`; };
+  const html = `<div class="fuente ${P.estado === 'grabando' ? 'activa' : ''}"><div class="nom">${esc(P.nombre || 'La Casa de Alofoke 3')} <span class="tipo">🔴 en vivo · principal</span></div><div style="font-size:14px">${esc(pe || '')}${P.pausa === 'todo' ? ' · en pausa' : P.pausa === 'clips' ? ' · clips en pausa' : ''}</div><div class="meta mono">${P.clips} clips</div><div class="acc"><button class="btn s az" data-fver="principal">Ver clips</button></div></div>` + (d.fuentes || []).map(card).join('');
+  const firma = html + (d.libreGB || '');
+  if (firma !== firmaFuentes) { firmaFuentes = firma; $('#fuentes').innerHTML = html; }
+}
+// ---------- Memes ----------
+let SEL = []; // memes elegidos para el carrusel (en orden)
+const HASH_MEME = '#lacasadealofoke #lacasadealofoke3 #alofoke #memesdominicanos #republicadominicana';
+function actualizarSel() { const b = $('#selBar'); b.classList.toggle('on', TAB === 'memes' && SEL.length > 0); $('#selTxt').innerHTML = `<b style="display:inline">${SEL.length}</b> elegida${SEL.length === 1 ? '' : 's'}${SEL.length < 2 ? ' · elige al menos 2' : ''}`; $('#armarCar').disabled = SEL.length < 2; }
+let CONTEXTO = [], IMG_LISTA = false, IMG_CADA = 20;
+const horaCorta = (ms) => new Date(ms).toLocaleTimeString('es-DO', { timeZone: 'America/Santo_Domingo', hour: 'numeric', minute: '2-digit' });
+const falta = (ms) => { const m = Math.round((ms - Date.now()) / 60000); return m <= 0 ? 'ahora' : m < 60 ? `en ${m} min` : `en ${Math.floor(m / 60)} h ${m % 60} min`; };
+// botones para subir una imagen (los mismos en la tarjeta y en el visor)
+function botonesImg(pub) {
+  const st = pub && pub.estado;
+  const principal = st === 'publicado' ? (pub.enlace ? `<a class="btn ok grande" href="${esc(pub.enlace)}" target="_blank" rel="noopener">Ver en Instagram ↗</a>` : '<span class="estpub publicado">publicado</span>')
+    : st === 'publicando' ? `<span class="estpub publicando">${esc(pub.paso || 'publicando…')}</span>`
+    : st === 'pendiente' ? `<button class="btn ok grande" data-img="quitar" title="Toca para sacarla de la cola">En cola${pub.programado ? ' · sale ' + horaCorta(pub.programado) : ''} · quitar</button>`
+    : st === 'error' ? '<button class="btn p grande" data-img="publicar">Reintentar</button>' : `<button class="btn p grande" data-img="aprobar" title="Sale sola, 1 imagen cada ${IMG_CADA} min">Programar en cola</button>`;
+  const ahora = !st || st === 'pendiente' ? '<button class="btn s" data-img="publicar" title="La sube a Instagram ya">Subir ya</button>' + (!st ? '<button class="btn s" data-img="hora" title="Sale a la hora que elijas">🕘 A una hora</button>' : '') : '';
+  return { principal, ahora, error: st === 'error' && pub.error ? `<div class="meta" style="color:#FF8A80">${esc(pub.error)}</div>` : '' };
+}
+let MEMES = [], FIL = { part: '', emo: '', ocultarUsados: false }, firmaMemes = '';
+function pintarMemes(d) {
+  MEMES = d.memes || [];
+  $('#nMemes').textContent = MEMES.length;
+  CONTEXTO = d.conTexto || []; { const ok = new Set([...MEMES, ...CONTEXTO].map((x) => x.archivo)); const n0 = SEL.length; SEL = SEL.filter((a) => ok.has(a)); if (SEL.length !== n0) firmaMemes = ''; } actualizarSel(); IMG_LISTA = !!d.imagenesListas; IMG_CADA = d.imgCadaMin || 20;
+  const g = d.generando, u = d.ultimo;
+  $('#genMemes').disabled = !!g;
+  $('#genMemesEstado').innerHTML = g ? `<div class="gen"><b>Generando memes…</b> <span class="mono" style="color:#8A93B8">paso ${g.paso || 0}/${g.pasos || '?'} · ${esc(g.texto || '')}</span><div class="barra"><i style="width:${g.pasos ? Math.round(((g.paso - 0.5) / g.pasos) * 100) : 8}%"></i></div></div>` : u && u.estado === 'error' ? `<div class="alerta">La última búsqueda falló: ${esc(u.error || 'revisa _notas/memes.log')}</div>` : '';
+  const cuenta = (k) => MEMES.reduce((m, x) => ((m[x[k]] = (m[x[k]] || 0) + 1), m), {});
+  const chip = (k, v, n, on) => `<button class="fil ${on ? 'on' : ''}" data-fil="${k}" data-val="${esc(v)}">${esc(v || 'Todos')}${n != null ? ' · ' + n : ''}</button>`;
+  const cp = cuenta('nombre'), ce = cuenta('expresion');
+  $('#filPart').innerHTML = chip('part', '', MEMES.length, !FIL.part) + Object.keys(cp).sort((a, b) => cp[b] - cp[a]).map((n) => chip('part', n, cp[n], FIL.part === n)).join('');
+  $('#filEmo').innerHTML = chip('emo', '', null, !FIL.emo) + Object.keys(ce).sort((a, b) => ce[b] - ce[a]).map((n) => chip('emo', n, ce[n], FIL.emo === n)).join('');
+  $('#filUsados').classList.toggle('on', FIL.ocultarUsados);
+  const lista = MEMES.filter((m) => (!FIL.part || m.nombre === FIL.part) && (!FIL.emo || m.expresion === FIL.emo) && !(FIL.ocultarUsados && m.usado));
+  const firma = SEL.join(',') + '#' + lista.map((m) => m.archivo + m.usado + JSON.stringify(m.pub)).join('|') + FIL.part + FIL.emo + '|' + CONTEXTO.map((c) => c.archivo + JSON.stringify(c.pub)).join('|');
+  if (firma === firmaMemes) return;
+  firmaMemes = firma;
+  $('#memes').innerHTML = lista.length ? lista.map((m) => `<div class="meme ${m.usado ? 'usado' : ''}" data-arch="${esc(m.archivo)}"><label class="sel" title="Elegir para un carrusel"><input type="checkbox" data-sel ${SEL.includes(m.archivo) ? 'checked' : ''}></label>
+      <img loading="lazy" data-vz="meme" style="cursor:zoom-in" src="${f(m.ruta)}" alt="${esc(m.nombre)} · ${esc(m.expresion)}">
+      <div class="c"><div class="nom">${esc(m.nombre)}</div><span class="tag">${esc(m.expresion)}</span>${m.tipo === 'escena' && (m.participantes || []).length ? `<div class="meta">${esc(m.participantes.join(', '))}</div>` : ''}
+      ${(() => { const bi = botonesImg(m.pub); return bi.principal + bi.error + `<div class="acc">${bi.ahora}${btnDescarga(f(m.ruta), m.archivo, 'image/jpeg', '⬇ Descargar', 's')}<button class="btn s az" data-vz="meme">Con texto</button><button class="btn s" data-meme="usado">${m.usado ? '↩ Sin usar' : '✓ Usado'}</button><button class="btn s" data-meme="borrar">🗑</button></div>`; })()}</div></div>`).join('')
+    : `<div class="vacio" style="grid-column:1/-1">${MEMES.length ? 'No hay memes con ese filtro.' : 'Todavía no hay memes. Salen solos con cada clip nuevo; o toca «Generar memes ahora».'}</div>`;
+  $('#conTextoBox').style.display = CONTEXTO.length ? '' : 'none'; $('#nConTexto').textContent = CONTEXTO.length;
+  { const T = CONTEXTO.filter((c) => c.estilo === 'trivia'); $('#nTrivias').textContent = T.length; $('#triviasLista').innerHTML = T.length ? T.map((c) => { const bi = botonesImg(c.pub); return `<div class="meme" data-arch="${esc(c.archivo)}"><img loading="lazy" src="${f(c.ruta)}" alt="${esc(c.texto)}"><div class="c"><div class="nom" style="font-size:13px">${esc(c.texto.slice(0, 80))}</div>${bi.principal}${bi.error}<div class="acc">${bi.ahora}${btnDescarga(f(c.ruta), c.archivo.split('/').pop(), 'image/jpeg', '⬇ Descargar', 's')}${!c.pub || c.pub.estado === 'publicado' ? '<button class="btn s" data-img="borrar">🗑</button>' : ''}</div></div></div>`; }).join('') : '<div class="vacio" style="grid-column:1/-1">Todavía no hay trivias. Toca una idea de arriba.</div>'; }
+  $('#conTexto').innerHTML = CONTEXTO.map((c) => { const bi = botonesImg(c.pub); return `<div class="meme" data-arch="${esc(c.archivo)}"><label class="sel" title="Elegir para un carrusel"><input type="checkbox" data-sel ${SEL.includes(c.archivo) ? 'checked' : ''}></label><img loading="lazy" src="${f(c.ruta)}" alt="${esc(c.texto)}"><div class="c"><div class="nom" style="font-size:13px">${esc(c.texto.slice(0, 80))}</div>${bi.principal}${bi.error}<div class="acc">${bi.ahora}${btnDescarga(f(c.ruta), c.archivo.split('/').pop(), 'image/jpeg', '⬇ Descargar', 's')}${!c.pub || c.pub.estado === 'publicado' ? '<button class="btn s" data-img="borrar">🗑</button>' : ''}</div></div></div>`; }).join('');
+  if (VZ.abierto && VZ.tipo === 'meme' && !/^vz(Texto|Desc)$/.test((document.activeElement || {}).id || '')) vzPintarMeme();
+}
+async function cargarIdeas() { if ($('#trIdeas').dataset.ok) return; try { const d = await (await fetch('/api/trivia/ideas')).json(); $('#trIdeas').innerHTML = d.ideas.map((i) => `<button class="fil" data-idea="${esc(i.id)}">${esc(i.pregunta)}${i.modo === 'duelo' ? ' ⚔️' : ''}</button>`).join(''); $('#trIdeas').dataset.ok = 1; } catch { } }
+async function cargarMemes() {
+  try { pintarMemes(await (await fetch('/api/memes', { cache: 'no-store' })).json()); } catch { }
+}
+document.addEventListener('click', async (e) => {
+  const mn = e.target.closest('[data-mini]');
+  if (mn) { const id = mn.closest('[data-id]').dataset.id; const r = await post('/api/clip/miniatura', { id, t: +mn.dataset.mini }); toast(r.ok ? 'Miniatura elegida ✓' : (r.error || 'No pude')); firmaClips = ''; return; }
+  const ir = e.target.closest('[data-ir]');
+  if (ir) { const t = document.querySelector('#clips [data-id="' + ir.dataset.ir + '"]'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  const fj = e.target.closest('[data-fijar]');
+  if (fj) { const id = fj.closest('[data-id]').dataset.id; await post('/api/clip/marcar', { id, fijado: fj.dataset.fijar === '1' }); toast(fj.dataset.fijar === '1' ? '📌 Fijado: no se borra solo' : 'Ya no está fijado'); firmaClips = ''; return cargar(); }
+  const ff = e.target.closest('[data-ff]');
+  if (ff) { FFILT = ff.dataset.ff; firmaClips = ''; return cargar(); }
+  const ft0 = e.target.closest('[data-ftipo]');
+  if (ft0) { FTIPO = ft0.dataset.ftipo; document.querySelectorAll('[data-ftipo]').forEach((b) => b.classList.toggle('on', b === ft0)); $('#fEnlaceBox').style.display = FTIPO === 'enlace' ? '' : 'none'; $('#fArchivoBox').style.display = FTIPO === 'archivo' ? '' : 'none'; $('#fInfo').innerHTML = ''; return; }
+  if (e.target.id === 'fRevisar') return revisarEnlace();
+  if (e.target.id === 'fEmpezar') return empezarFuente();
+  const fv = e.target.closest('[data-fver]');
+  if (fv) { FFILT = fv.dataset.fver; firmaClips = ''; irTab('clips'); return cargar(); }
+  const fa = e.target.closest('[data-faccion]');
+  if (fa) {
+    const fid = fa.closest('[data-fid]').dataset.fid, ac = fa.dataset.faccion;
+    if (ac === 'borrar' && !confirm('¿Borrar esta fuente Y todos sus clips? No se puede deshacer.')) return;
+    if (ac === 'liberar' && !confirm('¿Borrar el video descargado y los archivos de trabajo? Los clips terminados se quedan.')) return;
+    const r = await post('/api/fuentes/accion', { id: fid, accion: ac }); toast(r.msg || r.error); firmaFuentes = ''; return setTimeout(() => { cargarFuentes(); cargar(); }, 800);
+  }
+  const ft = e.target.closest('[data-foto]');
+  if (ft) return guardarEnFotos(ft);
+  const gr = e.target.closest('[data-gr]');
+  if (gr) { gr.disabled = true; const r = await (await fetch('/api/grabador', { method: 'POST', body: JSON.stringify({ accion: gr.dataset.gr }) })).json(); toast(r.msg || r.error); return setTimeout(cargar, 800); }
+  if (e.target.id === 'rendAct') { const r = await post('/api/rendimiento/actualizar'); toast(r.msg || r.error); firmaRend = ''; return setTimeout(cargarRend, 1500); }
+  if (e.target.closest('#menuBtn')) { document.body.classList.toggle('menu'); return; }
+  if (e.target.id === 'veil') { document.body.classList.remove('menu'); return; }
+  const tb = e.target.closest('.tabs [data-tab]');
+  if (tb) return irTab(tb.dataset.tab);
+  const fl = e.target.closest('[data-fil]');
+  if (fl) { FIL[fl.dataset.fil] = fl.dataset.val; firmaMemes = ''; return cargarMemes(); }
+  if (e.target.id === 'filUsados') { FIL.ocultarUsados = !FIL.ocultarUsados; firmaMemes = ''; return cargarMemes(); }
+  if (e.target.id === 'trCrear') { e.target.disabled = true; const r = await (await fetch('/api/trivia', { method: 'POST', body: JSON.stringify({ pregunta: $('#trPreg').value, grupo: $('#trGrupo').value }) })).json(); e.target.disabled = false; toast(r.ok ? 'Trivia lista en «Con texto».' : r.error); firmaMemes = ''; return cargarMemes(); }
+  if (e.target.id === 'trCrear' || e.target.id === 'trTanda' || e.target.dataset.idea) {
+    const b = e.target.id === 'trTanda' ? { tanda: 5 } : e.target.dataset.idea ? { idea: e.target.dataset.idea } : { pregunta: $('#trPreg').value, grupo: $('#trGrupo').value, modo: $('#trModo').value };
+    e.target.disabled = true; toast('Creando…'); const r = await (await fetch('/api/trivia', { method: 'POST', body: JSON.stringify(b) })).json(); e.target.disabled = false;
+    toast(r.ok ? 'Lista abajo, en «Listas para subir».' : r.error); firmaMemes = ''; return cargarMemes();
+  }
+  if (e.target.id === 'genMemes') { const r = await (await fetch('/api/memes/generar', { method: 'POST', body: JSON.stringify({ cantidad: 6 }) })).json(); toast(r.msg || r.error); return setTimeout(cargarMemes, 1500); }
+  if (await visorClick(e)) return;
+  const bi = e.target.closest('[data-img]');
+  if (bi) {
+    const arch = bi.closest('[data-arch]').dataset.arch, a = bi.dataset.img, info = [...MEMES, ...CONTEXTO].find((x) => x.archivo === arch) || {};
+    const enVisor = !!bi.closest('#visor') && $('#vzDesc'), texto = enVisor ? $('#vzDesc').value : (info.descripcion || '');
+    if (a === 'borrar' && !confirm('¿Borrar esta imagen?')) return;
+    let hora = 0;
+    if (a === 'hora') { const t = prompt('¿A qué hora sale? Ejemplo: 9:00 pm, 21:30 o 8 am (hora de RD)'); if (!t) return; const m = t.trim().toLowerCase().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?$/); if (!m) return toast('No entendí la hora. Escríbela como 9:00 pm'); let h = +m[1]; const mi = +(m[2] || 0), ap = (m[3] || '')[0]; if (ap === 'p' && h < 12) h += 12; if (ap === 'a' && h === 12) h = 0; if (h > 23 || mi > 59) return toast('Hora inválida'); const d = new Date(Date.now() - 4 * 36e5); const base = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h + 4, mi); hora = base > Date.now() + 60000 ? base : base + 864e5; }
+    if (a === 'publicar' && !confirm('¿Subir esta imagen a Instagram ahora?\n\n«' + (texto.split('\n')[0] || arch) + '»\n\nSale en @nocorreana de inmediato.')) return;
+    bi.disabled = true;
+    const r = await post('/api/imagen', { accion: a === 'hora' ? 'aprobar' : a, archivo: arch, texto, hora });
+    toast(!r.ok ? (r.error || 'No se pudo') : a === 'hora' ? 'Programada a las ' + horaCorta(hora) : a === 'aprobar' ? `En la cola de imágenes: sale sola (1 cada ${IMG_CADA} min)` : a === 'publicar' ? 'Subiendo a Instagram… tarda un minuto' : a === 'quitar' ? 'Quitada de la cola' : 'Borrada');
+    firmaMemes = ''; await cargarMemes(); firmaCola = ''; return cargar();
+  }
+  const mm = e.target.closest('[data-meme]');
+  if (mm) {
+    const arch = mm.closest('[data-arch]').dataset.arch;
+    if (mm.dataset.meme === 'borrar' && !confirm('¿Borrar este meme?')) return;
+    await fetch('/api/memes/accion', { method: 'POST', body: JSON.stringify({ archivo: arch, accion: mm.dataset.meme }) });
+    firmaMemes = ''; if (mm.dataset.meme === 'borrar' && VZ.abierto) vzCerrar(); await cargarMemes(); if (VZ.abierto && VZ.tipo === 'meme' && mm.dataset.meme !== 'borrar') { const tx = $('#vzTexto').value; vzPintarMeme(); $('#vzTexto').value = tx; } return;
+  }
+});
+
+// ---------- visor a pantalla grande ----------
+const VZ = { abierto: false, tipo: '', id: '', sig: '', estilo: 'banda', res: null, desc: null };
+const MT_AYUDA = { banda: 'El texto arriba en una franja blanca (el meme clásico).', clasico: 'Letras blancas sobre la foto. Usa « | » para separar lo de arriba y lo de abajo.', tuit: 'Una tarjeta tipo tuit con la foto adentro.' };
+const vzSigClip = (c) => c.id + ':' + c.modificado + ':' + JSON.stringify(c.subido) + ':' + JSON.stringify(c.pub) + ':' + (c.fijado ? 1 : 0);
+function vzLista() { return VZ.tipo === 'clip' ? Object.keys(window.__clips || {}) : [...document.querySelectorAll('#memes [data-arch]')].map((x) => x.dataset.arch); }
+function vzCerrar() { VZ.abierto = false; $('#visor').classList.remove('on'); $('#visor').setAttribute('aria-hidden', 'true'); $('#vzMedio').innerHTML = ''; $('#vzLado').innerHTML = ''; document.body.style.overflow = ''; }
+function vzAbrir(tipo, id, enfocarTexto) {
+  VZ.abierto = true; VZ.tipo = tipo; VZ.id = id; VZ.sig = ''; VZ.res = null; VZ.desc = null; $('#vzMedio').className = 'vz-medio'; $('.vz-nav').style.display = tipo === 'carrusel' ? 'none' : '';
+  $('#visor').classList.add('on'); $('#visor').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+  if (tipo === 'clip') vzPintarClip(true); else if (tipo === 'carrusel') vzPintarCarrusel(); else vzPintarMeme();
+  if (enfocarTexto) setTimeout(() => { const t = $('#vzTexto'); if (t) t.focus(); }, 80);
+}
+if (!window.VZED) window.VZED = { texto: '', estilo: 'banda', pos: 'arriba', ini: '', fin: '', formato: 'original', ajuste: 'recortar' };
+function vzPintarClip(todo) {
+  VZ.ed = window.VZED;
+  const c = (window.__clips || {})[VZ.id]; if (!c) return vzCerrar();
+  const P0 = window.__P0 || {}, { principal, ahora, estado } = botonesClip(c, P0), st = c.pub && c.pub.estado;
+  $('#vzTit').textContent = c.titulo || c.id; VZ.sig = vzSigClip(c);
+  if (todo) $('#vzMedio').innerHTML = c.archivo ? `<video controls playsinline ${c.cuadro ? `poster="${f(c.cuadro)}"` : ''} src="${f(c.archivo)}#t=0.1"></video>` : '<div class="vacio">Este clip ya no tiene video.</div>';
+  const enfocado = document.activeElement && document.activeElement.id === 'vzTexto', previo = enfocado ? $('#vzTexto').value : null;
+  $('#vzLado').innerHTML = `<div class="clip" data-id="${esc(c.id)}" style="background:none;border:0;padding:0;display:flex;flex-direction:column;gap:14px">
+    <div class="redes">${c.fuente ? `<span class="estpub fuente">${esc(c.fuente.nombre)}</span>` : ''}${c.intro ? `<span class="intro">${esc(c.intro)}</span>` : ''}${estado}</div>
+    <div class="meta">${esc(c.id)} · ${dur(c.duracion)} · ${esc(c.fuente && c.fuente.tipo !== 'live' ? (c.hora || '') : horaRD(c.ts))} · ${c.mb} MB<br>${etiquetaBorra(c)}</div>
+    ${principal}
+    <div class="acc">${ahora}<button class="btn s" data-copiar="instagram">Copiar texto</button>${c.archivo ? btnDescarga(f(c.archivo), c.id + '.mp4', 'video/mp4', 'Descargar', 's') : ''}<button class="btn s ${c.fijado ? 'ok' : ''}" data-fijar="${c.fijado ? 0 : 1}">${c.fijado ? 'Fijado' : 'Fijar'}</button></div>
+    ${c.pub && st === 'error' && c.pub.error ? `<div class="meta" style="color:#FF8A80">${esc(c.pub.error)}</div>` : ''}
+    <h3>Descripción de Instagram</h3>
+    <textarea id="vzTexto" data-texto="instagram" rows="12" maxlength="2200" spellcheck="true">${esc(previo != null ? previo : ((c.textos || {}).instagram || ''))}</textarea>
+    <div class="vz-cnt" id="vzCnt"></div>
+    <div class="fila"><button class="btn s" id="vzGuardar">Guardar descripción</button><button class="btn s" id="vzAuto" title="Vuelve al texto que arma el sistema">Volver a la automática</button><button class="btn s" data-copiar="facebook">Copiar para Facebook</button><button class="btn s" data-copiar="tiktok">Copiar para TikTok</button></div>
+    <h3>Editar el video</h3>
+    <div class="vz-cnt">Crea una <b>versión nueva</b> con letras y/o recortada. El original no se toca.</div>
+    <div class="chips">${[['banda', 'Franja con tarjeta'], ['clasico', 'Letras con borde']].map(([k, n]) => `<button class="fil ${VZ.ed.estilo === k ? 'on' : ''}" data-vzedest="${k}">${n}</button>`).join('')}${[['arriba', 'Arriba'], ['centro', 'Centro'], ['abajo', 'Abajo']].map(([k, n]) => `<button class="fil ${VZ.ed.pos === k ? 'on' : ''}" data-vzedpos="${k}">${n}</button>`).join('')}</div>
+    <div class="vz-cnt">Formato del video</div>
+    <div class="chips">${[['original', 'Original'], ['4:3', '4:3'], ['16:9', '16:9']].map(([k, n]) => `<button class="fil ${VZ.ed.formato === k ? 'on' : ''}" data-vzedfmt="${k}">${n}</button>`).join('')}${VZ.ed.formato !== 'original' ? [['recortar', 'Enfocar en la persona'], ['barras', 'Completo (fondo borroso)']].map(([k, n]) => `<button class="fil ${VZ.ed.ajuste === k ? 'on' : ''}" data-vzedaj="${k}">${n}</button>`).join('') : ''}</div>
+    <textarea id="vzEdTexto" rows="3" maxlength="400" placeholder="Texto sobre el video (con « | » separas arriba y abajo en letras con borde)…">${esc(VZ.ed.texto)}</textarea>
+    <div class="fila" style="align-items:flex-end;flex-wrap:wrap"><label style="font-size:13px;display:flex;flex-direction:column;gap:4px">Empieza en (seg)<input id="vzEdIni" type="number" min="0" step="0.1" value="${esc(VZ.ed.ini)}" style="width:90px"></label><button class="btn s" id="vzEdPonIni" title="Usa el segundo donde está pausado el video">Aquí</button><label style="font-size:13px;display:flex;flex-direction:column;gap:4px">Termina en (seg)<input id="vzEdFin" type="number" min="0" step="0.1" value="${esc(VZ.ed.fin)}" placeholder="${esc(String(c.duracion || ''))}" style="width:90px"></label><button class="btn s" id="vzEdPonFin">Aquí</button></div>
+    <div class="acc"><button class="btn p grande" id="vzEdCrear">Crear versión editada</button></div>
+    <h3>Dónde ya lo subiste</h3>
+    <div class="redes">${['tiktok', 'instagram', 'facebook'].map((r) => `<span class="red ${c.subido[r] ? 'si' : ''}" data-red="${r}" title="Marca dónde ya lo subiste">${c.subido[r] ? '✓ ' : ''}${r}</span>`).join('')}</div>
+    ${c.texto ? `<div class="txt">«${esc(c.texto)}…»</div>` : ''}
+    <div class="acc">${c.srt ? `<a class="btn s" href="${f(c.srt)}&dl=1" download="${esc(c.id)}.es_LA.srt">SRT</a>` : ''}${c.txt ? `<a class="btn s" href="${f(c.txt)}&dl=1" download="${esc(c.id)}_transcripcion.txt">Transcripción</a>` : ''}</div></div>`;
+  vzContar();
+}
+function vzContar() { const t = $('#vzTexto'), n = $('#vzCnt'); if (t && n) n.textContent = t.value.length + ' / 2200 letras'; }
+function vzPintarMeme() {
+  const m = MEMES.find((x) => x.archivo === VZ.id); if (!m) return vzCerrar();
+  $('#vzTit').textContent = m.nombre + ' · ' + m.expresion;
+  const r = VZ.res, previo = $('#vzTexto') ? $('#vzTexto').value : '';
+  const mostrado = r ? r.rel : m.archivo, info = [...MEMES, ...CONTEXTO].find((x) => x.archivo === mostrado) || {}, bi = botonesImg(info.pub);
+  const desc = VZ.desc != null ? VZ.desc : (r ? r.descripcion : m.descripcion) || '';
+  $('#vzMedio').innerHTML = `<img id="vzImg" src="${f(r ? r.ruta : m.ruta)}" alt="${esc(m.nombre)}">`;
+  $('#vzLado').innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">
+    <h3>Ponerle letras</h3>
+    <div class="chips">${[['banda', 'Franja blanca'], ['clasico', 'Letras con borde'], ['tuit', 'Captura de tuit']].map(([k, n]) => `<button class="fil ${VZ.estilo === k ? 'on' : ''}" data-vzest="${k}">${n}</button>`).join('')}</div>
+    <div class="vz-cnt" id="vzAyuda">${esc(MT_AYUDA[VZ.estilo])}</div>
+    <textarea id="vzTexto" rows="4" maxlength="400" placeholder="Escribe el texto del meme…">${esc(previo)}</textarea>
+    <div class="acc"><button class="btn p grande" id="vzCrear">${r ? 'Crear otra versión' : 'Crear meme'}</button></div>
+    ${r ? `<div class="acc"><span class="estpub ok">Versión con texto lista</span>${btnDescarga(f(r.ruta), r.archivo, 'image/jpeg', '⬇ Descargar con texto', 's')}<button class="btn s" id="vzOriginal">Ver el original</button></div>` : ''}
+    <h3>Subir a Instagram ${r ? '(la versión con texto)' : '(el original)'}</h3>
+    <div data-arch="${esc(mostrado)}" style="display:flex;flex-direction:column;gap:10px">
+      <textarea id="vzDesc" rows="5" maxlength="2200" placeholder="Descripción de la publicación">${esc(desc)}</textarea>
+      ${bi.principal}${bi.error}<div class="acc">${bi.ahora}</div>
+      <div class="vz-cnt">Las imágenes salen 1 cada ${IMG_CADA} min.${IMG_LISTA ? '' : ' <span style="color:#F2C14E">Faltan los datos de Cloudinary (CLOUDINARY_*) en .env para poder subirlas.</span>'}</div>
+    </div>
+    <h3>Este meme</h3>
+    <div data-arch="${esc(m.archivo)}" class="acc">${btnDescarga(f(m.ruta), m.archivo, 'image/jpeg', '⬇ Descargar original', 's')}<button class="btn s" data-meme="usado">${m.usado ? '↩ Sin usar' : '✓ Usado'}</button><button class="btn s" data-meme="borrar">🗑 Borrar</button></div></div>`;
+}
+function vzPintarCarrusel() {
+  if (SEL.length < 1) return vzCerrar();
+  $('#vzTit').textContent = `Recap · ${SEL.length} foto${SEL.length === 1 ? '' : 's'}`;
+  const inf = (a) => [...MEMES, ...CONTEXTO].find((x) => x.archivo === a) || {};
+  const nombres = [...new Set(SEL.flatMap((a) => { const m = inf(a); return m.tipo === 'escena' ? (m.participantes || []) : (m.participante && m.participante !== 'participante' && m.nombre ? [m.nombre] : []); }))].slice(0, 3);
+  const defecto = 'Recap de la casa 🏠' + (nombres.length ? ' · ' + nombres.join(', ') : '') + ' 👀\n\n' + HASH_MEME;
+  const desc = VZ.desc != null ? VZ.desc : defecto;
+  $('#vzMedio').className = 'vz-medio car';
+  $('#vzMedio').innerHTML = SEL.map((a, i) => `<div class="cth"><img src="${f(inf(a).ruta)}" alt=""><span class="no">${i === 0 ? 'Portada' : i + 1}</span><div class="cb"><button data-car="izq" data-i="${i}" ${i ? '' : 'disabled'} title="Mover antes">‹</button><button data-car="quitar" data-i="${i}" title="Sacar del carrusel">✕</button><button data-car="der" data-i="${i}" ${i < SEL.length - 1 ? '' : 'disabled'} title="Mover después">›</button></div></div>`).join('');
+  $('#vzLado').innerHTML = `<div style="display:flex;flex-direction:column;gap:14px"><h3>Recap de la casa (carrusel)</h3>
+    <div class="vz-cnt">Una sola publicación con ${SEL.length} fotos. La primera es la portada: muévelas con ‹ ›. De 2 a 10 fotos.</div>
+    <h3>Descripción</h3><textarea id="vzDesc" rows="8" maxlength="2200">${esc(desc)}</textarea>
+    <button class="btn p grande" data-car="aprobar" ${SEL.length < 2 ? 'disabled' : ''} title="Sale sola, en la fila de imágenes (1 cada ${IMG_CADA} min)">Programar en cola</button>
+    <div class="acc"><button class="btn s" data-car="publicar" ${SEL.length < 2 ? 'disabled' : ''}>Subir ya</button><button class="btn s" data-car="limpiar">Quitar todas</button></div>
+    <div class="vz-cnt">${IMG_LISTA ? '' : '<span style="color:#F2C14E">Faltan los datos de Cloudinary en .env para poder subirlas.</span>'}</div></div>`;
+}
+
+function valorChip(c) {
+  const v = c.valor;
+  if (!v) return '<span class="valor pend" title="Calculando la puntuación…">…</span>';
+  if (v.puntos == null) return '';
+  const k = v.puntos >= 68 ? 'alto' : v.puntos >= 58 ? 'medio' : 'bajo';
+  return `<span class="valor ${k}" title="${esc((v.razones || []).join(' · ') || 'Cuánto creo que va a gustar')}">🔥 ${v.puntos}</span>`;
+}
+function miniaturasHtml(c) {
+  const v = c.valor; if (!v || !(v.miniaturas || []).length) return '';
+  const act = c.miniaturaT;
+  const dir = (c.cuadro || '').replace(/[^\/]+$/, '');
+  return `<div class="ig"><b>Miniatura (elige el cuadro que quieres)</b><div class="minis">${v.miniaturas.filter((m) => m.img).map((m, i) => `<button class="mn ${act != null ? (Math.abs(act - m.t) < 0.05 ? 'on' : '') : (i === 0 ? 'on' : '')}" data-mini="${m.t}" title="${m.t} s · ${m.p} pts"><img loading="lazy" src="${f(dir + m.img)}"><i>${m.t}s</i></button>`).join('')}</div>
+    <div class="meta">${act != null && c.miniaturaElegida ? 'Elegida por ti' : 'La mejor la escogí yo'} · en Instagram sale como portada del reel</div></div>`;
+}
+function pintarRanking(clips) {
+  const el = $('#rankClips'); const con = clips.filter((c) => c.valor && c.valor.puntos != null).sort((a, b) => b.valor.puntos - a.valor.puntos);
+  if (con.length < 2) { el.style.display = 'none'; return; }
+  const it = (c) => `<div class="it" data-ir="${esc(c.id)}"><b class="valor ${c.valor.puntos >= 68 ? 'alto' : c.valor.puntos >= 58 ? 'medio' : 'bajo'}">${c.valor.puntos}</b><span>${esc((c.titulo || c.id).slice(0, 34))}</span></div>`;
+  el.style.display = 'block';
+  el.innerHTML = `<h4>🔥 Los que creo que más van a gustar</h4><div class="fila">${con.slice(0, 4).map(it).join('')}</div><h4>🧊 Los que menos</h4><div class="fila">${con.slice(-3).reverse().map(it).join('')}</div><div class="meta">Es un estimado: mira el movimiento, el audio, cuánta gente sale y lo que dicen. Pasa el dedo por la puntuación para ver por qué.</div>`;
+}
+function vzRefrescar() {
+  if (!VZ.abierto || VZ.tipo !== 'clip') return;
+  const c = (window.__clips || {})[VZ.id]; if (!c) return vzCerrar();
+  if (vzSigClip(c) !== VZ.sig && !(document.activeElement && /^vz(Texto|Ed)/.test(document.activeElement.id || '') && VZ.sig)) vzPintarClip(false);
+}
+async function vzCrearMeme(btn) {
+  const texto = $('#vzTexto').value.trim(); if (!texto) return toast('Escribe el texto del meme');
+  btn.disabled = true; btn.textContent = 'Creando…';
+  const r = await post('/api/memes/texto', { archivo: VZ.id, texto, estilo: VZ.estilo });
+  if (!r.ok) { btn.disabled = false; btn.textContent = 'Crear meme'; return toast(r.error || 'No se pudo crear'); }
+  VZ.res = r; VZ.desc = null; await cargarMemes(); vzPintarMeme(); $('#vzTexto').value = texto;
+}
+async function vzGuardarTexto(vacio) {
+  const ta = $('#vzTexto'); if (!ta) return;
+  const r = await post('/api/clip/texto', { id: VZ.id, texto: vacio ? '' : ta.value });
+  toast(r.ok ? (vacio ? 'Descripción automática restaurada' : 'Descripción guardada ✓') : (r.error || 'No se pudo guardar'));
+  if (vacio) { VZ.sig = ''; firmaClips = ''; ta.blur(); await cargar(); const c = (window.__clips || {})[VZ.id]; if (c) $('#vzTexto').value = (c.textos || {}).instagram || ''; vzContar(); }
+}
+async function visorClick(e) {
+  const t = e.target;
+  const ab = t.closest('[data-vz]');
+  if (ab) { const card = ab.closest('[data-id]') || ab.closest('[data-arch]'); if (!card) return true; const tipo = ab.dataset.vz; vzAbrir(tipo, tipo === 'clip' ? card.dataset.id : card.dataset.arch, ab.textContent.trim() === 'Con texto'); return true; }
+  if (t.id === 'armarCar') { if (SEL.length >= 2) vzAbrir('carrusel', ''); return true; }
+  if (t.id === 'selLimpiar') { SEL = []; firmaMemes = ''; actualizarSel(); cargarMemes(); return true; }
+  const sl = t.closest('[data-sel]');
+  if (sl && t.matches('input')) { if (t.checked) { if (SEL.length >= 10) { t.checked = false; toast('Un carrusel lleva máximo 10 fotos'); return true; } const a = t.closest('[data-arch]').dataset.arch; if (!SEL.includes(a)) SEL.push(a); } else { const a = t.closest('[data-arch]').dataset.arch; SEL = SEL.filter((x) => x !== a); } actualizarSel(); return true; }
+  const cr = t.closest('[data-car]');
+  if (cr && VZ.abierto && VZ.tipo === 'carrusel') {
+    const a = cr.dataset.car, i = +cr.dataset.i;
+    if (a === 'izq' && i > 0) [SEL[i - 1], SEL[i]] = [SEL[i], SEL[i - 1]];
+    else if (a === 'der' && i < SEL.length - 1) [SEL[i + 1], SEL[i]] = [SEL[i], SEL[i + 1]];
+    else if (a === 'quitar') SEL.splice(i, 1);
+    else if (a === 'limpiar') { SEL = []; }
+    else if (a === 'aprobar' || a === 'publicar') {
+      const texto = $('#vzDesc').value;
+      if (a === 'publicar' && !confirm(`¿Subir este carrusel de ${SEL.length} fotos a Instagram ahora?\n\n«${texto.split('\n')[0]}»\n\nSale en @nocorreana de inmediato.`)) return true;
+      cr.disabled = true;
+      const r = await post('/api/carrusel', { accion: a, archivos: SEL, texto });
+      if (!r.ok) { cr.disabled = false; toast(r.error || 'No se pudo'); return true; }
+      toast(a === 'aprobar' ? `Carrusel en la cola de imágenes (1 cada ${IMG_CADA} min)` : 'Subiendo el carrusel a Instagram… tarda 1–3 min');
+      SEL = []; vzCerrar(); firmaMemes = ''; actualizarSel(); cargarMemes(); firmaCola = ''; cargar(); return true;
+    }
+    actualizarSel(); firmaMemes = ''; if (VZ.desc == null) { /* se recalcula con las fotos que quedan */ } vzPintarCarrusel(); cargarMemes(); return true;
+  }
+  if (!VZ.abierto) return false;
+  if (t.id === 'vzCerrar') { vzCerrar(); return true; }
+  if ((t.id === 'vzPrev' || t.id === 'vzNext') && VZ.tipo !== 'carrusel') { const l = vzLista(), i = l.indexOf(VZ.id), n = l[(i + (t.id === 'vzNext' ? 1 : -1) + l.length) % l.length]; if (n) { VZ.id = n; VZ.res = null; VZ.desc = null; VZ.sig = ''; VZ.tipo === 'clip' ? vzPintarClip(true) : vzPintarMeme(); } return true; }
+  const se = t.closest('[data-vzest]'); if (se) { VZ.estilo = se.dataset.vzest; const tx = $('#vzTexto').value; vzPintarMeme(); $('#vzTexto').value = tx; return true; }
+  if (t.id === 'vzCrear') { await vzCrearMeme(t); return true; }
+  if (t.id === 'vzOriginal') { VZ.res = null; const tx = $('#vzTexto').value; vzPintarMeme(); $('#vzTexto').value = tx; return true; }
+  const ee = t.closest('[data-vzedest]'); if (ee && VZ.tipo === 'clip') { window.VZED.estilo = ee.dataset.vzedest; VZ.sig = ''; vzPintarClip(false); return true; }
+  const ef = t.closest('[data-vzedfmt]'); if (ef && VZ.tipo === 'clip') { window.VZED.formato = ef.dataset.vzedfmt; VZ.sig = ''; vzPintarClip(false); return true; }
+  const ea = t.closest('[data-vzedaj]'); if (ea && VZ.tipo === 'clip') { window.VZED.ajuste = ea.dataset.vzedaj; VZ.sig = ''; vzPintarClip(false); return true; }
+  const ep = t.closest('[data-vzedpos]'); if (ep && VZ.tipo === 'clip') { window.VZED.pos = ep.dataset.vzedpos; VZ.sig = ''; vzPintarClip(false); return true; }
+  if (t.id === 'vzEdPonIni' || t.id === 'vzEdPonFin') { const v = $('#vzMedio video'); if (v) { const x = (Math.round(v.currentTime * 10) / 10).toString(); window.VZED[t.id === 'vzEdPonIni' ? 'ini' : 'fin'] = x; $(t.id === 'vzEdPonIni' ? '#vzEdIni' : '#vzEdFin').value = x; } return true; }
+  if (t.id === 'vzEdCrear') {
+    const E = window.VZED; if (!E.texto.trim() && !E.ini && !E.fin && E.formato === 'original') return toast('Escribe un texto, recorta o cambia el formato'), true;
+    t.disabled = true; t.textContent = 'Creando… (puede tardar un minuto)';
+    const r = await post('/api/clip/editar', { id: VZ.id, texto: E.texto, estilo: E.estilo, pos: E.pos, ini: E.ini, fin: E.fin, formato: E.formato, ajuste: E.ajuste });
+    t.disabled = false; t.textContent = 'Crear versión editada';
+    if (!r.ok) return toast(r.error || 'No se pudo editar'), true;
+    toast('Listo: nuevo clip ' + r.id + ' (' + r.duracion + ' s)'); window.VZED = { texto: '', estilo: E.estilo, pos: E.pos, ini: '', fin: '', formato: 'original', ajuste: E.ajuste };
+    firmaClips = ''; await cargar(); if ((window.__clips || {})[r.id]) { VZ.id = r.id; vzPintarClip(true); } return true;
+  }
+  if (t.id === 'vzGuardar') { await vzGuardarTexto(false); return true; }
+  if (t.id === 'vzAuto') { await vzGuardarTexto(true); return true; }
+  return false;
+}
+document.addEventListener('input', (e) => { const t = e.target; if (t.id === 'vzEdTexto') window.VZED.texto = t.value; else if (t.id === 'vzEdIni') window.VZED.ini = t.value; else if (t.id === 'vzEdFin') window.VZED.fin = t.value; });
+document.addEventListener('keydown', (e) => { if (!VZ.abierto) return; if (e.key === 'Escape') vzCerrar(); else if (!/TEXTAREA|INPUT/.test((document.activeElement || {}).tagName || '') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) $(e.key === 'ArrowRight' ? '#vzNext' : '#vzPrev').click(); });
+document.addEventListener('input', (e) => { if (e.target.id === 'vzTexto') vzContar(); if (e.target.id === 'vzDesc') VZ.desc = e.target.value; });
+document.addEventListener('change', async (e) => { // la descripción editada se guarda sola al salir del cuadro (grid o visor)
+  const ta = e.target.closest && e.target.closest('textarea[data-texto="instagram"]'); if (!ta) return;
+  const id = (ta.closest('[data-id]') || {}).dataset && ta.closest('[data-id]').dataset.id; if (!id) return;
+  const r = await post('/api/clip/texto', { id, texto: ta.value }); if (r.ok) toast('Descripción guardada ✓');
+});
+
+// ---------- Cola (timeline) ----------
+let firmaCola = '';
+async function cargarCola() {
+  let d; try { d = await (await fetch('/api/timeline', { cache: 'no-store' })).json(); } catch { return; }
+  const firma = JSON.stringify({ ...d, ahora: 0 }) + Math.floor(Date.now() / 60000);
+  if (firma === firmaCola) return; firmaCola = firma;
+  const mini = (x) => x.thumb ? `<img class="mi" loading="lazy" src="${f(x.thumb)}" alt="">` : '<div class="mi"></div>';
+  const tag = (x) => `<span class="tg ${x.tipo === 'imagen' ? 'img' : ''}">${x.n ? `🖼 Carrusel · ${x.n} fotos` : x.tipo === 'imagen' ? '🖼 Imagen' : '🎬 Reel'}</span>`;
+  const fila = (x, cls, hora, sub, bt) => `<div class="tl-fila ${cls}" data-id="${esc(x.id)}"><div class="tl-hora"><b>${hora}</b><small>${sub}</small></div><div class="tl-eje"><i></i></div><div class="tl-card">${mini(x)}<div class="tx">${tag(x)}<b>${esc(x.titulo)}</b>${x.error ? `<small style="color:#FF8A80">${esc(x.error)}</small>` : ''}${x.paso ? `<small>${esc(x.paso)}</small>` : ''}</div><div class="bt">${bt || ''}</div></div></div>`;
+  const avisos = [`<b>Reels:</b> 1 cada ${d.cadaMin} min · <b>Imágenes:</b> 1 cada ${d.imgCadaMin} min (cada tipo va en su propia fila). Puedes cambiar el orden con ▲ ▼ mientras falten más de <b>${d.minBloqueo} min</b>; después queda fijo 🔒.`];
+  if (!d.configurado) avisos.push('<span class="adv">Instagram no está conectado: nada va a salir.</span>');
+  else if (!d.automatico) avisos.push('<span class="adv">La cola automática está apagada (PUBLICACION_AUTOMATICA en .env): los horarios son estimados y nada sale solo.</span>');
+  if (!d.imagenesListas) avisos.push('<span class="adv">Para las imágenes faltan los datos de Cloudinary en .env. Los reels no se afectan.</span>');
+  const botones = (x) => x.bloqueado ? '<span class="fijo">🔒 fijo</span><button class="btn s" data-qcola title="Sacar de la cola">✕</button>' : `<button class="btn s" data-mover="arriba" ${x.sube ? '' : 'disabled'} title="Que salga antes">▲</button><button class="btn s" data-mover="abajo" ${x.baja ? '' : 'disabled'} title="Que salga después">▼</button><button class="btn s" data-qcola title="Sacar de la cola">✕</button>`;
+  let h = `<div class="tl-aviso">${avisos.join('')}</div><div class="tl">`;
+  if (d.publicando.length) h += '<h2>Publicando ahora</h2>' + d.publicando.map((x) => fila(x, 'ahora', 'Ahora', 'subiendo…', '')).join('');
+  h += `<h2>Próximos <span class="n">${d.pendientes.length}</span></h2>` + (d.pendientes.length ? d.pendientes.map((x) => fila(x, (x.tipo === 'imagen' ? 'img ' : '') + (x.bloqueado ? 'fijo' : ''), horaCorta(x.programado), falta(x.programado), botones(x))).join('') : '<div class="vacio">No hay nada en cola. Toca «Programar en cola» en un clip o en un meme.</div>');
+  if (d.errores.length) h += '<h2>Con error</h2>' + d.errores.map((x) => fila(x, '', '—', 'error', '<button class="btn s" data-qcola title="Sacar de la lista">✕</button>')).join('');
+  if (d.salieron.length) h += '<h2>Ya salieron</h2>' + d.salieron.map((x) => fila(x, 'ya', horaCorta(x.publicadoEn), hace(x.publicadoEn), x.enlace ? `<a class="btn s" href="${esc(x.enlace)}" target="_blank" rel="noopener">Ver ↗</a>` : '')).join('');
+  $('#colaBox').innerHTML = h + '</div>';
+}
+document.addEventListener('click', async (e) => {
+  const mv = e.target.closest('[data-mover]');
+  if (mv) { const id = mv.closest('[data-id]').dataset.id; const r = await post('/api/cola/mover', { id, dir: mv.dataset.mover }); if (!r.ok) toast(r.error || 'No se pudo mover'); firmaCola = ''; return cargarCola(); }
+  const qc = e.target.closest('[data-qcola]');
+  if (qc) { const id = qc.closest('[data-id]').dataset.id; if (id.startsWith('img:')) await post('/api/imagen', { accion: 'quitar', archivo: id.slice(4) }); else if (id.startsWith('car:')) await post('/api/carrusel', { accion: 'quitar', id }); else await post('/api/publicacion', { id, accion: 'quitar' }); toast('Quitado de la cola'); firmaCola = ''; firmaClips = ''; firmaMemes = ''; cargarCola(); return cargar(); }
+});
+cargar(); setInterval(cargar, 4000);
+setInterval(() => { if (TAB === 'cola') cargarCola(); if (TAB === 'memes') cargarMemes(); if (TAB === 'fuentes') cargarFuentes(); if (TAB === 'rendimiento') cargarRend(); }, 4000);
+fetch('/api/memes', { cache: 'no-store' }).then((r) => r.json()).then((d) => { $('#nMemes').textContent = (d.memes || []).length; }).catch(() => { });
+if (IOS && !SEGURO) $('#avisoIos').style.display = 'block';
+irTab(location.hash === '#tab-resumen' ? 'resumen' : location.hash === '#tab-rendimiento' ? 'rendimiento' : location.hash === '#tab-cola' ? 'cola' : location.hash === '#tab-fuentes' ? 'fuentes' : ['#tab-memes', '#memes'].includes(location.hash) ? 'memes' : 'clips');
+window.scrollTo(0, 0); // (#memes es también el id de la cuadrícula: sin esto el navegador saltaba hasta ella)
+</script>
+</body></html>

@@ -1,0 +1,39 @@
+PANEL «CASA CLIPS» — La Casa de Alofoke 3
+=========================================
+
+COMO ABRIRLO EN MAC
+  La primera vez:  ./instalar-mac.sh   (ffmpeg + Python con Whisper, OpenCV y yt-dlp en la carpeta «herramientas»; ~10 min)
+  Despues: doble clic en  ABRIR_PANEL.command  (o ./ABRIR_PANEL.command en la Terminal). Abre http://localhost:4181
+  Para apagarlo:  ./ABRIR_PANEL.command --apagar     ·  Registro de errores: _notas/panel.log
+
+COMO ABRIRLO EN WINDOWS
+  Doble clic en  ABRIR_PANEL.bat  (abre http://localhost:4181 en el navegador).
+  Queda una ventana minimizada «Servidor del panel Casa Clips»: no la cierres mientras uses el panel.
+  Para apagarlo del todo, cierra esa ventana.
+
+QUE VES EN EL PANEL (iconos de la izquierda)
+  Inicio ............ estado de la grabacion, espacio libre, momentos por revisar, ultimos clips
+  En vivo/Grabacion . si la laptop esta grabando, trozos grabados, boton «Buscar momentos»
+  Momentos .......... los tramos mas fuertes: Aprobar / Descartar / ajustar tiempos / «Hacer clip»
+  Clips listos ...... el video 9:16 + titulo + texto y hashtags por red + prompt de miniatura por red
+  Participantes ..... nombre y foto de los 16 (para saber quien sale en cada clip)
+  Ajustes ........... nombre, tus cuentas, directo, calidad de grabacion, permiso con Alofoke
+
+CARPETAS
+  1_GRABACIONES ..... trozos del directo (video barato) + estado.json
+  2_MOMENTOS ........ momentos.json y cuadros de cada momento
+  3_CLIPS ........... trabajo temporal de cada clip
+  4_LISTOS .......... clips terminados (.mp4) + datos (.json) + cuadro real para la miniatura
+  5_PUBLICAR ........ hojas de publicacion (.md) por clip
+  6_PARTICIPANTES ... fotos y lista de participantes
+  herramientas_nuevas  modelos nuevos (por ejemplo, reconocimiento de caras) — aqui van los que se bajen
+  scripts, panel .... el programa (no hace falta tocarlo)
+
+REGLAS
+  - El panel NUNCA publica nada. Tu subes los clips.
+  - No toca la carpeta de GTA (solo usa sus herramientas, en modo lectura).
+  - Subtitulos literales; las groserias salen enmascaradas (f***). Sin musica ni efectos.
+  - Pon siempre el credito: «Fuente: La Casa de Alofoke / Alofoke Radio Show» y deja claro que es pagina de fans.
+  - Pide permiso o alianza a Alofoke: sin permiso pueden reclamar derechos o bajar tus videos.
+
+Para pedir mejoras: abre el chat de Claude de esta carpeta y cuentale que quieres cambiar.

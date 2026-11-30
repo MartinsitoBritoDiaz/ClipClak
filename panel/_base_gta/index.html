@@ -1,0 +1,1466 @@
+<!doctype html>
+<html lang="es" data-tema="granate">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de clips</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap">
+<style>
+/* Estilo tomado de 2 referencias: (1) launcher oscuro granate con formas MUY redondeadas, tarjeta grande, carrusel, donut de estadísticas;
+   (2) vidrio esmerilado sobre fondo difuminado, riel de iconos flotante y botones en píldora. Tres temas: cristal (por defecto), granate y neón. */
+:root { --display: "Poppins", "Segoe UI", system-ui, sans-serif; --body: "Inter", "Segoe UI", system-ui, sans-serif; --ok: #5eead4; --warn: #fcd34d; --bad: #fb7185; --cian: #7dd3fc; }
+:root[data-tema=cristal] { --fondo: #0b0c10; --tinte: rgba(10, 10, 16, .55); --vidrio: rgba(255, 255, 255, .10); --vidrio-2: rgba(255, 255, 255, .17); --linea: rgba(255, 255, 255, .20); --fg: #fff; --muted: rgba(255, 255, 255, .66);
+  --acento: #fff; --acento-fg: #15161b; --acento-grad: linear-gradient(135deg, #fff, #e8e8ee); --halo: rgba(255, 255, 255, .25); --neon: #d6b4ff; --desenfoque: 26px; }
+:root[data-tema=granate] { --fondo: #2b0a11; --tinte: rgba(58, 12, 22, .72); --vidrio: rgba(130, 32, 48, .50); --vidrio-2: rgba(170, 52, 62, .55); --linea: rgba(255, 170, 160, .20); --fg: #fff1ef; --muted: rgba(255, 233, 230, .66);
+  --acento: #ff6b5e; --acento-fg: #fff; --acento-grad: linear-gradient(135deg, #ff8a5e, #e5405a); --halo: rgba(255, 107, 94, .45); --neon: #ffb4a8; --desenfoque: 18px; }
+:root[data-tema=neon] { --fondo: #0e0a18; --tinte: rgba(14, 10, 24, .70); --vidrio: rgba(34, 26, 54, .66); --vidrio-2: rgba(60, 40, 96, .62); --linea: rgba(196, 77, 255, .28); --fg: #f4eeff; --muted: rgba(220, 205, 245, .66);
+  --acento: #c44dff; --acento-fg: #fff; --acento-grad: linear-gradient(135deg, #8a4dff, #c44dff); --halo: rgba(196, 77, 255, .5); --neon: #e2b3ff; --desenfoque: 18px; }
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { margin: 0; background: var(--fondo); color: var(--fg); font: 14px/1.5 var(--body); }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--cian); }
+#bg { position: fixed; inset: 0; z-index: -2; background: radial-gradient(60% 50% at 20% 10%, rgba(196, 77, 255, .35), transparent), radial-gradient(50% 50% at 90% 80%, rgba(77, 160, 255, .30), transparent), var(--fondo); background-size: cover; background-position: center; }
+#bg.foto { filter: blur(34px) saturate(1.2); transform: scale(1.18); }
+#vel { position: fixed; inset: 0; z-index: -1; background: var(--tinte); }
+.shell { max-width: 1500px; margin: 18px auto; padding: 16px; border-radius: 36px; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; min-height: calc(100vh - 36px); }
+.vidrio { background: var(--vidrio); backdrop-filter: blur(var(--desenfoque)) saturate(1.35); -webkit-backdrop-filter: blur(var(--desenfoque)) saturate(1.35); border: 1px solid var(--linea); box-shadow: 0 10px 34px rgba(0, 0, 0, .28); }
+.rail { border-radius: 36px; padding: 12px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; position: sticky; top: 34px; height: fit-content; }
+.marca { width: 46px; height: 46px; border-radius: 16px; overflow: hidden; display: grid; place-items: center; background: var(--acento-grad); color: var(--acento-fg); font: 700 1rem var(--display); margin-bottom: 6px; }
+.marca img { width: 100%; height: 100%; object-fit: cover; }
+.rail button { all: unset; box-sizing: border-box; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--muted); position: relative; }
+.rail button:hover { color: var(--fg); background: var(--vidrio); }
+.rail button.on { color: var(--acento-fg); background: var(--acento-grad); box-shadow: 0 0 18px var(--halo); }
+.rail button.off { opacity: .4; cursor: default; }
+.rail button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.rail svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rail .sep { width: 28px; height: 1px; background: var(--linea); margin: 6px 0; }
+.cuerpo { min-width: 0; padding: 4px 6px 30px; }
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.saludo { font: 500 1.05rem var(--display); color: var(--muted); }
+.saludo b { color: var(--fg); font-weight: 700; }
+.top .esp { flex: 1; }
+.chipbtn { all: unset; box-sizing: border-box; height: 42px; min-width: 42px; padding: 0 14px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; color: var(--fg); }
+.chipbtn:focus-visible { outline: 2px solid var(--fg); }
+[hidden] { display: none !important; }
+.punto { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; border-radius: 99px; background: #f43f5e; color: #fff; font: 700 .65rem var(--body); display: grid; place-items: center; padding: 0 4px; }
+.avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--acento-grad); color: var(--acento-fg); display: grid; place-items: center; font: 700 .85rem var(--display); }
+h1 { font: 700 1.7rem var(--display); margin: 0 0 6px; letter-spacing: -.01em; }
+h2 { font: 600 1.1rem var(--display); margin: 22px 0 12px; }
+h3 { font: 600 .95rem var(--display); margin: 0 0 6px; }
+.sub { color: var(--muted); margin: 0 0 18px; max-width: 70ch; }
+.muted { color: var(--muted); }
+.card { border-radius: 26px; padding: 18px; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.btn { border-radius: 99px; padding: 9px 18px; cursor: pointer; font-weight: 600; background: var(--vidrio-2); border: 1px solid var(--linea); color: var(--fg); }
+.btn:hover { border-color: var(--fg); }
+.btn.p { background: var(--acento-grad); color: var(--acento-fg); border-color: transparent; box-shadow: 0 0 20px var(--halo); }
+.btn.s { padding: 5px 13px; font-size: .85rem; }
+.btn:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=number], select, textarea { background: rgba(0, 0, 0, .28); border: 1px solid var(--linea); border-radius: 14px; padding: 9px 12px; width: 100%; }
+textarea { min-height: 120px; font-family: ui-monospace, Consolas, monospace; font-size: .85rem; border-radius: 18px; }
+input:focus, select:focus, textarea:focus, .btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+input[type=range] { width: 100%; accent-color: var(--neon); }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.row > .grow { flex: 1 1 260px; min-width: 0; }
+.pill { font-size: .75rem; padding: 3px 11px; border-radius: 99px; background: rgba(0, 0, 0, .25); border: 1px solid var(--linea); color: var(--muted); white-space: nowrap; }
+.pill.ok { color: var(--ok); } .pill.warn { color: var(--warn); } .pill.mal { color: var(--bad); }
+.pill.neon { color: var(--acento-fg); background: var(--acento-grad); border-color: transparent; font-weight: 600; }
+.pill.blanca { background: #fff; color: #15161b; border-color: transparent; font-weight: 600; }
+.hero { position: relative; border-radius: 32px; overflow: hidden; min-height: 320px; padding: 28px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; background: var(--vidrio) center/cover; border: 1px solid var(--linea); }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 6, 14, .88) 8%, rgba(8, 6, 14, .25) 70%), linear-gradient(0deg, rgba(8, 6, 14, .6), transparent 50%); }
+.hero > * { position: relative; }
+.hero h1 { font-size: clamp(1.7rem, 3.4vw, 2.6rem); max-width: 20ch; line-height: 1.1; margin: 0; }
+.hero p { margin: 0; max-width: 54ch; color: rgba(255, 255, 255, .8); }
+.inicio { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .inicio { grid-template-columns: 1fr; } }
+.carrusel { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x proximity; }
+.cclip { flex: 0 0 200px; scroll-snap-align: start; border-radius: 28px; overflow: hidden; position: relative; aspect-ratio: 9 / 14; background: #000; cursor: pointer; border: 1px solid var(--linea); transition: transform .2s; }
+.cclip:hover { transform: translateY(-4px) rotate(-1.2deg); }
+.cclip video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cclip .pie { position: absolute; left: 0; right: 0; bottom: 0; padding: 38px 12px 12px; background: linear-gradient(0deg, rgba(0, 0, 0, .85), transparent); }
+.cclip .pie b { display: block; font-size: .85rem; line-height: 1.25; }
+.play { position: absolute; top: 10px; right: 10px; width: 38px; height: 38px; border-radius: 50%; background: #fff; color: #15161b; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+.play svg { width: 16px; height: 16px; fill: currentColor; }
+.donut { position: relative; width: 190px; height: 190px; margin: 6px auto 10px; }
+.donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.donut .c { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.donut .c b { font: 700 1.9rem var(--display); line-height: 1; display: block; }
+.mini { display: flex; justify-content: space-around; gap: 6px; text-align: center; margin-top: 8px; }
+.mini b { display: block; font: 700 1.1rem var(--display); }
+.barra { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 22px; margin-bottom: 8px; }
+.barra .t { flex: 1; min-width: 0; }
+.barra .t b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+.steps { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 4px; }
+.steps li { display: flex; gap: 8px; align-items: baseline; font-size: .88rem; }
+.steps .d { width: 16px; text-align: center; }
+.steps .ok { color: var(--ok); } .steps .run { color: var(--cian); } .steps .err { color: var(--bad); } .steps .pen { color: var(--muted); }
+.tarjeta { display: grid; gap: 10px; }
+.tarjeta img { width: 100%; border-radius: 20px; display: block; background: #000; }
+.tarjeta .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tarjeta .txt { font-size: .82rem; color: var(--muted); display: grid; gap: 2px; }
+.tarjeta.sug { border-color: var(--neon); box-shadow: 0 0 26px var(--halo); }
+.motivo { background: rgba(0, 0, 0, .25); border: 1px solid var(--linea); border-radius: 18px; padding: 9px 13px; font-size: .9rem; }
+.split { display: grid; grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .shell { grid-template-columns: 1fr; } .rail { flex-direction: row; position: static; border-radius: 99px; padding: 8px; flex-wrap: wrap; } .split { grid-template-columns: 1fr; } }
+.lista { display: grid; gap: 10px; }
+.item { border-radius: 22px; padding: 12px 15px; cursor: pointer; background: var(--vidrio); border: 1px solid var(--linea); }
+.item.on { border-color: var(--neon); box-shadow: 0 0 18px var(--halo); background: var(--vidrio-2); }
+.fila { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 6px; }
+.nota { background: rgba(252, 211, 77, .12); border: 1px solid rgba(252, 211, 77, .4); color: var(--warn); border-radius: 18px; padding: 9px 13px; font-size: .88rem; }
+.err { color: var(--bad); }
+video.grande { width: 100%; max-height: 70vh; border-radius: 22px; background: #000; }
+.cam { position: relative; display: inline-block; max-width: 100%; }
+.cam img { display: block; max-width: 100%; border-radius: 18px; }
+.cam .rect { position: absolute; border: 2px solid var(--neon); background: rgba(255, 255, 255, .18); box-shadow: 0 0 14px var(--halo); pointer-events: none; }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 99px; z-index: 9; }
+.ctrl { display: grid; gap: 4px; margin: 10px 0; }
+label.chk { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.temas { display: flex; gap: 10px; flex-wrap: wrap; }
+.tema { width: 120px; height: 74px; border-radius: 20px; border: 2px solid var(--linea); cursor: pointer; display: grid; place-items: end start; padding: 8px 10px; font-weight: 600; font-size: .85rem; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+.tema.on { border-color: #fff; box-shadow: 0 0 16px var(--halo); }
+.tareas { position: fixed; right: 18px; bottom: 18px; width: min(400px, calc(100vw - 36px)); display: grid; gap: 10px; z-index: 20; max-height: calc(100vh - 36px); overflow: auto; }
+.tarea { border-radius: 24px; padding: 14px 16px; }
+.tarea h4 { margin: 0 0 4px; font: 600 .92rem var(--display); display: flex; gap: 8px; padding-right: 20px; }
+.tarea .sub2 { font-size: .82rem; color: var(--muted); margin: 3px 0; }
+.tarea .donde { font-size: .82rem; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--linea); }
+.tarea.ok { border-color: var(--ok); box-shadow: 0 0 22px rgba(94, 234, 212, .22); }
+.tarea.mal { border-color: var(--bad); }
+.tarea .x { position: absolute; top: 8px; right: 12px; cursor: pointer; background: none; border: 0; color: var(--muted); font-size: 1.2rem; line-height: 1; }
+.prog { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; margin-top: 8px; }
+.prog > i { display: block; height: 100%; border-radius: 99px; background: var(--acento-grad); transition: width .8s; box-shadow: 0 0 10px var(--halo); }
+.prog.indet > i { width: 40% !important; animation: desliza 1.4s infinite ease-in-out; }
+@keyframes desliza { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+.banner { border-radius: 22px; padding: 14px 18px; margin-bottom: 14px; border: 1px solid var(--ok); background: rgba(94, 234, 212, .10); position: relative; }
+.banner b { color: var(--ok); }
+.banner ol { margin: 6px 0 0; padding-left: 20px; }
+.banner .x { position: absolute; top: 8px; right: 14px; cursor: pointer; background: none; border: 0; color: var(--muted); font-size: 1.2rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .prog.indet > i { animation: none; } }
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="vel"></div>
+<div class="shell vidrio" style="background:transparent;border:0;box-shadow:none;backdrop-filter:none">
+  <nav class="rail vidrio" id="rail" aria-label="Secciones"></nav>
+  <div class="cuerpo">
+    <header class="top">
+      <div class="saludo" id="saludo"></div><div class="esp"></div>
+      <button class="chipbtn vidrio" id="campana" title="Trabajos en marcha" style="position:relative" aria-label="Trabajos en marcha"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="punto" id="punto" hidden>0</span></button>
+      <button class="chipbtn vidrio" id="tema" title="Cambiar el estilo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg><span id="temaN"></span></button>
+      <div class="avatar" id="avatar" aria-hidden="true">NM</div>
+    </header>
+    <main id="view"></main>
+  </div>
+</div>
+<div id="toast" class="toast vidrio" hidden></div>
+<div id="tareas" class="tareas" aria-live="polite"></div>
+<script>
+'use strict';
+var ICON = {
+  inicio: '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  directos: '<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>',
+  tablero: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+  clips: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 5v14M16 5v14M3 10h5M16 10h5M3 14h5M16 14h5"/>',
+  ajustes: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+  voz: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  avatar: '<path d="M12 3a8 8 0 0 0-8 8c0 2.5 1.2 4.3 3 5.4V20h10v-3.6c1.8-1.1 3-2.9 3-5.4a8 8 0 0 0-8-8z"/><circle cx="9" cy="11" r="1.4"/><circle cx="15" cy="11" r="1.4"/>',
+  armar: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9l2.5-5h4L7 9M9.5 9l2.5-5h4L13.5 9M16 9l2.5-5H21"/>',
+  ideas: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  virales: '<path d="M12 3c.5 3 3.5 4.5 3.5 8a3.5 3.5 0 0 1-7 0c0-1.2.5-2 1.2-2.8C10.8 7.4 11.6 5.8 12 3z"/><path d="M8.2 14.5A4.5 4.5 0 0 0 12 20a4.5 4.5 0 0 0 4.5-4.5"/>'
+};
+var VISTAS = [['inicio', 'Inicio', ''], ['directos', 'Directos', ''], ['tablero', 'Tablero', ''], ['clips', 'Clips', ''], ['ajustes', 'Ajustes', ''], ['sep'], ['voz', 'Voz', ''], ['avatar', 'Avatar', ''], ['ideas', 'Ideas', ''], ['virales', 'Virales', ''], ['armar', 'Armar video', '']];
+var TEMAS = [['cristal', 'Cristal'], ['granate', 'Granate'], ['neon', 'Neón']];
+var S = { vista: 'inicio', directos: [], dir: null, tablero: null, clipsData: null, sel: null, filtro: 'todos', jobs: {}, cfg: { nombre: 'MK Clips', tema: 'granate', logo: false } };
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+function toast(m) { var t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 2600); }
+
+/* ------------ centro de avisos: todo lo que se hace dice qué pasa, dónde queda el resultado y avisa al terminar ------------ */
+var ACT = [], DRAWER = false, JOBACT = {}, FIRMA = '', SESION = String(Date.now()); // SESION = esta carga de la página: las tarjetas de antes ya no flotan, solo quedan en el historial (campana)
+try { ACT = JSON.parse(localStorage.getItem('mk_act') || '[]'); } catch (e) { ACT = []; }
+function guardarAct() { try { localStorage.setItem('mk_act', JSON.stringify(ACT.filter(function (a) { return a.estado !== 'corriendo'; }).slice(0, 25))); } catch (e) { } }
+function audio() { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; if (!audio.c) audio.c = new C(); if (audio.c.state === 'suspended') audio.c.resume(); return audio.c; }
+function sonido() {
+  try { if (localStorage.getItem('mk_sonido') === '0') return; var c = audio(); if (!c) return;
+    [660, 880].forEach(function (f, i) { var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * 0.17; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.26); });
+  } catch (e) { }
+}
+function permisoAvisos() { try { audio(); if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { } }
+function avisar(a) {
+  sonido();
+  try { if ('Notification' in window && Notification.permission === 'granted') new Notification((a.estado === 'listo' ? '✅ Listo: ' : '⚠️ Falló: ') + a.titulo, { body: a.estado === 'listo' ? (a.destino || 'Ya puedes verlo en el panel') : (a.detalle || 'Mira el panel') }); } catch (e) { }
+  document.title = (a.estado === 'listo' ? '✅ Listo: ' : '⚠️ Falló: ') + a.titulo; clearTimeout(avisar.t); avisar.t = setTimeout(function () { document.title = S.cfg.nombre; }, 9000);
+}
+function actAdd(o) { o.id = 'a' + Date.now() + Math.random().toString(36).slice(2, 5); o.inicio = o.inicio || Date.now(); o.visto = false; o.sesion = SESION; ACT.unshift(o); if (ACT.length > 40) ACT.pop(); guardarAct(); renderAct(true); campana(); return o; }
+function actFin(a, estado, detalle) { a.estado = estado; a.fin = Date.now(); if (detalle != null) a.detalle = detalle; a.visto = false; guardarAct(); renderAct(true); campana(); avisar(a); }
+function aviso(titulo, destino, accion) { var a = actAdd({ tipo: 'evento', titulo: titulo, destino: destino, estado: 'listo', fin: Date.now(), accion: accion }); return a; }
+function segA(a) { return Math.max(1, Math.round(((a.fin || Date.now()) - a.inicio) / 1000)); }
+function fmtS(s) { return s >= 90 ? Math.round(s / 60) + ' min' : s + ' s'; }
+function l1(a) { return a.estado === 'corriendo' ? 'Trabajando… ' + fmtS(segA(a)) + (a.estimado ? ' (calculo unos ' + fmtS(a.estimado) + ')' : '') : a.estado === 'listo' ? (a.tipo === 'evento' ? 'Listo' : 'Terminó en ' + fmtS(segA(a))) : 'No se pudo completar'; }
+function pctA(a) { return a.estado === 'corriendo' && a.estimado ? Math.min(95, Math.round(100 * segA(a) / a.estimado)) : 100; }
+function tareaHtml(a) {
+  var run = a.estado === 'corriendo';
+  var btn = '';
+  if (!run && a.accion) btn += '<button class="btn p s" data-act-ir="' + a.id + '">' + esc(a.accion.texto || 'Verlo') + '</button> ';
+  if (!run && a.accion2) btn += '<button class="btn s" data-act-final="' + a.id + '">' + esc(a.accion2.texto) + '</button> ';
+  if (!run && a.ruta) btn += '<button class="btn s" data-act-abrir="' + a.id + '">Abrir carpeta</button> <button class="btn s" data-copia="' + esc(a.ruta) + '">Copiar ruta</button>';
+  return '<div class="tarea vidrio' + (a.estado === 'listo' ? ' ok' : a.estado === 'error' ? ' mal' : '') + '" style="position:relative" data-act="' + a.id + '"><button class="x" data-act-x="' + a.id + '" aria-label="Cerrar">×</button>' +
+    '<h4><span>' + (run ? '⏳' : a.estado === 'listo' ? '✅' : '⚠️') + '</span><span>' + esc(a.titulo) + '</span></h4><div class="sub2 l1">' + esc(l1(a)) + '</div>' + '<div class="sub2 det">' + esc(a.detalle || '') + '</div>' +
+    (run ? '<div class="prog' + (a.estimado ? '' : ' indet') + '"><i style="width:' + pctA(a) + '%"></i></div><div class="sub2">🔔 <b>Te aviso apenas termine.</b> Puedes seguir usando el panel.</div>' : '') +
+    (a.destino ? '<div class="donde">📍 ' + esc(a.destino) + '</div>' : '') + (btn ? '<div class="row" style="margin-top:10px">' + btn + '</div>' : '') + '</div>';
+}
+// una tarjeta terminada flota 1 minuto (3 si trae el botón «Hacer el render final») y luego solo queda en el historial de la campana (con su punto de aviso, el sonido y la notificación por si estabas lejos);
+// al recargar la página las tarjetas de antes NO vuelven a flotar; los avisos sueltos («clip creado», «guardado») se van a los 25 s
+function visiblesAct() {
+  var ahora = Date.now();
+  return DRAWER ? ACT.slice(0, 12) : ACT.filter(function (a) {
+    if (a.estado === 'corriendo') return true;
+    if (!a.fin || a.cerrada || a.sesion !== SESION) return false;
+    return ahora - a.fin < (a.tipo === 'evento' ? 25000 : a.accion2 ? 180000 : 60000);
+  }).slice(0, 4);
+}
+function renderAct(forzar) {
+  var box = $('#tareas'); if (!box) return;
+  var v = visiblesAct(), firma = DRAWER + '|' + v.map(function (a) { return a.id + a.estado + (a.cerrada ? 'c' : ''); }).join(',');
+  if (!forzar && firma === FIRMA) return;
+  FIRMA = firma;
+  box.innerHTML = (DRAWER ? '<div class="row" style="justify-content:space-between"><b>Actividad</b><span><button class="btn s" id="act-borrar">Borrar historial</button> <button class="btn s" id="act-cerrar">Cerrar</button></span></div>' + (v.length ? '' : '<div class="card vidrio muted">Todavía no hay actividad. Cuando crees clips o hagas una vista previa, aparece aquí.</div>') : '') + v.map(tareaHtml).join('');
+}
+// cada segundo solo se actualizan los números y la barra (no se reconstruye la tarjeta: así los botones no se pierden al hacer clic)
+setInterval(function () {
+  renderAct(false);
+  var box = $('#tareas'); if (!box) return;
+  ACT.filter(function (a) { return a.estado === 'corriendo'; }).forEach(function (a) { var el = box.querySelector('[data-act="' + a.id + '"]'); if (!el) return; el.querySelector('.l1').textContent = l1(a); el.querySelector('.det').textContent = a.detalle || ''; var i = el.querySelector('.prog i'); if (i) i.style.width = pctA(a) + '%'; });
+}, 1000);
+function accionPara(j) {
+  if (j.tipo === 'render' || j.tipo === 'ocrsubs') return { vista: 'clips', dir: j.dir, clip: j.extra && j.extra.clip, texto: 'Ver el clip' };
+  if (j.tipo === 'analizar') return { vista: 'directos', dir: j.dir, texto: 'Ver mis directos' };
+  if (j.tipo === 'voz') return { vista: 'voz', texto: 'Escucharlo' };
+  if (j.tipo === 'avatar') return { vista: 'avatar', texto: 'Ver el avatar' };
+  if (j.tipo === 'armar') return { vista: 'armar', texto: 'Ver el video' };
+  return null;
+}
+function iniciarTarea(jobId) {
+  return api('/api/job?id=' + jobId).then(function (j) {
+    var a = actAdd({ tipo: j.tipo, titulo: j.titulo || 'Trabajo en marcha', estimado: j.estimado, destino: j.destino, estado: 'corriendo', job: j.id, accion: accionPara(j) });
+    JOBACT[j.id] = a; return a;
+  });
+}
+function progresoJob(j) {
+  var a = JOBACT[j.id]; if (!a) return;
+  if (j.dir) { a.dir = j.dir; if (a.accion) a.accion.dir = j.dir; }
+  if (j.tipo === 'virales') { var lv = (j.log || []).filter(function (l) { return l && l.trim(); }), uv = lv[lv.length - 1] || ''; a.detalle = uv.replace(/\x1b\[[0-9;]*m/g, '').trim().slice(0, 110); }
+  if (j.tipo === 'transcribir') { var pt =(j.log || []).filter(function (l) { return /^(PASO|PROGRESO) /.test(l); }), lt = pt[pt.length - 1] || '', mm = /^PROGRESO (\d+)\/(\d+)/.exec(lt); a.detalle = mm ? 'Escuchando: ' + hms(+mm[1]).replace(/\.\d$/, '') + ' de ' + hms(+mm[2]).replace(/\.\d$/, '') : lt.replace(/^PASO /, 'Paso '); }
+  if (j.tipo === 'clip') { var pc2 =(j.log || []).filter(function (l) { return /^(PASO|PROGRESO) /.test(l); }); a.detalle = pc2.length ? pc2[pc2.length - 1].replace(/^PASO /, 'Paso ').replace(/^PROGRESO /, 'Capturas vistas: ') : ''; }
+  if (j.tipo === 'armar') { var pl =(j.log || []).filter(function (l) { return /^PASO /.test(l); }); a.detalle = pl.length ? pl[pl.length - 1].replace(/^PASO /, 'Paso ') : ''; }
+  if (j.tipo === 'analizar' && j.pasos) { var p = j.pasos.filter(function (s) { return s.estado === 'en curso'; })[0]; a.detalle = p ? 'Ahora: ' + p.label + (p.detalle ? ' · ' + p.detalle : '') : ''; }
+}
+function finJob(j) {
+  var a = JOBACT[j.id]; if (!a || a.fin) return;
+  if (j.resultado) a.ruta = j.resultado;
+  if (j.tipo === 'render' && j.estado === 'listo' && j.extra && j.extra.calidad === 'preview') { a.accion2 = { texto: 'Hacer el render final', dir: j.dir, clip: j.extra.clip, sincara: j.extra.sincara }; a.detalle = 'Míralo y, si te gusta, pulsa «Hacer el render final» aquí mismo (te aviso otra vez cuando termine).'; }
+  if (j.tipo === 'analizar' && j.dir) { a.accion = { vista: 'tablero', dir: j.dir, texto: 'Abrir el tablero' }; a.destino = 'Tablero: ya puedes elegir momentos. También en Directos.'; }
+  actFin(a, j.estado === 'listo' ? 'listo' : 'error', j.estado === 'listo' ? '' : (j.mensaje || 'El trabajo se detuvo.'));
+}
+document.addEventListener('click', function (e) {
+  var x = e.target.closest('[data-act-x]'); if (x) { var a = ACT.filter(function (z) { return z.id === x.dataset.actX; })[0]; if (a) { a.cerrada = true; if (a.estado !== 'corriendo') ACT.splice(ACT.indexOf(a), 1); guardarAct(); renderAct(true); campana(); } return; }
+  var ir2 = e.target.closest('[data-act-ir]'); if (ir2) { var b = ACT.filter(function (z) { return z.id === ir2.dataset.actIr; })[0]; if (b && b.accion) { if (b.accion.dir) S.dir = b.accion.dir; if (b.accion.clip) S.sel = b.accion.clip; S.clipsData = null; S.tablero = null; DRAWER = false; b.cerrada = true; guardarAct(); fondo(); ir(b.accion.vista); renderAct(true); campana(); } return; }
+  var ab = e.target.closest('[data-act-abrir]'); if (ab) { var c = ACT.filter(function (z) { return z.id === ab.dataset.actAbrir; })[0]; if (c && c.ruta) api('/api/abrir', { ruta: c.ruta }).then(function (r) { toast(r.error ? r.error : 'Abriendo la carpeta…'); }); return; }
+  var fi = e.target.closest('[data-act-final]');
+  if (fi) {
+    var d2 = ACT.filter(function (z) { return z.id === fi.dataset.actFinal; })[0];
+    if (d2 && d2.accion2) {
+      var ac = d2.accion2; d2.accion2 = null; permisoAvisos(); guardarAct(); renderAct(true);
+      api('/api/render', { dir: ac.dir, clip: ac.clip, calidad: 'final', sincara: ac.sincara }).then(function (r) {
+        if (r.error) return toast(r.error);
+        toast('Render final en marcha: sigue el avance abajo a la derecha. Te aviso al terminar.');
+        iniciarTarea(r.job).then(function () { seguir(r.job, function () { if (S.vista === 'clips') recargarClips(); }); });
+      });
+    }
+    return;
+  }
+  if (e.target.id === 'act-cerrar') { DRAWER = false; renderAct(true); }
+  if (e.target.id === 'act-borrar') { ACT = ACT.filter(function (a) { return a.estado === 'corriendo'; }); guardarAct(); renderAct(true); campana(); toast('Historial borrado'); }
+  var bx = e.target.closest('[data-banner-x]'); if (bx) { S.banner = null; var bn = bx.closest('.banner'); if (bn) bn.remove(); }
+});
+function api(ruta, body) { return fetch(ruta, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined).then(function (r) { return r.json(); }); }
+function hms(t) { t = Math.max(0, t); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
+function dur(t) { t = Math.round(t || 0); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60); return h ? h + ' h ' + m + ' min' : m + ' min ' + (t % 60) + ' s'; }
+function parseT(s) { s = String(s).trim().replace(',', '.'); if (!s) return NaN; if (s.indexOf(':') < 0) return parseFloat(s); var p = s.split(':').map(parseFloat); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; }
+function file(p) { return '/f?p=' + encodeURIComponent(p); }
+
+/* ------------ marco: riel, saludo, tema, fondo ------------ */
+function riel() {
+  $('#rail').innerHTML = '<div class="marca" id="marca" title="' + esc(S.cfg.nombre) + '">' + (S.cfg.logo ? '<img src="/logo?v=' + Date.now() + '" alt="Logo">' : esc(S.cfg.nombre.replace(/[^A-Za-zÁÉÍÓÚÑ0-9]/g, '').slice(0, 2).toUpperCase() || 'MK')) + '</div>' +
+    VISTAS.map(function (v) { return v[0] === 'sep' ? '<div class="sep"></div>' : '<button data-v="' + v[0] + '" title="' + esc(v[1]) + (v[2] ? ' (' + v[2] + ')' : '') + '" aria-label="' + esc(v[1]) + '" class="' + (S.vista === v[0] ? 'on' : '') + (v[2] ? ' off' : '') + '"><svg viewBox="0 0 24 24">' + ICON[v[0]] + '</svg></button>'; }).join('');
+}
+$('#rail').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) ir(b.dataset.v); });
+function ir(v) { S.vista = v; riel(); pintar(); }
+function saludo() { var h = new Date().getHours(); $('#saludo').innerHTML = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + ', <b>Nel</b>'; }
+function aplicarTema() { document.documentElement.dataset.tema = S.cfg.tema; var t = TEMAS.find(function (x) { return x[0] === S.cfg.tema; }); $('#temaN').textContent = t ? t[1] : ''; document.title = S.cfg.nombre; }
+$('#tema').onclick = function () { var i = TEMAS.findIndex(function (x) { return x[0] === S.cfg.tema; }); S.cfg.tema = TEMAS[(i + 1) % TEMAS.length][0]; aplicarTema(); api('/api/config', { tema: S.cfg.tema }); if (S.vista === 'ajustes') pintar(); };
+function fondo() {
+  var d = directo(), bg = $('#bg');
+  if (d && d.estado.steps[0].estado === 'listo' && d.duracion) { bg.className = 'foto'; bg.style.backgroundImage = 'url(/api/frame?dir=' + encodeURIComponent(d.dir) + '&t=' + Math.round(d.duracion * 0.38) + '&w=1280)'; }
+  else { bg.className = ''; bg.style.backgroundImage = ''; }
+}
+function campana() { var n = ACT.filter(function (a) { return a.estado === 'corriendo' || (a.fin && !a.visto); }).length; var p = $('#punto'); p.hidden = !n; p.textContent = n; }
+$('#campana').onclick = function () { DRAWER = !DRAWER; if (DRAWER) ACT.forEach(function (a) { if (a.fin) a.visto = true; }); guardarAct(); campana(); renderAct(true); };
+function directo() { return S.directos.find(function (d) { return d.dir === S.dir; }); }
+function cargarDirectos() { return api('/api/directos').then(function (l) { S.directos = l; if (!S.dir && l.length) S.dir = l[0].dir; campana(); return l; }); }
+function selector() {
+  if (!S.directos.length) return '';
+  return '<select id="selDir" style="max-width:440px">' + S.directos.map(function (d) { return '<option value="' + esc(d.dir) + '"' + (d.dir === S.dir ? ' selected' : '') + '>' + esc(d.titulo) + '</option>'; }).join('') + '</select>';
+}
+document.addEventListener('change', function (e) { if (e.target.id === 'selDir') { S.dir = e.target.value; S.tablero = null; S.clipsData = null; S.sel = null; fondo(); pintar(); } });
+
+/* ------------ trabajos en segundo plano ------------ */
+function seguir(id, alTerminar) {
+  S.jobs[id] = { id: id, estado: 'corriendo' }; campana();
+  (function tick() {
+    api('/api/job?id=' + id).then(function (j) {
+      S.jobs[id] = j; progresoJob(j);
+      if (j.estado === 'corriendo') { actualizarJob(j); setTimeout(tick, 1500); } else { actualizarJob(j); finJob(j); if (alTerminar) alTerminar(j); }
+    }).catch(function () { setTimeout(tick, 3000); });
+  })();
+}
+function actualizarJob(j) { var el = document.getElementById('job-' + j.tipo); if (el) el.innerHTML = j.tipo === 'analizar' ? progHtml(j) : jobHtml(j); }
+// tarjeta grande de avance del análisis (también antes de que exista la carpeta: "Leer el directo")
+function progHtml(j) {
+  var pasosL = j.pasos && j.pasos.length ? j.pasos : [{ label: 'Leer el directo (título, duración y subtítulos)', estado: j.estado === 'error' ? 'error' : 'en curso', detalle: '' }];
+  var cab = j.estado === 'error' ? '<span class="err">✗ No se pudo analizar</span>' : j.estado === 'listo' ? '<span style="color:var(--ok)">✓ Análisis terminado</span>' : '⏳ Analizando… <span class="muted">' + (j.segundos || 0) + ' s</span>';
+  var lis = '<ul class="steps">' + pasosL.map(function (s) { return '<li>' + pasoIco(s.estado) + '<span class="' + (s.estado === 'listo' ? 'ok' : s.estado === 'en curso' ? 'run' : s.estado === 'error' ? 'err' : 'pen') + '">' + esc(s.label) + '</span>' + (s.detalle ? ' <span class="muted">· ' + esc(s.detalle) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
+  var nota = j.estado === 'error' ? '<div class="nota" style="margin-top:10px"><b>Qué pasó:</b> ' + esc(j.mensaje || '') + '<br><span class="muted">Si el directo sigue en vivo o acaba de terminar, espera a que YouTube termine de procesarlo y vuelve a intentar.</span></div>' : '';
+  var ya = j.yaExiste ? '<div class="muted" style="margin-top:8px">Este directo ya estaba en el panel: usé su carpeta y solo completo lo que falte. Tus clips no se tocan.</div>' : '';
+  var ir = j.estado === 'listo' && j.dir ? '<div class="row" style="margin-top:10px"><button class="btn p" data-ab="' + esc(j.dir) + '">Abrir el tablero</button></div>' : '';
+  return '<div class="card vidrio" style="margin-top:12px"><h3>' + cab + '</h3>' + lis + ya + nota + ir + '</div>';
+}
+function jobHtml(j) {
+  var col = j.estado === 'error' ? 'err' : j.estado === 'listo' ? '' : 'muted';
+  var ult = (j.log || []).filter(function (l) { return !/^\s*$/.test(l); }).slice(-2).join(' · ');
+  return '<span class="' + col + '">' + (j.estado === 'corriendo' ? '⏳ trabajando… ' + j.segundos + ' s' : j.estado === 'listo' ? '✓ listo en ' + j.segundos + ' s' : '✗ falló') + '</span> <span class="muted" style="font-size:.8rem">' + esc(ult.slice(0, 160)) + '</span>';
+}
+
+/* ------------ vistas ------------ */
+function pintar() {
+  var v = $('#view');
+  if (S.vista === 'inicio') return vInicio(v);
+  if (S.vista === 'directos') return vDirectos(v);
+  if (S.vista === 'tablero') return vTablero(v);
+  if (S.vista === 'clips') return vClips(v);
+  if (S.vista === 'ajustes') return vAjustes(v);
+  if (S.vista === 'voz') return vVoz(v);
+  if (S.vista === 'ideas') return vIdeas(v);
+  if (S.vista === 'virales') return vVirales(v);
+  if (S.vista === 'avatar') return vAvatar(v);
+  if (S.vista === 'armar') return vArmar(v);
+  return vPronto(v);
+}
+function pasoIco(e) { return e === 'listo' ? '<span class="d ok">✓</span>' : e === 'en curso' ? '<span class="d run">⏳</span>' : e === 'error' ? '<span class="d err">✗</span>' : '<span class="d pen">○</span>'; }
+function pasos(d) {
+  return '<ul class="steps">' + d.estado.steps.map(function (s) { return '<li>' + pasoIco(s.estado) + '<span class="' + (s.estado === 'listo' ? 'ok' : s.estado === 'en curso' ? 'run' : s.estado === 'error' ? 'err' : 'pen') + '">' + esc(s.label) + '</span>' + (s.detalle ? ' <span class="muted">· ' + esc(s.detalle) + '</span>' : '') + '</li>'; }).join('') + '</ul>';
+}
+function donut(pct) {
+  var r = 76, c = 2 * Math.PI * r;
+  return '<svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="' + r + '" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="16"/><circle cx="95" cy="95" r="' + r + '" fill="none" stroke="url(#gd)" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + (c * pct).toFixed(1) + ' ' + c.toFixed(1) + '"/><defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--neon)"/><stop offset="1" stop-color="var(--cian)"/></linearGradient></defs></svg>';
+}
+
+function vInicio(v) {
+  var d = directo();
+  var nf = S.directos.reduce(function (a, x) { return a + x.finales; }, 0), nc = S.directos.reduce(function (a, x) { return a + x.clips; }, 0), mins = S.directos.reduce(function (a, x) { return a + (x.minutos || 0); }, 0);
+  var sig = 'Pega el link de tu directo en Directos: bajo el video, transcribo, leo la pantalla del juego y armo el tablero.', accion = ['Analizar un directo', 'directos'], accion2 = null;
+  if (d) {
+    if (d.estado.corriendo) { sig = 'Estoy analizando este directo. Cuando termine te aviso aquí.'; accion = ['Ver el avance', 'directos']; }
+    else if (!d.estado.listo) { sig = 'El análisis quedó a medias. En Directos puedes reanudarlo.'; accion = ['Reanudar', 'directos']; }
+    else if (!d.clips) { sig = 'El tablero está listo. Elige los momentos que te gusten y crea clips.'; accion = ['Abrir el tablero', 'tablero']; }
+    else if (d.clips > d.finales) { sig = 'Tienes clips sin render final. Mira la vista previa y dale a final.'; accion = ['Ir a mis clips', 'clips']; accion2 = ['Abrir el tablero', 'tablero']; }
+    else { sig = 'Todo listo con este directo. Los videos finales están en 3_LISTOS. Para la hoja de publicación, pídesela a Claude en el chat.'; accion = ['Ir a mis clips', 'clips']; accion2 = ['Abrir el tablero', 'tablero']; }
+  }
+  var foto = d && d.estado.steps[0].estado === 'listo' && d.duracion ? 'background-image:url(/api/frame?dir=' + encodeURIComponent(d.dir) + '&t=' + Math.round(d.duracion * 0.22) + '&w=1280)' : '';
+  var hero = '<section class="hero" style="' + foto + '">' + (d ? '<div class="row"><span class="pill blanca">Último directo</span><span class="pill">' + esc(dur(d.duracion)) + '</span><span class="pill">' + d.clips + ' clips</span><span class="pill">' + d.finales + ' finales</span></div><h1>' + esc(d.titulo) + '</h1>' : '<h1>Tus directos, solo los mejores momentos</h1>') + '<p>' + esc(sig) + '</p><div class="row"><button class="btn p" data-ir="' + accion[1] + '">' + esc(accion[0]) + '</button>' + (accion2 ? '<button class="btn" data-ir="' + accion2[1] + '">' + esc(accion2[0]) + '</button>' : '') + '</div></section>';
+  var stats = '<aside class="card vidrio"><h3>Tus estadísticas</h3><div class="donut">' + donut(nc ? Math.min(1, nf / nc) : 0) + '<div class="c"><div><b>' + (Math.round(mins * 10) / 10) + '</b><span class="muted">min de video final</span></div></div></div><div class="mini"><div><b>' + S.directos.length + '</b><span class="muted">directos</span></div><div><b>' + nc + '</b><span class="muted">clips</span></div><div><b>' + nf + '</b><span class="muted">finales</span></div></div></aside>';
+  v.innerHTML = '<div class="inicio"><div>' + hero + '<h2>Clips de este directo</h2><div class="carrusel" id="carr"><div class="muted">Cargando…</div></div><h2>Últimos videos finales</h2><div id="finales"><div class="muted">Cargando…</div></div></div><div>' + stats +
+    '<div class="card vidrio" style="margin-top:14px"><h3>Claude como asistente</h3><p class="muted" style="margin:0">Pídele en el chat: «revisa el tablero de este directo y sugiere los mejores momentos». Aparece la marca <span class="pill neon">Claude lo recomienda</span> en el Tablero.</p></div></div></div>';
+  if (!d) { $('#carr').innerHTML = '<div class="card vidrio muted" style="flex:1">Todavía no hay clips.</div>'; $('#finales').innerHTML = ''; return; }
+  api('/api/clips?dir=' + encodeURIComponent(d.dir)).then(function (r) {
+    if (S.vista !== 'inicio' || !$('#carr')) return;
+    $('#carr').innerHTML = r.clips.length ? r.clips.map(function (c) {
+      return '<div class="cclip" data-abrir="' + c.id + '">' + (c.previa ? '<video muted preload="metadata" src="' + file(c.previa) + '#t=0.8"></video>' : '<div style="height:100%;display:grid;place-items:center;color:var(--muted);padding:14px;text-align:center">Sin vista previa todavía</div>') + '<div class="play"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></div><div class="pie"><b>' + esc(c.titulo) + '</b><span class="muted" style="font-size:.78rem">' + c.id + ' · ' + c.duracion + ' s</span></div></div>';
+    }).join('') : '<div class="card vidrio muted" style="flex:1">Aún no hay clips. Crea uno desde el Tablero.</div>';
+    var fin = (r.finales || []).slice().reverse().slice(0, 5);
+    $('#finales').innerHTML = fin.length ? fin.map(function (f) { return '<div class="barra vidrio"><span class="pill ' + (f.version === 'sin cara' ? 'neon' : '') + '">' + esc(f.version) + '</span><div class="t"><b>' + esc(f.nombre) + '</b><span class="muted" style="font-size:.78rem">' + f.mb + ' MB · ' + dur(f.seg) + '</span></div><button class="btn s" data-copia="' + esc(f.archivo) + '">Copiar ruta</button></div>'; }).join('') : '<div class="card vidrio muted">Todavía no hay videos finales de este directo.</div>';
+  });
+}
+document.addEventListener('click', function (e) {
+  var i = e.target.closest('[data-ir]'); if (i) ir(i.dataset.ir);
+  var a = e.target.closest('[data-abrir]'); if (a) { S.sel = a.dataset.abrir; S.clipsData = null; ir('clips'); }
+});
+
+function vDirectos(v) {
+  v.innerHTML = '<h1>Directos</h1><p class="sub">Pega el link de un directo de tu canal. El video y tu voz se procesan a la vez; mira el avance paso por paso.</p>' +
+    '<div class="card vidrio"><div class="row"><div class="grow"><input type="text" id="url" placeholder="https://www.youtube.com/live/…"></div><button class="btn p" id="analizar">Analizar directo</button></div><div id="job-analizar" style="margin-top:8px"></div></div>' +
+    '<div class="lista" style="margin-top:16px" id="lista"></div>';
+  $('#analizar').onclick = function () {
+    var url = $('#url').value.trim();
+    if (!url) return toast('Pega primero el link del directo');
+    $('#job-analizar').innerHTML = progHtml({ estado: 'corriendo', segundos: 0, pasos: null });
+    api('/api/analizar', { url: url }).then(function (r) {
+      if (r.error) { $('#job-analizar').innerHTML = '<div class="nota" style="margin-top:12px">' + esc(r.error) + '</div>'; return toast(r.error); }
+      permisoAvisos();
+      toast('Listo: empecé a analizar. Mira la tarjeta de avance (abajo a la derecha y aquí).');
+      iniciarTarea(r.job).then(function () { seguir(r.job, function () { cargarDirectos().then(function () { if (S.vista === 'directos') pintarLista(); }); }); });
+      var t = setInterval(function () { if (S.vista !== 'directos') return clearInterval(t); cargarDirectos().then(pintarLista); }, 4000);
+    });
+  };
+  pintarLista();
+  var ultimo = Object.keys(S.jobs).map(function (k) { return S.jobs[k]; }).filter(function (j) { return j.tipo === 'analizar'; }).pop();
+  if (ultimo) $('#job-analizar').innerHTML = progHtml(ultimo);
+  if (!S.pollD) { S.pollD = setInterval(function () { if (S.vista === 'directos' && S.directos.some(function (d) { return d.estado.corriendo; })) cargarDirectos().then(pintarLista); }, 4000); }
+}
+function pintarLista() {
+  var l = $('#lista'); if (!l) return;
+  if (!S.directos.length) { l.innerHTML = '<div class="card vidrio muted">Todavía no hay directos. Pega el primer link arriba.</div>'; return; }
+  l.innerHTML = S.directos.map(function (d) {
+    return '<div class="card vidrio"><div class="row"><div class="grow"><h3>' + esc(d.titulo) + '</h3><div class="muted" style="font-size:.85rem">' + esc(dur(d.duracion)) + ' · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">abrir en YouTube</a></div></div>' +
+      (d.tablero ? '<button class="btn p s" data-ab="' + esc(d.dir) + '">Abrir tablero</button>' : '') +
+      (!d.estado.listo && !d.estado.corriendo ? '<button class="btn s" data-re="' + esc(d.dir) + '">Reanudar análisis</button>' : '') +
+      '<span class="pill ' + (d.clips ? 'ok' : '') + '">' + d.clips + ' clips</span><span class="pill ' + (d.finales ? 'ok' : '') + '">' + d.finales + ' finales</span></div>' +
+      (d.estado.listo ? '' : pasos(d)) + (d.estado.error ? '<div class="err" style="margin-top:6px">' + esc(d.estado.error) + '</div>' : '') + '</div>';
+  }).join('');
+}
+document.addEventListener('click', function (e) {
+  var ab = e.target.closest('[data-ab]'), re = e.target.closest('[data-re]');
+  if (ab) { S.dir = ab.dataset.ab; S.tablero = null; fondo(); ir('tablero'); }
+  if (re) { api('/api/reanalizar', { dir: re.dataset.re }).then(function (r) { if (r.error) return toast(r.error); permisoAvisos(); toast('Reanudando el análisis: sigue el avance abajo a la derecha.'); iniciarTarea(r.job).then(function () { seguir(r.job); }); var t = setInterval(function () { if (S.vista !== 'directos') return clearInterval(t); cargarDirectos().then(pintarLista); }, 4000); }); }
+});
+
+function vTablero(v) {
+  if (!S.dir) { v.innerHTML = '<h1>Tablero</h1><p class="sub">Primero analiza un directo en Directos.</p>'; return; }
+  v.innerHTML = '<h1>Tablero</h1><p class="sub">Los momentos con más ruido, voz y acción. Mira los cuadros (uno cada 4 segundos) y elige tú.</p><div class="row" style="margin-bottom:14px">' + selector() + '<span id="filtros" class="row"></span></div><div class="lista" id="tarjetas"><div class="muted">Cargando…</div></div>';
+  api('/api/tablero?dir=' + encodeURIComponent(S.dir)).then(function (t) { S.tablero = t; pintarTarjetas(); });
+}
+function pintarTarjetas() {
+  var t = S.tablero; if (!t || !$('#tarjetas')) return;
+  var f = S.filtro;
+  $('#filtros').innerHTML = [['todos', 'Todos'], ['sug', 'Recomendados por Claude (' + t.sugerencias + ')'], ['libres', 'Sin usar']].map(function (x) { return '<button class="btn s' + (f === x[0] ? ' p' : '') + '" data-f="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+  var l = t.tarjetas.filter(function (c) { return f === 'sug' ? c.sugerencia : f === 'libres' ? !c.usadoEn.length : true; });
+  if (f === 'sug') l = l.slice().sort(function (a, b) { return (b.sugerencia.puntaje || 0) - (a.sugerencia.puntaje || 0); });
+  $('#tarjetas').innerHTML = l.length ? l.map(function (c) {
+    return '<div class="card vidrio tarjeta' + (c.sugerencia ? ' sug' : '') + '"><div class="meta"><b style="font-size:1.1rem;font-family:var(--display)">#' + c.n + '</b><span>' + esc(c.hora) + '</span><span class="pill">puntaje ' + (c.score || 0).toFixed(1) + '</span>' + (c.sugerencia ? '<span class="pill neon">Claude lo recomienda</span>' : '') + (c.usadoEn.length ? '<span class="pill ok">ya en ' + esc(c.usadoEn.join(', ')) + '</span>' : '') + '<span style="flex:1"></span><button class="btn p s" data-crear="' + c.n + '">Crear clip desde aquí</button></div>' +
+      (c.sugerencia ? '<div class="motivo">' + esc(c.sugerencia.motivo || '') + '</div>' : '') +
+      '<img loading="lazy" src="' + c.imagen + '" alt="Cuadros del momento ' + c.n + '"><div class="txt">' + c.habla.slice(0, 4).map(function (h) { return '<span>🎙 ' + esc(h) + '</span>'; }).join('') + c.pantalla.slice(0, 2).map(function (h) { return '<span>🖥 ' + esc(h) + '</span>'; }).join('') + '</div></div>';
+  }).join('') : '<div class="card vidrio muted">No hay momentos con ese filtro.</div>';
+}
+document.addEventListener('click', function (e) {
+  var f = e.target.closest('[data-f]'); if (f) { S.filtro = f.dataset.f; pintarTarjetas(); }
+  var c = e.target.closest('[data-crear]');
+  if (c && S.tablero) {
+    var tj = S.tablero.tarjetas.find(function (x) { return x.n === +c.dataset.crear; });
+    var tit = 'Momento #' + tj.n + ' (' + tj.hora + ')';
+    c.disabled = true; c.textContent = 'Creando el clip…';
+    api('/api/clip', { dir: S.dir, titulo: tit, partes: [{ start: Math.max(0, tj.start - 6), end: tj.start + 30 }], cropX: 0.5, cropXs: 0.5 }).then(function (r) {
+      if (r.error) { c.disabled = false; c.textContent = 'Crear clip desde aquí'; return toast(r.error); }
+      var dirIni = S.dir;
+      S.sel = r.id; S.clipsData = null; S.banner = { id: r.id, titulo: tit };
+      permisoAvisos();
+      aviso('Clip creado: «' + tit + '»', 'Clips → ' + r.id + ' (lista de la izquierda). Ya empecé su vista previa: te aviso cuando esté lista.', { vista: 'clips', dir: dirIni, clip: r.id, texto: 'Ir al clip' });
+      ir('clips');
+      // crear el clip arranca SOLO la vista previa (sin tu cara); el render final lo pides tú cuando la veas
+      api('/api/render', { dir: dirIni, clip: r.id, calidad: 'preview', sincara: true }).then(function (rr) {
+        if (rr.error) return toast(rr.error);
+        iniciarTarea(rr.job).then(function () { seguir(rr.job, function () { if (S.vista === 'clips' && S.dir === dirIni) recargarClips(); else S.clipsData = null; }); });
+      });
+    });
+  }
+});
+
+/* ------------ clips ------------ */
+function vClips(v) {
+  if (!S.dir) { v.innerHTML = '<h1>Clips</h1><p class="sub">Primero analiza un directo en Directos.</p>'; return; }
+  v.innerHTML = '<h1>Clips</h1><p class="sub">Arma el clip: escenas, encuadre, zooms y subtítulos del juego. Siempre vista previa en baja resolución antes del final.</p><div style="margin-bottom:14px">' + selector() + '</div><div class="split"><div class="lista" id="lclips"></div><div id="editor"></div></div>';
+  api('/api/clips?dir=' + encodeURIComponent(S.dir)).then(function (d) { S.clipsData = d; if ((!S.sel || !d.clips.find(function (c) { return c.id === S.sel; })) && d.clips.length) S.sel = d.clips[0].id; pintarClips(); });
+}
+function pintarClips() {
+  var d = S.clipsData; if (!d || !$('#lclips')) return;
+  $('#lclips').innerHTML = d.clips.length ? d.clips.map(function (c) { return '<div class="item' + (c.id === S.sel ? ' on' : '') + '" data-sel="' + c.id + '"><b>' + esc(c.titulo) + '</b><div class="muted" style="font-size:.82rem">' + c.id + ' · ' + c.duracion + ' s · ' + c.partes.length + ' escena(s)</div></div>'; }).join('') : '<div class="card vidrio muted">Aún no hay clips. Crea uno desde el Tablero.</div>';
+  var c = d.clips.find(function (x) { return x.id === S.sel; });
+  $('#editor').innerHTML = c ? editorHtml(c, d) : '';
+}
+document.addEventListener('click', function (e) { var s = e.target.closest('[data-sel]'); if (s) { S.sel = s.dataset.sel; pintarClips(); } });
+function editorHtml(c, d) {
+  var partes = c.partes.map(function (p, i) { return '<div class="fila" data-p="' + i + '"><input type="text" class="p-ini" value="' + hms(p.start) + '" aria-label="inicio"><input type="text" class="p-fin" value="' + hms(p.end) + '" aria-label="fin"><button class="btn s" data-delp="' + i + '">Quitar</button></div>'; }).join('');
+  var zooms = c.zoomN.map(function (z, i) { return '<div class="fila" data-z="' + i + '"><input type="number" step="0.1" class="z-t" value="' + z.t + '" aria-label="segundo"><input type="number" step="0.02" class="z-a" value="' + z.amp + '" aria-label="fuerza"><button class="btn s" data-delz="' + i + '">Quitar</button></div>'; }).join('');
+  var subs = c.subsJuegoEv.map(function (x) { return x.s.toFixed(1) + '-' + x.e.toFixed(1) + ' | ' + x.text; }).join('\n');
+  var fin = (d.finales || []).filter(function (f) { return f.nombre.indexOf(c.num + '_') === 0; });
+  var ban = S.banner && S.banner.id === c.id ? '<div class="banner"><button class="x" data-banner-x aria-label="Entendido">×</button><b>✅ Clip creado: «' + esc(S.banner.titulo) + '».</b> Aquí lo tienes: es el clip <b>' + esc(c.id) + '</b>, en la lista de la izquierda.<ol><li><b>⏳ Ya empecé la vista previa</b> (video corto en baja resolución). <b>Te aviso cuando esté lista</b>: sale como aviso abajo a la derecha y el video aparece aquí abajo en «Vista previa».</li><li>Si te gusta, pulsa <b>«Hacer el render final»</b> en ese aviso (o el botón «Render final» de abajo): te aviso otra vez y te digo en qué carpeta quedó.</li><li>Si quieres cambiar escenas, encuadre o zooms, edítalos, pulsa «Guardar» y vuelve a pedir la «Vista previa».</li></ol></div>' : '';
+  return ban + '<div class="card vidrio" id="ed" data-id="' + c.id + '"><div class="ctrl"><label class="muted">Título</label><input type="text" id="e-tit" value="' + esc(c.titulo) + '"></div>' +
+    '<h3>Escenas (en orden; la hora es la del directo)</h3>' + partes + '<div class="row"><button class="btn s" id="addp">+ Escena</button></div>' +
+    '<h3 style="margin-top:14px">Encuadre horizontal</h3><div class="ctrl"><label class="muted">Sin cara (pantalla completa): <span id="vx1">' + c.cropXs.toFixed(2) + '</span></label><input type="range" id="e-xs" min="0.3" max="0.9" step="0.01" value="' + c.cropXs + '"></div>' +
+    '<div class="ctrl"><label class="muted">Con cámara: <span id="vx2">' + c.cropX.toFixed(2) + '</span></label><input type="range" id="e-x" min="0.3" max="0.9" step="0.01" value="' + c.cropX + '"></div>' +
+    '<h3 style="margin-top:14px">Zooms (segundo del clip y fuerza)</h3>' + zooms + '<div class="row"><button class="btn s" id="addz">+ Zoom</button><button class="btn s" id="autoz">Zooms automáticos</button></div>' +
+    '<h3 style="margin-top:14px">Subtítulos del juego en neón</h3>' + (c.subsRevisar ? '<div class="nota" style="margin-bottom:8px">El OCR los leyó solo: revísalos antes del final (una por línea: inicio-fin | texto).</div>' : '<div class="muted" style="font-size:.85rem;margin-bottom:6px">Una frase por línea: inicio-fin | texto. Vacío = se usa la barra con los subtítulos originales.</div>') +
+    '<textarea id="e-subs" spellcheck="false">' + esc(subs) + '</textarea><div class="row" style="margin-top:8px"><button class="btn s" id="ocr">Leer subtítulos del juego (OCR)</button><span id="job-ocrsubs"></span></div>' +
+    '<h3 style="margin-top:14px">Versión</h3><div class="row"><label class="chk"><input type="radio" name="ver" value="sc" checked> Sin tu cara (recomendado)</label><label class="chk"><input type="radio" name="ver" value="cc"> Con tu cámara</label></div>' +
+    '<div class="row" style="margin-top:14px"><button class="btn" id="guardar">Guardar</button><button class="btn p" id="previa">Vista previa (baja resolución)</button><button class="btn" id="final">Render final</button><button class="btn s" id="borrar">Descartar clip</button></div><div id="job-render" style="margin-top:8px"></div></div>' +
+    '<div class="card vidrio" style="margin-top:14px"><h3>Vista previa</h3>' + (c.previa ? '<video class="grande" controls preload="metadata" src="' + file(c.previa) + '&v=' + Date.now() + '"></video>' : '<div class="muted">Todavía no hay vista previa de este clip.</div>') +
+    (fin.length ? '<h3 style="margin-top:12px">Finales</h3>' + fin.map(function (f) { return '<div class="row" style="margin-bottom:6px"><span class="pill ok">' + esc(f.version) + '</span><span>' + esc(f.nombre) + ' · ' + f.mb + ' MB</span><button class="btn s" data-copia="' + esc(f.archivo) + '">Copiar ruta</button></div>'; }).join('') : '') + '</div>';
+}
+function leerEditor() {
+  var ed = $('#ed'); var partes = [];
+  ed.querySelectorAll('[data-p]').forEach(function (r) { var a = parseT(r.querySelector('.p-ini').value), b = parseT(r.querySelector('.p-fin').value); if (isFinite(a) && isFinite(b)) partes.push({ start: a, end: b }); });
+  var zoomN = []; ed.querySelectorAll('[data-z]').forEach(function (r) { var t = parseFloat(r.querySelector('.z-t').value), a = parseFloat(r.querySelector('.z-a').value); if (isFinite(t)) zoomN.push({ t: t, amp: isFinite(a) ? a : 0.22 }); });
+  var subs = $('#e-subs').value.split(/\r?\n/).map(function (l) { var m = /^\s*([\d.]+)\s*-\s*([\d.]+)\s*\|\s*(.+)$/.exec(l); return m ? { s: +m[1], e: +m[2], text: m[3] } : null; }).filter(Boolean);
+  return { dir: S.dir, id: ed.dataset.id, titulo: $('#e-tit').value, partes: partes, cropX: parseFloat($('#e-x').value), cropXs: parseFloat($('#e-xs').value), zoomN: zoomN, subsJuegoEv: subs, subsRevisar: false };
+}
+function recargarClips() { return api('/api/clips?dir=' + encodeURIComponent(S.dir)).then(function (d) { S.clipsData = d; pintarClips(); }); }
+function volcar(c) { var cl = S.clipsData.clips.find(function (x) { return x.id === c.id; }); cl.partes = c.partes; cl.zoomN = c.zoomN; cl.subsJuegoEv = c.subsJuegoEv; cl.titulo = c.titulo; cl.cropX = c.cropX; cl.cropXs = c.cropXs; return cl; }
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'e-xs') $('#vx1').textContent = (+e.target.value).toFixed(2);
+  if (e.target.id === 'e-x') $('#vx2').textContent = (+e.target.value).toFixed(2);
+});
+document.addEventListener('click', function (e) {
+  var cp = e.target.closest('[data-copia]');
+  if (cp) { navigator.clipboard.writeText(cp.dataset.copia).then(function () { toast('Ruta copiada'); }, function () { toast('Copia la ruta a mano: ' + cp.dataset.copia); }); return; }
+  var ed = $('#ed'), id = e.target.id;
+  if (!ed || S.vista !== 'clips') return;
+  if (e.target.dataset.delp !== undefined || e.target.dataset.delz !== undefined) { var c = leerEditor(); var cl = volcar(c); if (e.target.dataset.delp !== undefined) cl.partes.splice(+e.target.dataset.delp, 1); else cl.zoomN.splice(+e.target.dataset.delz, 1); pintarClips(); return; }
+  if (id === 'addp') { var c2 = leerEditor(); var cl2 = volcar(c2); var u = cl2.partes[cl2.partes.length - 1]; cl2.partes.push({ start: u ? u.end + 5 : 0, end: u ? u.end + 25 : 20 }); pintarClips(); return; }
+  if (id === 'addz') { var c3 = leerEditor(); volcar(c3).zoomN.push({ t: 5, amp: 0.22 }); pintarClips(); return; }
+  if (id === 'autoz') { var c4 = leerEditor(); api('/api/autozoom', { dir: S.dir, partes: c4.partes }).then(function (r) { volcar(c4).zoomN = r.zoomN; pintarClips(); aviso(r.zoomN.length + ' zoom(s) puestos automáticamente', 'Aquí mismo, en la sección «Zooms» del clip (los puse en los picos de tu voz y del ruido). Ajusta los segundos si quieres y pulsa «Guardar».'); }); return; }
+  if (id === 'guardar') { var cg = leerEditor(); api('/api/clip', cg).then(function (r) { if (r.error) return toast(r.error); aviso('Guardado: «' + cg.titulo + '»', 'Los cambios quedaron en el proyecto. Para verlos en video, pulsa «Vista previa».'); recargarClips(); }); return; }
+  if (id === 'borrar') { var cb = leerEditor(); api('/api/clip/borrar', { dir: S.dir, id: ed.dataset.id }).then(function () { S.sel = null; aviso('Clip descartado: «' + cb.titulo + '»', 'No se borró ningún archivo: solo deja de aparecer en tu lista de clips.'); recargarClips().then(function () { S.sel = S.clipsData.clips[0] && S.clipsData.clips[0].id; pintarClips(); }); }); return; }
+  if (id === 'ocr') { var c5 = leerEditor(); permisoAvisos(); api('/api/clip', c5).then(function () { api('/api/ocrsubs', { dir: S.dir, clip: c5.id }).then(function (r) { if (r.error) return toast(r.error); toast('Leyendo los subtítulos del juego: sigue el avance abajo a la derecha.'); iniciarTarea(r.job).then(function () { seguir(r.job, function (j) { if (j.estado === 'listo') recargarClips(); }); }); }); }); return; }
+  if (id === 'previa' || id === 'final') {
+    var c6 = leerEditor(), sc = document.querySelector('input[name=ver]:checked').value === 'sc';
+    if (id === 'final' && !confirm('¿Render final? Tarda unos minutos y queda en 3_LISTOS.')) return;
+    permisoAvisos(); S.banner = null;
+    var bt = document.getElementById(id); if (bt) { bt.disabled = true; bt.textContent = id === 'final' ? 'Render final en marcha…' : 'Haciendo la vista previa…'; }
+    api('/api/clip', c6).then(function (r0) { if (r0.error) return toast(r0.error); api('/api/render', { dir: S.dir, clip: c6.id, calidad: id === 'final' ? 'final' : 'preview', sincara: sc }).then(function (r) {
+      if (r.error) return toast(r.error);
+      var jr = document.getElementById('job-render');
+      if (jr) jr.innerHTML = '<div class="banner"><b>' + (id === 'final' ? '⏳ Render final en marcha.' : '⏳ Haciendo la vista previa.') + '</b> Sigue el avance en la tarjeta de abajo a la derecha. <b>Te aviso apenas termine</b> (con sonido y notificación) y te digo dónde quedó. Mientras tanto puedes seguir usando el panel.</div>';
+      iniciarTarea(r.job).then(function () { seguir(r.job, function (j) { recargarClips(); }); });
+    }); });
+  }
+});
+
+/* ------------ ajustes ------------ */
+var FOTOS_TEMA = { cristal: 'linear-gradient(135deg,#6b6f80,#2a2b35)', granate: 'linear-gradient(135deg,#ff7a5e,#7a1e2e)', neon: 'linear-gradient(135deg,#8a4dff,#c44dff 60%,#1a0f2e)' };
+function vAjustes(v) {
+  v.innerHTML = '<h1>Ajustes</h1><p class="sub">Apariencia, nombre y logo del panel, y dónde está tu cámara en el directo.</p>' +
+    '<div class="card vidrio"><h3>Apariencia</h3><div class="temas">' + TEMAS.map(function (t) { return '<div class="tema' + (S.cfg.tema === t[0] ? ' on' : '') + '" data-tema="' + t[0] + '" style="background:' + FOTOS_TEMA[t[0]] + '" tabindex="0" role="button">' + t[1] + '</div>'; }).join('') + '</div></div>' +
+    '<div class="card vidrio" style="margin-top:14px"><h3>Nombre y logo</h3><div class="row"><div class="grow"><input type="text" id="c-nom" value="' + esc(S.cfg.nombre) + '" maxlength="40"></div><button class="btn p" id="c-g">Guardar nombre</button></div><p class="muted" style="margin:10px 0 0">Logo: ' + (S.cfg.logo ? '<b>cargado</b> (se ve arriba a la izquierda).' : 'aún no hay. Guarda tu imagen como <b>logo.png</b> en <code>D:\\CLIPS OBS LAPTOP\\gta 6\\</code> y recarga esta página.') + '</p></div>' +
+    '<div style="margin:16px 0 8px">' + selector() + '</div><div class="card vidrio" id="aj">Cargando…</div>';
+  if (!S.dir) { $('#aj').innerHTML = '<span class="muted">Analiza un directo para ubicar tu cámara.</span>'; return; }
+  api('/api/clips?dir=' + encodeURIComponent(S.dir)).then(function (d) {
+    var r = d.camRect || { x: 0, y: 450, w: 402, h: 310 };
+    $('#aj').innerHTML = '<h3>Tu cámara en el directo</h3><div class="split" style="grid-template-columns:minmax(0,1fr) 260px"><div class="cam"><img id="fr" src="/api/frame?dir=' + encodeURIComponent(S.dir) + '&t=900" alt="Cuadro del directo"><div class="rect" id="rc"></div></div><div>' +
+      ['x', 'y', 'w', 'h'].map(function (k) { return '<div class="ctrl"><label class="muted">' + ({ x: 'Izquierda (px)', y: 'Arriba (px)', w: 'Ancho (px)', h: 'Alto (px)' })[k] + '</label><input type="number" id="r-' + k + '" value="' + r[k] + '"></div>'; }).join('') +
+      '<label class="chk" style="margin:10px 0"><input type="checkbox" id="r-sj"' + (d.subsJuego ? ' checked' : '') + '> Subtítulos del juego sin cortes</label><button class="btn p" id="r-g">Guardar</button></div></div>';
+    var dib = function () { var q = function (k) { return +$('#r-' + k).value || 0; }; var rc = $('#rc'); rc.style.left = q('x') / 19.2 + '%'; rc.style.top = q('y') / 10.8 + '%'; rc.style.width = q('w') / 19.2 + '%'; rc.style.height = q('h') / 10.8 + '%'; };
+    dib(); ['x', 'y', 'w', 'h'].forEach(function (k) { $('#r-' + k).addEventListener('input', dib); });
+    $('#r-g').onclick = function () { api('/api/ajustes', { dir: S.dir, camRect: { x: $('#r-x').value, y: $('#r-y').value, w: $('#r-w').value, h: $('#r-h').value }, subsJuego: $('#r-sj').checked }).then(function () { toast('Guardado'); }); };
+  });
+}
+document.addEventListener('click', function (e) {
+  var t = e.target.closest('.tema[data-tema]'); if (t) { S.cfg.tema = t.dataset.tema; aplicarTema(); api('/api/config', { tema: S.cfg.tema }); pintar(); }
+  if (e.target.id === 'c-g') { api('/api/config', { nombre: $('#c-nom').value }).then(function (c) { S.cfg = c; aplicarTema(); riel(); toast('Guardado'); }); }
+});
+
+/* ------------ voz: limpiar el audio del micrófono ------------ */
+var NIV = '<option value="suave">Suave · casi no toca el sonido</option><option value="normal" selected>Normal · recomendado</option><option value="fuerte">Fuerte · para ruido molesto</option>';
+function parVoz(x) {
+  var pl = function (rotulo, src) { return '<div class="row" style="margin:6px 0"><span style="width:62px;flex:none"><b>' + rotulo + '</b></span><audio controls preload="none" src="' + file(src) + '" style="flex:1;min-width:0;height:36px"></audio></div>'; };
+  return '<div class="card" style="margin-top:10px;padding:12px 14px;background:rgba(255,255,255,.04);border-radius:14px"><div class="row" style="justify-content:space-between"><b>' + esc(x.nombre) + '</b><span class="muted">' + (x.nivel ? 'nivel ' + esc(x.nivel) + ' · ' : '') + x.mb + ' MB</span></div>' +
+    (x.original ? pl('Antes', x.original) : '') + pl('Después', x.ruta) +
+    '<div class="row" style="margin-top:6px"><button class="btn s" data-vz-abrir="' + esc(x.ruta) + '">Abrir carpeta</button> <button class="btn s" data-copia="' + esc(x.ruta) + '">Copiar ruta</button></div></div>';
+}
+function vVoz(v) {
+  v.innerHTML = '<h1>Voz</h1><p class="sub">Para tus videos de curiosidades y noticias de GTA: grabas tu narración con el guión y aquí te la dejo limpia (sin ruido de fondo ni eco de cuarto, con claridad y volumen parejo). Tu archivo original nunca se toca. No se usa en los directos: el audio de los directos queda tal cual.</p>' +
+    '<div class="card vidrio" id="vz-g">Cargando…</div>';
+  cargarVoz();
+}
+function cargarVoz() {
+  api('/api/voz').then(function (d) {
+    if (S.vista !== 'voz') return;
+    var n0 = $('#vz-n2') ? $('#vz-n2').value : 'normal', a0 = $('#vz-auto') ? $('#vz-auto').checked : true; // se conserva lo que había elegido al refrescar la lista
+    $('#vz-g').innerHTML = '<h3>Mis grabaciones</h3><p class="muted" style="margin:0 0 10px"><b>1.</b> Graba tu narración (solo tu micrófono, sin juego de fondo). <b>2.</b> Cárgala aquí (audio o video). <b>3.</b> Pulsa «Limpiar» (o deja marcada la casilla y se limpia sola al cargarla). 🔔 Te aviso cuando termine; la versión limpia aparece abajo con «Antes» y «Después» para que la compares, y tu original no se toca.</p>' +
+      '<div id="vz-drop" tabindex="0" role="button" style="border:2px dashed rgba(255,255,255,.28);border-radius:16px;padding:22px 14px;text-align:center;cursor:pointer;margin-bottom:10px"><div style="font-size:1.6rem;line-height:1">⬆️</div><b>Arrastra aquí tu grabación</b> <span class="muted">o pulsa para elegirla</span><div class="muted" style="font-size:.85rem;margin-top:4px">Sirve audio (mp3, wav, m4a…) y video (mp4, mov…). Puedes cargar varios.</div><div id="vz-up" style="margin-top:8px"></div><input type="file" id="vz-file" multiple accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.flac,.ogg,.opus,.mp4,.mov,.mkv,.webm" hidden></div>' +
+      '<div class="row"><label class="chk"><input type="checkbox" id="vz-auto"' + (a0 ? ' checked' : '') + '> Limpiar apenas se cargue</label><div class="ctrl"><label class="muted">Nivel</label><select id="vz-n2">' + NIV + '</select></div><button class="btn s" data-vz-abrir="' + esc(d.carpetaEntrada) + '">Abrir carpeta de entrada</button><button class="btn s" data-vz-recargar="1">Actualizar lista</button></div>' +
+      '<div style="margin-top:10px">' + (d.entrada.length ? d.entrada.map(function (x) { return '<div class="row" style="margin-bottom:6px"><span class="grow">' + esc(x.nombre) + ' <span class="muted">· ' + x.mb + ' MB · ' + dur(x.seg) + '</span></span><button class="btn p s" data-vz-limpiar="' + esc(x.nombre) + '">Limpiar</button></div>'; }).join('') : '<p class="muted" style="margin:0">La carpeta de entrada está vacía.</p>') + '</div>' +
+      '<div id="job-voz" style="margin-top:10px"></div>' +
+      '<h3 style="margin-top:16px">Mis grabaciones limpias</h3>' + (d.limpias.length ? d.limpias.map(parVoz).join('') : '<p class="muted" style="margin:0">Aquí van a aparecer.</p>') +
+      (d.limpias.length ? '<div class="row" style="margin-top:10px"><button class="btn s" data-vz-abrir="' + esc(d.carpetaLimpia) + '">Abrir carpeta de limpias</button></div>' : '');
+    $('#vz-n2').value = n0;
+    var zona = $('#vz-drop'), inp = $('#vz-file');
+    zona.onclick = function (ev) { if (ev.target !== inp) inp.click(); };
+    zona.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); inp.click(); } };
+    inp.onchange = function () { subirVoz(inp.files); inp.value = ''; };
+    zona.ondragover = function (ev) { ev.preventDefault(); zona.style.borderColor = 'var(--acento, #c44dff)'; };
+    zona.ondragleave = function () { zona.style.borderColor = ''; };
+    zona.ondrop = function (ev) { ev.preventDefault(); zona.style.borderColor = ''; subirVoz(ev.dataTransfer.files); };
+  }).catch(function () { var m = $('#vz-g'); if (m) m.innerHTML = '<span class="err">No pude leer la lista de voz.</span>'; });
+}
+// carga de grabaciones al panel (se copian a 6_VOZ\entrada); con progreso. Si «Limpiar apenas se cargue» está marcado, arranca la limpieza sola
+function subirVoz(files) {
+  var lista = [].slice.call(files || []); if (!lista.length) return;
+  permisoAvisos();
+  var nivel = $('#vz-n2') ? $('#vz-n2').value : 'normal', auto = $('#vz-auto') ? $('#vz-auto').checked : true;
+  var msg = function (h) { var c = $('#vz-up'); if (c) c.innerHTML = h; };
+  (function sig(i) {
+    if (i >= lista.length) { if (S.vista === 'voz') cargarVoz(); return; }
+    var f = lista[i], x = new XMLHttpRequest();
+    x.open('POST', '/api/voz/subir?nombre=' + encodeURIComponent(f.name));
+    msg('⏳ Cargando «' + esc(f.name) + '»… 0 %' + (lista.length > 1 ? ' (' + (i + 1) + ' de ' + lista.length + ')' : ''));
+    x.upload.onprogress = function (ev) { if (ev.lengthComputable) msg('⏳ Cargando «' + esc(f.name) + '»… ' + Math.round(100 * ev.loaded / ev.total) + ' %' + (lista.length > 1 ? ' (' + (i + 1) + ' de ' + lista.length + ')' : '')); };
+    x.onerror = function () { msg('<span class="err">No se pudo cargar «' + esc(f.name) + '». ¿Sigue abierta la ventana «Servidor del panel»?</span>'); };
+    x.onload = function () {
+      var r = {}; try { r = JSON.parse(x.responseText); } catch (e) { }
+      if (!r.ok) { msg('<span class="err">' + esc(r.error || 'No se pudo cargar el archivo.') + '</span>'); toast(r.error || 'No se pudo cargar el archivo.'); return sig(i + 1); }
+      aviso('Cargada: «' + r.nombre + '»', auto ? 'Ya empecé a limpiarla: te aviso cuando termine y queda en Voz → «Mis grabaciones limpias».' : 'Voz → «Mis grabaciones»: pulsa «Limpiar» cuando quieras.');
+      if (auto) arrancarVoz('/api/voz/limpiar', { archivo: r.nombre, nivel: nivel });
+      sig(i + 1);
+    };
+    x.send(f);
+  })(0);
+}
+function arrancarVoz(ruta, body) {
+  permisoAvisos();
+  api(ruta, body).then(function (r) {
+    if (r.error) return toast(r.error);
+    toast('Empecé. Te aviso cuando termine (abajo a la derecha) y queda en Voz.');
+    iniciarTarea(r.job).then(function () { seguir(r.job, function () { if (S.vista === 'voz') cargarVoz(); }); });
+  });
+}
+document.addEventListener('click', function (e) {
+  var ab = e.target.closest('[data-vz-abrir]'); if (ab) { api('/api/abrir', { ruta: ab.dataset.vzAbrir }).then(function (r) { toast(r.error ? r.error : 'Abriendo la carpeta…'); }); return; }
+  if (e.target.closest('[data-vz-recargar]')) { cargarVoz(); toast('Lista actualizada'); return; }
+  var li = e.target.closest('[data-vz-limpiar]'); if (li) { li.disabled = true; li.textContent = 'Empezando…'; arrancarVoz('/api/voz/limpiar', { archivo: li.dataset.vzLimpiar, nivel: $('#vz-n2') ? $('#vz-n2').value : 'normal' }); return; }
+});
+
+/* ------------ ideas y guiones (Claude escribe 7_IDEAS\ideas.json; aquí se leen, se copian y se leen en grande para grabar) ------------ */
+var ID = { data: null, abierta: null, filtro: 'activas' };
+var VERIF = { dos_fuentes: ['ok', '✓ Confirmado en 2 artículos'], una_fuente: ['warn', '⚠ Una sola fuente: verifícalo en tu juego'], teoria: ['mal', '⚠ Teoría: Rockstar no lo confirmó'], verificar: ['mal', '⛔ Por verificar: no grabar todavía'] };
+var IDEST = [['idea', 'Idea'], ['grabar', 'Voy a grabarla'], ['grabada', 'Ya la grabé'], ['publicada', 'Publicada'], ['descartada', 'Descartada']];
+var IDFIL = [['activas', 'Activas'], ['grabar', 'Por grabar'], ['hechas', 'Grabadas / publicadas'], ['descartadas', 'Descartadas']];
+function ideaTexto(i) { return i.partes.map(function (p) { return p.texto; }).join('\n\n'); }
+function vIdeas(v) {
+  v.innerHTML = '<h1>Ideas</h1><p class="sub">Ideas de videos de curiosidades de GTA 6 para narrar solo con tu voz (sin tu cara). Cada una trae el guion en dominicano, qué imágenes conseguir y qué comprobar antes de grabar. Usa tus propias capturas del juego, o clips de otros solo con permiso de su dueño.</p>' +
+    '<div class="card vidrio" style="margin-bottom:14px">💡 <b>¿Quieres más ideas o un guion nuevo?</b> <span class="muted">Dile a Claude en el chat: «dame 5 ideas nuevas» o «escríbeme el guion de …». Apenas las escriba aparecen aquí.</span></div>' +
+    '<div id="id-r"></div><div class="row" id="id-f" style="margin-bottom:14px;flex-wrap:wrap"></div><div id="id-l"><div class="card vidrio muted">Cargando…</div></div>';
+  Promise.all([api('/api/ideas'), api('/api/radar').catch(function () { return null; })]).then(function (r) { ID.data = r[0]; ID.radar = r[1]; pintarIdeas(); }).catch(function () { var l = $('#id-l'); if (l) l.innerHTML = '<div class="card vidrio err">No pude leer las ideas.</div>'; });
+}
+function ideaVisible(i) { var e = i.estado; return ID.filtro === 'activas' ? e !== 'descartada' && e !== 'publicada' : ID.filtro === 'grabar' ? e === 'grabar' : ID.filtro === 'hechas' ? e === 'grabada' || e === 'publicada' : e === 'descartada'; }
+function fmtVistas(n) { n = +n || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' mil' : String(n); }
+// etiqueta del radar de cada idea: sale de lo que YouTube muestra AHORA sobre ese tema (se actualiza cada hora)
+function radarDeIdea(i) {
+  var R = ID.radar && ID.radar.radar; if (!R || !i.tema) return null;
+  var t = (R.temas || []).filter(function (x) { return x.id === i.tema; })[0]; if (!t) return null;
+  return { estado: t.estado, cls: t.estado === 'abierto' ? 'ok' : t.estado === 'medio' ? 'warn' : 'mal', orden: { abierto: 0, medio: 1, saturado: 2 }[t.estado],
+    txt: t.estado === 'abierto' ? '🌱 Poco tocado · el video más visto: ' + fmtVistas(t.max) : t.estado === 'medio' ? '≈ Ya hay videos · el más visto: ' + fmtVistas(t.max) : '🔥 Ya viral · hasta ' + fmtVistas(t.max) + ' vistas', t: t };
+}
+function haceCuanto(iso) { var m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000)); return m < 1 ? 'hace un momento' : m < 60 ? 'hace ' + m + ' min' : 'hace ' + Math.round(m / 60) + ' h'; }
+function radarHtml() {
+  var rr = ID.radar; if (!rr) return '';
+  var R = rr.radar, bt = '<button class="btn s" data-id-radar="1"' + (rr.corriendo ? ' disabled' : '') + '>' + (rr.corriendo ? '⏳ Actualizando…' : 'Actualizar ahora') + '</button>';
+  if (!R) return '<div class="card vidrio" style="margin-bottom:14px"><b>📡 Radar de virales</b> <span class="muted">· todavía no ha corrido. ' + (rr.corriendo ? 'Está buscando en YouTube ahora mismo…' : 'Pulsa el botón para medir qué está viral.') + '</span> ' + bt + (rr.error ? '<div class="err" style="margin-top:6px">' + esc(rr.error) + '</div>' : '') + '</div>';
+  var lk = function (x) { return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer" style="color:var(--neon)">' + esc(x.titulo) + '</a>'; };
+  var virales = (R.virales || []).slice(0, 10).map(function (x) { return '<div style="margin:4px 0">• ' + lk(x) + ' <span class="muted">· ' + esc(x.canal) + ' · ' + fmtVistas(x.vistas) + ' vistas · ' + esc(x.edad) + '</span></div>'; }).join('');
+  var abiertos = (R.nichos || []).filter(function (x) { return x.estado === 'abierto'; }), quemados = (R.nichos || []).concat(R.temas || []).filter(function (x) { return x.estado === 'saturado'; });
+  var yt = function (c) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(c) + '&sp=CAMSBAgEEAE%253D'; };
+  var hu = abiertos.map(function (x) { return '<div style="margin:4px 0">🌱 <b>' + esc(x.tema) + '</b> <span class="muted">· ' + x.total + ' video(s) del tema, el más visto ' + fmtVistas(x.max) + ' · <a href="' + esc(yt(x.consulta)) + '" target="_blank" rel="noopener noreferrer" style="color:var(--neon)">ver la búsqueda</a></span></div>'; }).join('');
+  var qm = quemados.map(function (x) { var t0 = (x.top || [])[0]; return '<div style="margin:4px 0">🔥 <b>' + esc(x.tema) + '</b> <span class="muted">· ' + x.mas100k + ' videos de más de 100 mil, hasta ' + fmtVistas(x.max) + (t0 ? ' · ' : '') + '</span>' + (t0 ? lk(t0) : '') + '</div>'; }).join('');
+  return '<div class="card vidrio" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>📡 Radar de virales</b> <span class="muted">· actualizado ' + haceCuanto(R.actualizado) + ' · se actualiza solo cada hora mientras el panel esté abierto</span></div>' + bt + '</div>' +
+    '<p class="muted" style="margin:8px 0 6px;font-size:.85rem">Mide YouTube (últimos 30 días, ordenado por vistas). Una idea «poco tocada» no es buena por eso solo: verifica los datos en tu juego. «Ya viral» = muchos videos grandes sobre ese tema.</p>' +
+    '<details><summary style="cursor:pointer;margin:6px 0"><b>🔥 Lo más viral de GTA 6 esta semana</b></summary>' + (virales || '<span class="muted">Sin datos todavía.</span>') + '</details>' +
+    '<details open><summary style="cursor:pointer;margin:6px 0"><b>🌱 Huecos abiertos: temas casi sin videos (' + abiertos.length + ')</b></summary>' + (hu || '<span class="muted">Ninguno por ahora.</span>') + '</details>' +
+    '<details><summary style="cursor:pointer;margin:6px 0"><b>🚫 Temas ya quemados: evítalos (' + quemados.length + ')</b></summary>' + (qm || '<span class="muted">Ninguno.</span>') + '</details>' +
+    (rr.error ? '<div class="err" style="margin-top:6px">' + esc(rr.error) + '</div>' : '') + '</div>';
+}
+function pollRadar(n) {
+  api('/api/radar').then(function (r) { ID.radar = r; if (S.vista === 'ideas') pintarIdeas(); if (r.corriendo && n < 60) setTimeout(function () { pollRadar(n + 1); }, 5000); else if (!r.corriendo) aviso('Radar actualizado', 'Ideas → Radar de virales: ya están los datos nuevos de YouTube.'); });
+}
+function ideaHtml(i) {
+  var vf = VERIF[i.verificacion] || ['', ''], rd = radarDeIdea(i);
+  var abierta = ID.abierta === i.id;
+  var h = '<div class="card vidrio" style="margin-bottom:12px" data-idc="' + esc(i.id) + '"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div class="grow">' +
+    '<div class="row" style="gap:6px;flex-wrap:wrap"><span class="pill neon">puntaje ' + i.puntaje + '</span><span class="pill">' + esc(i.formato) + ' · ' + i.duracion + ' s</span><span class="pill ' + vf[0] + '">' + vf[1] + '</span>' + (rd ? '<span class="pill ' + rd.cls + '">' + rd.txt + '</span>' : '') + '</div>' +
+    '<h3 style="margin:10px 0 4px">' + esc(i.titulo) + '</h3><div class="muted">' + esc(i.gancho) + '</div></div>' +
+    '<select data-id-estado="' + esc(i.id) + '" aria-label="Estado de la idea">' + IDEST.map(function (e) { return '<option value="' + e[0] + '"' + (i.estado === e[0] ? ' selected' : '') + '>' + e[1] + '</option>'; }).join('') + '</select></div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn ' + (abierta ? 's' : 'p s') + '" data-id-abrir="' + esc(i.id) + '">' + (abierta ? 'Ocultar el guion' : 'Ver el guion') + '</button></div>';
+  if (abierta) {
+    h += '<div style="margin-top:14px"><div class="muted" style="margin-bottom:10px"><b>Por qué funciona:</b> ' + esc(i.motivo) + '</div>' +
+      '<div class="nota" style="margin-bottom:12px"><b>Antes de grabar, verifica:</b><ul style="margin:6px 0 0 18px;padding:0">' + i.verificar.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+      '<h3 style="margin:14px 0 8px">Guion (≈ ' + i.duracion + ' s)</h3>' +
+      i.partes.map(function (p) { return '<div style="margin-bottom:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22)"><div class="muted" style="font-size:.8rem;margin-bottom:4px">' + p.n + ' · ' + esc(p.etiqueta) + '</div><div style="font-size:1.12rem;line-height:1.5">' + esc(p.texto).replace(/(⚠\s*\[[^\]]*\])/g, '<span style="color:var(--warn);font-weight:700">$1</span>') + '</div><div class="muted" style="margin-top:6px;font-size:.85rem">🎞 Imagen: ' + esc(p.broll) + '</div></div>'; }).join('') +
+      '<div class="row" style="margin:6px 0 14px;flex-wrap:wrap"><button class="btn p" data-id-tele="' + esc(i.id) + '">▶ Leerlo en grande para grabar</button><button class="btn s" data-id-copiar="' + esc(i.id) + '">Copiar el guion</button><button class="btn s" data-id-voz="1">Ir a Voz (limpiar mi grabación)</button></div>' +
+      '<h3 style="margin:14px 0 8px">Para publicar (tú lo subes)</h3><div class="muted" style="line-height:1.6"><b>Título:</b> ' + esc(i.publicar.titulo) + '<br><b>Descripción:</b> ' + esc(i.publicar.descripcion) + '<br><b>Hashtags:</b> ' + esc(i.publicar.hashtags) + '</div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn s" data-id-pub="' + esc(i.id) + '">Copiar título, descripción y hashtags</button></div>' +
+      '<h3 style="margin:14px 0 8px">Fuentes</h3><div style="line-height:1.7">' + i.fuentes.map(function (f) { return '<div>🔗 <a href="' + esc(f.u) + '" target="_blank" rel="noopener noreferrer" style="color:var(--neon)">' + esc(f.t) + '</a></div>'; }).join('') + '</div></div>';
+  }
+  return h + '</div>';
+}
+function pintarIdeas() {
+  var d = ID.data; if (!d || S.vista !== 'ideas') return;
+  $('#id-f').innerHTML = IDFIL.map(function (f) { return '<button class="btn s' + (ID.filtro === f[0] ? ' p' : '') + '" data-id-fil="' + f[0] + '">' + f[1] + '</button>'; }).join('');
+  $('#id-r').innerHTML = radarHtml();
+  // primero las ideas que YouTube muestra como «poco tocadas», luego las medias y al final las ya virales; dentro de cada grupo, por puntaje
+  var ord = function (i) { var r = radarDeIdea(i); return r ? r.orden : 1; };
+  var l = d.ideas.filter(ideaVisible).sort(function (a, b) { return ord(a) - ord(b) || b.puntaje - a.puntaje; });
+  $('#id-l').innerHTML = (d.nota ? '<div class="nota" style="margin-bottom:12px">' + esc(d.nota) + '</div>' : '') + (l.length ? l.map(ideaHtml).join('') : '<div class="card vidrio muted">No hay ideas en este filtro.</div>');
+  if (ID.abierta) { var c = document.querySelector('[data-idc="' + ID.abierta + '"]'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest' }); }
+}
+function copiarTexto(t, ok) {
+  // 1.º el portapapeles moderno; si el navegador lo niega, plan B con un cuadro de texto temporal (funciona dentro de un clic)
+  var plan = function () { try { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(a); a.focus(); a.select(); var b = document.execCommand('copy'); a.remove(); toast(b ? ok : 'No pude copiar: selecciona el texto y copia con Ctrl+C'); } catch (e) { toast('No pude copiar: selecciona el texto y copia con Ctrl+C'); } };
+  try { navigator.clipboard.writeText(t).then(function () { toast(ok); }, plan); } catch (e) { plan(); }
+}
+function ideaPorId(id) { return ID.data && ID.data.ideas.filter(function (x) { return x.id === id; })[0]; }
+// lectura en grande con desplazamiento automático (teleprompter) para grabar la voz mirando el guion
+function abrirTele(i) {
+  var o = document.createElement('div'); o.id = 'tele'; o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column';
+  o.innerHTML = '<div style="display:flex;gap:10px;align-items:center;padding:10px 16px;background:#14141a;flex-wrap:wrap"><b style="flex:1;min-width:160px">' + esc(i.titulo) + '</b><button class="btn s" id="t-menos">A−</button><button class="btn s" id="t-mas">A+</button><label class="muted" style="display:flex;gap:6px;align-items:center">Velocidad <input type="range" id="t-vel" min="0" max="100" value="25"></label><button class="btn p s" id="t-go">▶ Empezar</button><button class="btn s" id="t-x">Cerrar (Esc)</button></div>' +
+    '<div id="t-txt" style="flex:1;overflow:auto;padding:30vh 8vw 70vh;font:600 46px/1.5 var(--display);text-align:center;white-space:pre-wrap">' + esc(ideaTexto(i)) + '</div>';
+  document.body.appendChild(o);
+  var box = $('#t-txt'), size = 46, pos = 0, timer = null;
+  var parar = function () { clearInterval(timer); timer = null; $('#t-go').textContent = '▶ Empezar'; };
+  var cerrar = function () { parar(); document.removeEventListener('keydown', tecla); o.remove(); };
+  var tecla = function (e) { if (e.key === 'Escape') cerrar(); if (e.key === ' ' && e.target.tagName !== 'INPUT') { e.preventDefault(); $('#t-go').click(); } };
+  document.addEventListener('keydown', tecla);
+  $('#t-x').onclick = cerrar;
+  $('#t-menos').onclick = function () { size = Math.max(24, size - 4); box.style.fontSize = size + 'px'; };
+  $('#t-mas').onclick = function () { size = Math.min(110, size + 4); box.style.fontSize = size + 'px'; };
+  $('#t-go').onclick = function () {
+    if (timer) return parar();
+    pos = box.scrollTop; $('#t-go').textContent = '⏸ Pausar';
+    timer = setInterval(function () { pos += (+$('#t-vel').value * 1.4) * 0.03; box.scrollTop = Math.round(pos); if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) parar(); }, 30);
+  };
+}
+document.addEventListener('click', function (e) {
+  if (e.target.closest('[data-id-radar]')) { api('/api/radar/actualizar', {}).then(function () { toast('Buscando en YouTube… tarda un minuto. Te aviso cuando termine.'); ID.radar = Object.assign({}, ID.radar, { corriendo: true }); pintarIdeas(); setTimeout(function () { pollRadar(0); }, 4000); }); return; }
+  var f = e.target.closest('[data-id-fil]'); if (f) { ID.filtro = f.dataset.idFil; ID.abierta = null; pintarIdeas(); return; }
+  var a = e.target.closest('[data-id-abrir]'); if (a) { ID.abierta = ID.abierta === a.dataset.idAbrir ? null : a.dataset.idAbrir; pintarIdeas(); return; }
+  var t = e.target.closest('[data-id-tele]'); if (t) { var it = ideaPorId(t.dataset.idTele); if (it) abrirTele(it); return; }
+  var c = e.target.closest('[data-id-copiar]'); if (c) { var ic = ideaPorId(c.dataset.idCopiar); if (ic) copiarTexto(ideaTexto(ic), 'Guion copiado'); return; }
+  var p = e.target.closest('[data-id-pub]'); if (p) { var ip = ideaPorId(p.dataset.idPub); if (ip) copiarTexto(ip.publicar.titulo + '\n\n' + ip.publicar.descripcion + '\n\n' + ip.publicar.hashtags, 'Título, descripción y hashtags copiados'); return; }
+  if (e.target.closest('[data-id-voz]')) { ir('voz'); return; }
+});
+document.addEventListener('change', function (e) {
+  var s = e.target.closest ? e.target.closest('[data-id-estado]') : null; if (!s) return;
+  var id = s.dataset.idEstado, est = s.value, it = ideaPorId(id); if (it) it.estado = est;
+  api('/api/ideas/estado', { id: id, estado: est }).then(function (r) { if (r.error) return toast(r.error); toast('Guardado: ' + (IDEST.filter(function (x) { return x[0] === est; })[0] || ['', est])[1]); if (!it || !ideaVisible(it)) { ID.abierta = null; pintarIdeas(); } });
+});
+
+/* ------------ avatar: la calavera habla con tu voz (la mandíbula baja con el volumen) ------------ */
+var AVS = { data: null, sel: null, voz: null };
+// calavera de EJEMPLO dibujada aquí mismo (PNG transparente, línea de la boca en 66.7 %): sirve para ver cómo habla antes de tener tu diseño propio
+function calaveraEjemplo() {
+  var c = document.createElement('canvas'); c.width = 1000; c.height = 1200; var g = c.getContext('2d');
+  var hueso = '#f1ecff', vio = '#c44dff', cian = '#4de1ff', negro = '#0a0612', diente = '#fffdf7';
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  var contorno = function (ancho) { g.shadowColor = vio; g.shadowBlur = 14; g.strokeStyle = vio; g.lineWidth = ancho; g.stroke(); g.shadowBlur = 0; };
+  // cráneo (la base queda en la línea de la boca, y = 800)
+  g.beginPath(); g.moveTo(205, 800); g.bezierCurveTo(140, 650, 110, 520, 140, 400); g.bezierCurveTo(170, 180, 330, 60, 500, 60); g.bezierCurveTo(670, 60, 830, 180, 860, 400); g.bezierCurveTo(890, 520, 860, 650, 795, 800); g.closePath();
+  g.fillStyle = hueso; g.fill(); contorno(10);
+  // sombras y grietas
+  g.strokeStyle = cian; g.lineWidth = 7; g.globalAlpha = .75;
+  g.beginPath(); g.moveTo(190, 650); g.quadraticCurveTo(250, 715, 335, 735); g.moveTo(810, 650); g.quadraticCurveTo(750, 715, 665, 735); g.stroke();
+  g.strokeStyle = '#9a86d6'; g.lineWidth = 6; g.globalAlpha = 1;
+  g.beginPath(); g.moveTo(600, 70); g.lineTo(580, 150); g.lineTo(625, 205); g.lineTo(598, 270); g.moveTo(215, 330); g.lineTo(250, 380); g.lineTo(228, 430); g.stroke();
+  // ojos con brillo
+  [[365, 470], [635, 470]].forEach(function (p) {
+    g.beginPath(); g.ellipse(p[0], p[1], 100, 115, 0, 0, Math.PI * 2); g.fillStyle = negro; g.fill(); contorno(8);
+    g.beginPath(); g.arc(p[0], p[1] + 18, 27, 0, Math.PI * 2); g.shadowColor = cian; g.shadowBlur = 30; g.fillStyle = cian; g.fill(); g.shadowBlur = 0;
+    g.beginPath(); g.arc(p[0] - 8, p[1] + 8, 9, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+  });
+  // cejas de pícaro
+  g.strokeStyle = negro; g.lineWidth = 16;
+  g.beginPath(); g.moveTo(250, 365); g.quadraticCurveTo(345, 322, 460, 392); g.moveTo(750, 365); g.quadraticCurveTo(655, 322, 540, 392); g.stroke();
+  // nariz
+  g.beginPath(); g.moveTo(500, 565); g.bezierCurveTo(468, 605, 436, 645, 462, 668); g.bezierCurveTo(482, 680, 496, 664, 500, 652); g.bezierCurveTo(504, 664, 518, 680, 538, 668); g.bezierCurveTo(564, 645, 532, 605, 500, 565); g.closePath(); g.fillStyle = negro; g.fill();
+  // dientes de arriba
+  for (var i = 0; i < 8; i++) { g.beginPath(); g.roundRect(268 + i * 58, 738, 50, 62, [14, 14, 0, 0]); g.fillStyle = diente; g.fill(); g.strokeStyle = vio; g.lineWidth = 5; g.stroke(); }
+  // mandíbula
+  g.beginPath(); g.moveTo(225, 800); g.bezierCurveTo(225, 900, 255, 1010, 335, 1080); g.bezierCurveTo(410, 1135, 590, 1135, 665, 1080); g.bezierCurveTo(745, 1010, 775, 900, 775, 800); g.closePath();
+  g.fillStyle = hueso; g.fill(); contorno(10);
+  for (var j = 0; j < 8; j++) { g.beginPath(); g.roundRect(268 + j * 58, 800, 50, 60, [0, 0, 14, 14]); g.fillStyle = diente; g.fill(); g.strokeStyle = vio; g.lineWidth = 5; g.stroke(); }
+  return c;
+}
+function subirA(ruta, nombre, blob, onprog, onfin, extra) {
+  var x = new XMLHttpRequest(); x.open('POST', ruta + '?nombre=' + encodeURIComponent(nombre) + (extra || ''));
+  x.upload.onprogress = function (ev) { if (ev.lengthComputable && onprog) onprog(Math.round(100 * ev.loaded / ev.total)); };
+  x.onload = function () { var r = {}; try { r = JSON.parse(x.responseText); } catch (e) { } onfin(r); };
+  x.onerror = function () { onfin({ error: 'No se pudo cargar. ¿Sigue abierta la ventana «Servidor del panel»?' }); };
+  x.send(blob);
+}
+function vAvatar(v) {
+  v.innerHTML = '<h1>Avatar</h1><p class="sub">La calavera del tatuaje habla con tu voz: la mandíbula baja con el volumen de lo que dices y la cabeza rebota un poquito. Es para tus videos de curiosidades, sin tu cara. Funciona con cualquier calavera de frente que tú generes (PNG, JPG o WEBP).</p>' +
+    '<div class="card vidrio" id="av-1">Cargando…</div><div class="card vidrio" id="av-2" style="margin-top:14px"></div><div class="card vidrio" id="av-3" style="margin-top:14px"></div><div class="card vidrio" id="av-4" style="margin-top:14px"></div>';
+  cargarAvatar();
+}
+function cargarAvatar() {
+  api('/api/avatar').then(function (d) {
+    if (S.vista !== 'avatar') return;
+    AVS.data = d;
+    if (!AVS.sel || !d.calaveras.some(function (c) { return c.nombre === AVS.sel; })) AVS.sel = d.calaveras[0] ? d.calaveras[0].nombre : null;
+    if (!AVS.voz || !d.voces.some(function (x) { return x.ruta === AVS.voz; })) AVS.voz = d.voces[0] ? d.voces[0].ruta : null;
+    pintarAvatar();
+  }).catch(function () { var m = $('#av-1'); if (m) m.innerHTML = '<span class="err">No pude leer los datos del avatar.</span>'; });
+}
+function calSel() { return AVS.data && AVS.data.calaveras.filter(function (c) { return c.nombre === AVS.sel; })[0]; }
+function pintarAvatar() {
+  var d = AVS.data; if (!d || S.vista !== 'avatar') return;
+  var cs = calSel(), cfg = cs ? cs.cfg : { corte: 0.667, ancho: 0.38 };
+  $('#av-1').innerHTML = '<h3>1 · La calavera</h3><p class="muted" style="margin:0 0 10px">Crea tu personaje con tu generador de imágenes: la calavera del tatuaje de Jason convertida en un personaje con cuerpo y ropa de Vice City años 80 (adjunta tu captura del brazo) y arrástralo aquí. <b>No necesita ser PNG transparente:</b> si la pides con fondo verde liso, el panel le quita el fondo y recorta los márgenes solo.</p>' +
+    '<div class="row" style="flex-wrap:wrap;margin-bottom:6px"><button class="btn p s" data-av-prompt="es">Prompt del personaje (español)</button><button class="btn s" data-av-prompt="en">Character prompt (English)</button><button class="btn s" data-av-prompt="traje">Otra ropa: traje Miami Vice</button><button class="btn s" data-av-abrir="D:\\CLIPS OBS LAPTOP\\gta 6\\AVATAR_prompt_calavera.md">Abrir los prompts y consejos</button></div>' +
+    '<p class="muted" style="margin:0 0 12px;font-size:.85rem">Adjunta al generador tu captura del tatuaje de Jason: de ahí sale el rasgo de la calavera con boina. Pide el personaje de la cintura para arriba, de frente, con la boca cerrada, las manos fuera del cuadro y fondo verde. Al subirlo, deja marcado «Personaje con cuerpo» y encierra solo la mandíbula con la caja. Más ropas y consejos en el archivo de prompts.</p>' +
+    '<div id="av-drop" tabindex="0" role="button" style="border:2px dashed rgba(255,255,255,.28);border-radius:16px;padding:16px 14px;text-align:center;cursor:pointer;margin-bottom:10px"><b>Arrastra aquí tu calavera</b> <span class="muted">o pulsa para elegirla (PNG, JPG o WEBP)</span><div id="av-up" style="margin-top:6px"></div><input type="file" id="av-file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" hidden></div>' +
+    '<div class="row" style="flex-wrap:wrap"><button class="btn s" data-av-ejemplo="1">Calavera de ejemplo (solo para probar)</button><button class="btn s" data-av-abrir="' + esc(d.carpetaCalaveras) + '">Abrir carpeta de calaveras</button></div>' +
+    (d.calaveras.length ? '<h3 style="margin:16px 0 8px">Mis calaveras <span class="muted" style="font-weight:400">(pulsa una para elegirla)</span></h3><div class="row" style="flex-wrap:wrap;gap:10px">' + d.calaveras.map(function (c) { return '<button data-av-sel="' + esc(c.nombre) + '" style="all:unset;cursor:pointer;border-radius:14px;padding:6px;background:rgba(0,0,0,.25);border:2px solid ' + (c.nombre === AVS.sel ? 'var(--acento)' : 'transparent') + ';text-align:center"><img src="' + file(c.ruta) + '" alt="' + esc(c.nombre) + '" style="height:110px;display:block;background:#150d24;border-radius:10px"><span class="muted" style="font-size:.78rem">' + esc(c.nombre) + (c.cfg.pose ? ' · pose' + (c.cfg.rol && c.cfg.rol !== 'normal' ? ' (' + esc(c.cfg.rol) + ')' : '') : '') + '</span></button>'; }).join('') + '</div>' : '') +
+    (cs ? '<h3 style="margin:16px 0 8px">Dónde está la boca</h3>' +
+      '<div class="row" style="flex-wrap:wrap;margin-bottom:8px"><label class="chk"><input type="radio" name="av-modo" value="linea"' + (cfg.modo !== 'caja' ? ' checked' : '') + '> Calavera sola (la corto por una línea)</label><label class="chk"><input type="radio" name="av-modo" value="caja"' + (cfg.modo === 'caja' ? ' checked' : '') + '> Personaje con cuerpo (solo se mueve la mandíbula)</label></div>' +
+      '<p class="muted" id="av-ayuda" style="margin:0 0 10px"></p>' +
+      '<div class="split" style="grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start"><div style="position:relative;display:inline-block;line-height:0"><img id="av-img" src="' + file(cs.ruta) + '" alt="Calavera elegida" style="max-width:100%;max-height:380px;background:#150d24;border-radius:12px"><div id="av-linea" style="position:absolute;left:0;right:0;border-top:3px dashed #4de1ff;pointer-events:none"></div><div id="av-boca" style="position:absolute;background:rgba(5,3,10,.8);border:1px solid #4de1ff;pointer-events:none"></div><div id="av-caja" style="position:absolute;border:3px dashed #4de1ff;background:rgba(77,225,255,.14);border-radius:10px;pointer-events:none"></div></div>' +
+      '<div><div id="av-ctl-linea"><div class="ctrl"><label class="muted">Línea de la boca (<span id="av-cv">' + Math.round(cfg.corte * 100) + '</span> % desde arriba)</label><input type="range" id="av-corte" min="20" max="95" value="' + Math.round(cfg.corte * 100) + '" style="width:100%"></div>' +
+      '<div class="ctrl" style="margin-top:10px"><label class="muted">Ancho de la boca (<span id="av-av">' + Math.round(cfg.ancho * 100) + '</span> % de la imagen)</label><input type="range" id="av-ancho" min="10" max="70" value="' + Math.round(cfg.ancho * 100) + '" style="width:100%"></div></div>' +
+      '<div id="av-ctl-caja">' + [['cx', 'Caja: izquierda', 0, 95, cfg.caja.x], ['cy', 'Caja: arriba', 0, 95, cfg.caja.y], ['cw', 'Caja: ancho', 5, 100, cfg.caja.w], ['ch', 'Caja: alto', 5, 100, cfg.caja.h]].map(function (s) { return '<div class="ctrl" style="margin-bottom:8px"><label class="muted">' + s[1] + ' (<span id="av-' + s[0] + 'v">' + (Math.round(s[4] * 1000) / 10) + '</span> %)</label><input type="range" id="av-' + s[0] + '" min="' + s[2] + '" max="' + s[3] + '" step="0.5" value="' + (Math.round(s[4] * 1000) / 10) + '" style="width:100%"></div>'; }).join('') + '</div>' +
+      '<div class="row" style="margin-top:12px;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="av-pose"' + (cfg.pose ? ' checked' : '') + '> Usar como pose (cambio de pose en los videos)</label><div class="ctrl"><label class="muted">Papel</label><select id="av-rol"><option value="normal">Normal (va rotando)</option><option value="base">Base (la de frente, vuelve seguido)</option><option value="inicio">Inicio (saludo, solo al empezar)</option><option value="final">Final (pulgar arriba, solo al terminar)</option></select></div></div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn s" data-av-guardar="1">Guardar este ajuste</button></div></div></div>' : '');  $('#av-2').innerHTML = '<h3>2 · Tu voz</h3>' + (d.voces.length ? '<p class="muted" style="margin:0 0 10px">Elige la grabación que va a decir la calavera (mejor una ya limpia).</p><div class="row" style="flex-wrap:wrap"><select id="av-voz" style="max-width:520px">' +
+    ['limpia', 'entrada'].map(function (o) { var l = d.voces.filter(function (x) { return x.origen === o; }); return l.length ? '<optgroup label="' + (o === 'limpia' ? 'Ya limpias (recomendado)' : 'Sin limpiar') + '">' + l.map(function (x) { return '<option value="' + esc(x.ruta) + '"' + (x.ruta === AVS.voz ? ' selected' : '') + '>' + esc(x.nombre) + ' · ' + dur(x.seg) + '</option>'; }).join('') + '</optgroup>' : ''; }).join('') +
+    '</select><audio id="av-aud" controls preload="none" style="height:36px;flex:1;min-width:200px" src="' + (AVS.voz ? file(AVS.voz) : '') + '"></audio></div>'
+    : '<p class="muted" style="margin:0">Todavía no tienes grabaciones. Ve a <b>Voz</b>, carga tu narración y límpiala; luego vuelve aquí.</p><div class="row" style="margin-top:8px"><button class="btn p s" data-ir="voz">Ir a Voz</button></div>');
+  var vz = d.voces.filter(function (x) { return x.ruta === AVS.voz; })[0], seg = vz ? vz.seg : 30;
+  var nPoses = d.calaveras.filter(function (c) { return c.cfg.pose; }).length;
+  $('#av-3').innerHTML = '<h3>3 · Crear el video</h3><div class="row" style="flex-wrap:wrap"><div class="ctrl"><label class="muted">Fondo</label><select id="av-fondo"><option value="oscuro">Oscuro (video listo)</option><option value="verde">Verde (para recortarla en DaVinci; pesa poco)</option><option value="transparente">Transparente (.mov; pesa muchísimo, unos 16 MB por segundo)</option></select></div>' +
+    '<div class="ctrl"><label class="muted">Tamaño del personaje</label><select id="av-tam"><option value="grande">Grande (todo el ancho)</option><option value="mas">Más grande (se recortan los brazos)</option><option value="mediano">Mediano</option><option value="chico">Chico</option></select></div><div class="ctrl"><label class="muted">Qué tanto abre la boca</label><select id="av-ap"><option value="poca">Poca</option><option value="normal" selected>Normal</option><option value="mucha">Mucha</option></select></div></div>' +
+    '<div class="row" style="margin-top:12px"><label class="chk"><input type="checkbox" id="av-poses"' + (nPoses >= 2 ? ' checked' : '') + (nPoses < 2 ? ' disabled' : '') + '> Cambiar de pose en las pausas de mi voz (' + nPoses + ' poses marcadas)</label></div>' +
+    '<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn p" data-av-crear="preview"' + (cs && AVS.voz ? '' : ' disabled') + '>Vista previa (rápida)</button><button class="btn s" data-av-crear="final"' + (cs && AVS.voz ? '' : ' disabled') + '>Video final (1080×1920)</button></div>' +
+    '<p class="muted" style="margin:10px 0 0">🔔 Te aviso cuando termine (abajo a la derecha). Calculo unos <b>' + fmtS(Math.round(seg * 0.12) + 8) + '</b> para la vista previa y unos <b>' + fmtS(Math.round(seg * 0.3) + 8) + '</b> para el final (con fondo transparente tarda más, unos <b>' + fmtS(Math.round(seg * 1.4) + 8) + '</b>). Queda en «Mis videos del avatar», aquí abajo.</p><div id="job-avatar" style="margin-top:8px"></div>';
+  $('#av-4').innerHTML = '<h3>Mis videos del avatar</h3>' + (d.videos.length ? d.videos.map(function (x) {
+    var mp4 = /\.mp4$/i.test(x.nombre);
+    return '<div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22)"><div class="row" style="justify-content:space-between"><b>' + esc(x.nombre) + '</b><span class="muted">' + x.mb + ' MB</span></div>' +
+      (mp4 ? '<video controls preload="metadata" src="' + file(x.ruta) + '" style="max-height:420px;max-width:100%;margin-top:8px;border-radius:12px;background:#000"></video>' : '<p class="muted" style="margin:8px 0 0">Video con fondo transparente: no se ve en el navegador; ábrelo en DaVinci Resolve (ProRes 4444).</p>') +
+      '<div class="row" style="margin-top:8px"><button class="btn s" data-av-abrir="' + esc(x.ruta) + '">Abrir carpeta</button><button class="btn s" data-copia="' + esc(x.ruta) + '">Copiar ruta</button></div></div>'; }).join('') : '<p class="muted" style="margin:0">Aquí van a aparecer.</p>') +
+    (d.videos.length ? '<div class="row" style="margin-top:10px"><button class="btn s" data-av-abrir="' + esc(d.carpetaVideos) + '">Abrir carpeta de videos</button></div>' : '');
+  var zona = $('#av-drop'), inp = $('#av-file');
+  zona.onclick = function (ev) { if (ev.target !== inp) inp.click(); };
+  inp.onchange = function () { avSubir(inp.files[0]); inp.value = ''; };
+  zona.ondragover = function (ev) { ev.preventDefault(); zona.style.borderColor = 'var(--acento)'; };
+  zona.ondragleave = function () { zona.style.borderColor = ''; };
+  zona.ondrop = function (ev) { ev.preventDefault(); zona.style.borderColor = ''; avSubir(ev.dataTransfer.files[0]); };
+  if ($('#av-rol')) $('#av-rol').value = cfg.rol || 'normal';
+  avLinea();
+  var im = $('#av-img'); if (im) im.onload = avLinea;
+}
+function avModo() { var r = document.querySelector('input[name=av-modo]:checked'); return r ? r.value : 'linea'; }
+function avCfg() {
+  var g = function (id, d) { var el = $('#' + id); return el ? (+el.value) / 100 : d; };
+  return { pose: $('#av-pose') ? $('#av-pose').checked : undefined, rol: $('#av-rol') ? $('#av-rol').value : undefined, corte: g('av-corte', 0.667), ancho: g('av-ancho', 0.38), modo: avModo(), caja: { x: g('av-cx', 0.3), y: g('av-cy', 0.6), w: g('av-cw', 0.4), h: g('av-ch', 0.25) } };
+}
+function avLinea() {
+  var im = $('#av-img'), c = $('#av-corte'); if (!im || !c) return;
+  var esCaja = avModo() === 'caja', k = avCfg();
+  $('#av-ctl-linea').hidden = esCaja; $('#av-ctl-caja').hidden = !esCaja; $('#av-linea').hidden = esCaja; $('#av-boca').hidden = esCaja; $('#av-caja').hidden = !esCaja;
+  $('#av-ayuda').textContent = esCaja ? 'Ajusta la caja para que encierre SOLO la mandíbula de abajo con sus dientes: la cabeza, la ropa y todo lo demás se quedan quietos. Al hablar, la mandíbula baja y se ve el interior oscuro de la boca.' : 'Mueve la línea punteada hasta donde se juntan los dientes de arriba con los de abajo: de ahí para abajo es la mandíbula que se mueve. El recuadro oscuro es el interior de la boca cuando se abre.';
+  $('#av-cv').textContent = Math.round(k.corte * 100); $('#av-av').textContent = Math.round(k.ancho * 100);
+  $('#av-linea').style.top = (k.corte * 100) + '%';
+  var bc = $('#av-boca'); bc.style.left = ((1 - k.ancho) / 2 * 100) + '%'; bc.style.width = (k.ancho * 100) + '%'; bc.style.top = (k.corte * 100) + '%'; bc.style.height = '7%';
+  ['cx', 'cy', 'cw', 'ch'].forEach(function (s) { var el = $('#av-' + s + 'v'); if (el) el.textContent = (+$('#av-' + s).value).toFixed(1); });
+  var cj = $('#av-caja'); cj.style.left = (k.caja.x * 100) + '%'; cj.style.top = (k.caja.y * 100) + '%'; cj.style.width = (k.caja.w * 100) + '%'; cj.style.height = (k.caja.h * 100) + '%';
+}function avSubir(f) {
+  if (!f) return; permisoAvisos();
+  var m = function (h) { var c = $('#av-up'); if (c) c.innerHTML = h; };
+  m('⏳ Cargando «' + esc(f.name) + '»… 0 %');
+  subirA('/api/avatar/subir', f.name, f, function (p) { m('⏳ Cargando «' + esc(f.name) + '»… ' + p + ' %'); }, function (r) {
+    if (!r.ok) { m('<span class="err">' + esc(r.error || 'No se pudo cargar.') + '</span>'); return toast(r.error || 'No se pudo cargar.'); }
+    AVS.sel = r.nombre;
+    var que = (r.fondoQuitado ? 'Le quité el fondo' : 'No le quité el fondo (ya tenía transparencia o no era liso)') + (r.recortado ? ' y recorté los márgenes' : '') + '. ' + (r.aviso ? r.aviso + ' ' : '') + 'Ahora marca dónde está la boca.';
+    aviso('Calavera cargada: «' + r.nombre + '»', que, null); if (r.aviso) toast(r.aviso); cargarAvatar();
+  });
+}
+var PROMPT_ES = 'Personaje de ilustración al estilo del arte promocional y las pantallas de carga de GTA VI: pintura digital estilizada con contornos limpios, colores saturados de atardecer de Miami (rosa, coral, turquesa, naranja), luz de borde cálida y un leve grano de semitono. El personaje es un ESQUELETO con CABEZA DE CALAVERA inspirada en la calavera del tatuaje de la imagen adjunta (el mismo rasgo: calavera con una BOINA militar oscura ladeada, dientes a la vista, órbitas muy oscuras y sombreado en negro y gris con rayado y puntillismo sobre el hueso), convertida en un personaje carismático con cuerpo y ropa: camisa hawaiana abierta de estampado tropical (flamencos y palmeras en rosa y turquesa) sobre una camiseta blanca, cadena de oro gruesa, estética Vice City de los años 80. Expresión confiada y pícara, ceño marcado. Encuadre de la cintura para arriba, de frente, simétrico y centrado, hombros relajados, brazos hacia abajo con las manos fuera del cuadro. La cabeza es grande y ocupa cerca de la mitad del alto de la imagen. BOCA CERRADA con los dientes de arriba y de abajo juntándose en una línea recta horizontal; la mandíbula inferior completa y visible, sin nada que la tape. Sin texto, sin logos, sin ropa verde. FONDO verde puro (#00FF00), liso y uniforme, sin sombra, sin degradado, sin suelo. Formato vertical 4:5, alta resolución.';
+var PROMPT_EN = 'Character illustration in the style of GTA VI promotional key art and loading-screen illustrations: stylized digital painting with clean outlines, saturated Miami-sunset colors (pink, coral, turquoise, orange), warm rim light and a light halftone grain. The character is a SKELETON with a SKULL HEAD inspired by the skull in the attached tattoo image (the same trait: a skull wearing a tilted dark military BERET, teeth showing, very dark eye sockets, and black-and-grey shading with hatching and stippling on the bone), turned into a charismatic character with a body and clothes: an open tropical Hawaiian shirt (flamingos and palm trees in pink and turquoise) over a white T-shirt, a thick gold chain, 1980s Vice City aesthetic. Confident, cocky expression, strong brow line. Framed from the waist up, front view, symmetrical and centered, relaxed shoulders, arms down with the hands out of frame. The head is large and fills about half the height of the image. Mouth CLOSED with the upper and lower teeth meeting along one straight horizontal line; the lower jaw fully visible, with nothing covering it. No text, no logos, no green clothing. Plain solid pure green background (#00FF00), perfectly uniform, no shadow, no gradient, no floor. Vertical 4:5, high resolution.';
+var PROMPT_TRAJE = 'Cambia SOLO la ropa del personaje por: blazer de lino blanco con las mangas arremangadas sobre una camiseta rosa pastel, cadena de oro fina, estilo Miami Vice de los años 80. Mismo personaje, misma calavera con boina, mismo encuadre, mismo fondo verde #00FF00.';
+document.addEventListener('input', function (e) { if (['av-corte', 'av-ancho', 'av-cx', 'av-cy', 'av-cw', 'av-ch'].indexOf(e.target.id) >= 0) avLinea(); });
+document.addEventListener('change', function (e) { if (e.target.name === 'av-modo') avLinea(); });
+document.addEventListener('change', function (e) {
+  if (e.target.id === 'av-voz') { AVS.voz = e.target.value; var a = $('#av-aud'); if (a) a.src = file(AVS.voz); pintarAvatar(); }
+});
+document.addEventListener('click', function (e) {
+  var s = e.target.closest('[data-av-sel]'); if (s) { AVS.sel = s.dataset.avSel; pintarAvatar(); return; }
+  var ab = e.target.closest('[data-av-abrir]'); if (ab) { api('/api/abrir', { ruta: ab.dataset.avAbrir }).then(function (r) { toast(r.error ? r.error : 'Abriendo…'); }); return; }
+  if (e.target.closest('[data-av-ejemplo]')) {
+    var cv = calaveraEjemplo(); toast('Creando la calavera de ejemplo…');
+    cv.toBlob(function (b) { subirA('/api/avatar/subir', 'calavera_ejemplo.png', b, null, function (r) { if (!r.ok) return toast(r.error || 'No se pudo crear.'); AVS.sel = r.nombre; api('/api/avatar/config', { nombre: r.nombre, corte: 800 / 1200, ancho: 0.52 }).then(function () { aviso('Calavera de ejemplo lista: «' + r.nombre + '»', 'Avatar → «Mis calaveras». Es solo para probar; cuando tengas la tuya, cárgala arriba.'); cargarAvatar(); }); }, '&sincrop=1'); }, 'image/png');
+    return;
+  }
+  var pr = e.target.closest('[data-av-prompt]'); if (pr) { var tp = pr.dataset.avPrompt; copiarTexto(tp === 'en' ? PROMPT_EN : tp === 'traje' ? PROMPT_TRAJE : PROMPT_ES, tp === 'traje' ? 'Copiado: pégalo en la MISMA conversación donde generaste el personaje' : 'Prompt copiado: pégalo en tu generador y adjunta la captura del tatuaje'); return; }
+  if (e.target.closest('[data-av-guardar]')) { if (!AVS.sel) return; var k0 = avCfg(); api('/api/avatar/config', Object.assign({ nombre: AVS.sel }, k0)).then(function (r) { if (r.error) return toast(r.error); var c = calSel(); if (c) c.cfg = k0; toast('Ajuste guardado'); }); return; }  var cr = e.target.closest('[data-av-crear]');
+  if (cr && !cr.disabled) {
+    var cal = AVS.sel, voz = AVS.voz, calidad = cr.dataset.avCrear, fondo = $('#av-fondo').value, ap = $('#av-ap').value;
+    var k1 = avCfg();
+    permisoAvisos(); cr.disabled = true;
+    api('/api/avatar/config', Object.assign({ nombre: cal }, k1)).then(function () { return api('/api/avatar/crear', { calavera: cal, voz: voz, calidad: calidad, fondo: fondo, apertura: ap, tamano: $('#av-tam').value, poses: !!($('#av-poses') && $('#av-poses').checked && !$('#av-poses').disabled) }); }).then(function (r) {
+      cr.disabled = false; if (r.error) return toast(r.error);
+      toast('Empecé. Te aviso cuando termine (abajo a la derecha) y queda en «Mis videos del avatar».');
+      iniciarTarea(r.job).then(function () { seguir(r.job, function () { if (S.vista === 'avatar') cargarAvatar(); }); });
+    });
+  }
+});
+
+/* ------------ virales: los directos de GTA 6 más vistos (de OTROS streamers) y los clips que Claude saca de ellos (skill beyondgtaclips) ------------ */
+var VIR = { data: null, cuando: '48h' };
+function vVirales(v) {
+  v.innerHTML = '<h1>Virales</h1><p class="sub">Los directos de GTA 6 más vistos ahora mismo (de otros streamers) y los clips verticales que Claude saca de ellos con la skill <b>beyondgtaclips</b>. El panel busca y te muestra todo; para <b>clipear</b> un directo se lo pides a Claude en el chat.</p>' +
+    '<div class="card vidrio nota" style="margin-bottom:14px"><b>Antes de clipear:</b> solo clipea streamers que lo permitan (muchos tienen programas de clipping, a veces pagados) y pon siempre su crédito: la skill ya pone su nombre en cada clip. Que un video esté en YouTube no significa que sea libre de usar.</div>' +
+    '<div class="card vidrio" id="vi-1">Cargando…</div><div class="card vidrio" id="vi-2" style="margin-top:14px"></div>';
+  cargarVirales();
+}
+function cargarVirales() { api('/api/virales').then(function (d) { VIR.data = d; pintarVirales(); }).catch(function () { var c = $('#vi-1'); if (c) c.innerHTML = '<span class="err">No pude leer los virales.</span>'; }); }
+function pedidoClipear(s) { return 'Clipea con la skill beyondgtaclips este directo: ' + s.url + ' (' + s.name + '). 4 clips, estilo 1, ganchos y subtítulos en español dominicano, todo guardado en D:\\CLIPS OBS LAPTOP\\gta 6\\10_VIRALES.'; }
+function pintarVirales() {
+  var d = VIR.data; if (!d || S.vista !== 'virales') return;
+  var ult = d.ultima, h = '<h3>🔥 Los directos más vistos</h3>';
+  if (!d.skill) h += '<p class="err" style="margin:0">La skill beyondgtaclips no está instalada.</p>';
+  else if (!d.listo) h += '<p class="muted" style="margin:0 0 10px">⏳ La skill todavía no terminó de prepararse (se hace una sola vez). Pídele a Claude que la termine de preparar.</p>';
+  h += '<div class="row" style="flex-wrap:wrap;gap:10px;margin:8px 0"><select id="vi-cuando" style="width:auto">' + [['24h', 'Últimas 24 horas'], ['48h', 'Últimas 48 horas'], ['week', 'Última semana']].map(function (o) { return '<option value="' + o[0] + '"' + (VIR.cuando === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select><button class="btn p" data-vir-buscar="1"' + (d.listo ? '' : ' disabled') + '>Buscar los más vistos</button><span class="muted" style="font-size:.82rem">Tarda unos 2 a 4 min. Mira las páginas públicas de YouTube (no usa tu cuenta).</span></div>';
+  if (ult && ult.found && ult.found.length) {
+    h += '<p class="muted" style="margin:10px 0 6px;font-size:.85rem">Última búsqueda: ' + haceCuanto(new Date(ult.actualizado).toISOString()) + ' · tema: ' + esc(ult.topic || 'GTA 6') + '</p>';
+    if ((ult.trends || []).length) h += '<div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px"><span class="muted" style="font-size:.8rem">Lo que se ve en los Shorts ahora:</span>' + ult.trends.map(function (t) { return '<span class="pill">' + esc(t) + '</span>'; }).join('') + '</div>';
+    h += ult.found.map(function (s, i) {
+      var m = /[?&]v=([\w-]{11})/.exec(s.url || ''), th = m && /youtube/i.test(s.platform || 'youtube') ? 'https://i.ytimg.com/vi/' + m[1] + '/mqdefault.jpg' : '';
+      return '<div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22);display:flex;gap:14px;flex-wrap:wrap"><div style="flex:none">' + (th ? '<img src="' + esc(th) + '" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:200px;height:112px;object-fit:cover;border-radius:10px;background:#000">' : '') + '</div>' +
+        '<div class="grow" style="min-width:220px"><div class="row" style="gap:6px;flex-wrap:wrap"><span class="pill neon">' + (i + 1) + ' · puntaje ' + (s.score || '') + '</span><span class="pill">' + esc(s.name || '?') + '</span>' + (s.live ? '<span class="pill warn">EN VIVO: se clipea al terminar</span>' : '') + '</div>' +
+        '<div style="margin:8px 0 4px;font-weight:600">' + esc(s.title || '') + '</div><div class="muted" style="font-size:.82rem">' + esc(s.why || '') + '</div>' +
+        '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><a class="btn s" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">Verlo ↗</a><button class="btn p s" data-vir-pedido="' + i + '">Copiar el pedido para Claude</button></div></div></div>';
+    }).join('');
+  } else if (d.listo) h += '<p class="muted" style="margin:10px 0 0">Todavía no has buscado. Pulsa «Buscar los más vistos».</p>';
+  $('#vi-1').innerHTML = h;
+  var cl = d.clips || [], h2 = '<h3>🎬 Clips ya hechos de directos virales</h3>';
+  if (!cl.length) h2 += '<p class="muted" style="margin:0">Todavía no hay. Cuando le pidas a Claude «clipea el directo #2», aquí aparecen los clips con su hoja para publicar (gancho, texto y hashtags). Se guardan en <b>' + esc(d.carpeta) + '</b>.</p>';
+  else h2 += cl.map(function (c) {
+    return '<div style="margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22)"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><b>' + esc(c.nombre) + '</b><span class="row" style="gap:6px"><button class="btn s" data-av-abrir="' + esc(c.carpeta) + '">Abrir carpeta</button></span></div>' +
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px">' + c.videos.map(function (x) { return '<div><video controls preload="metadata" src="' + file(x.ruta) + '" style="height:320px;border-radius:12px;background:#000"></video><div class="muted" style="font-size:.74rem">' + esc(x.nombre) + ' · ' + x.mb + ' MB</div></div>'; }).join('') + '</div>' +
+      (c.posting ? '<details style="margin-top:10px"><summary style="cursor:pointer"><b>Hoja para publicar</b> <span class="muted">(gancho, texto y hashtags de cada clip)</span></summary><pre style="white-space:pre-wrap;margin:8px 0 0;font-size:.82rem">' + esc(c.posting) + '</pre></details>' : '') + '</div>';
+  }).join('');
+  $('#vi-2').innerHTML = h2;
+}
+document.addEventListener('change', function (e) { if (e.target.id === 'vi-cuando') VIR.cuando = e.target.value; });
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('[data-vir-buscar]') : null;
+  if (b && !b.disabled) {
+    permisoAvisos(); b.disabled = true;
+    api('/api/virales/buscar', { cuando: VIR.cuando }).then(function (r) {
+      if (r.error) { b.disabled = false; return toast(r.error); }
+      toast('Empecé a buscar. Te aviso cuando termine (abajo a la derecha).');
+      iniciarTarea(r.job).then(function () { seguir(r.job, function (j) { if (S.vista === 'virales') cargarVirales(); }); });
+    });
+    return;
+  }
+  var p = e.target.closest ? e.target.closest('[data-vir-pedido]') : null;
+  if (p && VIR.data && VIR.data.ultima) { var s = VIR.data.ultima.found[+p.dataset.virPedido]; if (s) copiarTexto(pedidoClipear(s), 'Pedido copiado: pégalo en el chat con Claude'); }
+});
+/* ------------ armar video: idea + tus imágenes + tu voz + personaje ------------ */
+var ARM = { idea: null, ideas: null, data: null, voz: null, bus: {} };
+function vArmar(v) {
+  v.innerHTML = '<h1>Armar video</h1><p class="sub">Junta todo en un video vertical: tus imágenes de fondo, el personaje hablando con tu voz y cambiando de pose, subtítulos con la palabra que dices resaltada y sonidos en los cortes. Si grabaste leyendo el guion de una idea, cada parte del guion se pone sobre su imagen.</p>' +
+    '<div class="card vidrio" id="ar-1">Cargando…</div><div class="card vidrio" id="ar-2" style="margin-top:14px"></div><div class="card vidrio" id="ar-3" style="margin-top:14px"></div><div class="card vidrio" id="ar-4" style="margin-top:14px"></div><div class="card vidrio" id="ar-6" style="margin-top:14px"></div><div class="card vidrio" id="ar-5" style="margin-top:14px"></div>';
+  api('/api/ideas').then(function (d) {
+    ARM.ideas = d.ideas.filter(function (i) { return i.estado !== 'descartada'; });
+    if (ARM.idea === null) { var p = ARM.ideas.filter(function (i) { return i.estado === 'grabar'; })[0] || ARM.ideas[0]; ARM.idea = p ? p.id : 'libre'; }
+    cargarArmar();
+  }).catch(function () { var m = $('#ar-1'); if (m) m.innerHTML = '<span class="err">No pude leer las ideas.</span>'; });
+}
+function cargarArmar() {
+  api('/api/armar?idea=' + encodeURIComponent(ARM.idea || 'libre')).then(function (d) {
+    if (S.vista !== 'armar') return;
+    ARM.data = d; if (ARM.vozNombre) { var nv = d.voces.filter(function (x) { return x.nombre === ARM.vozNombre && x.origen === 'entrada'; })[0]; if (nv) ARM.voz = nv.ruta; ARM.vozNombre = null; }
+    if (!ARM.voz || !d.voces.some(function (x) { return x.ruta === ARM.voz; })) { var l = d.voces.filter(function (x) { return x.origen === 'limpia'; })[0] || d.voces[0]; ARM.voz = l ? l.ruta : null; }
+    pintarArmar();
+  }).catch(function () { var m = $('#ar-1'); if (m) m.innerHTML = '<span class="err">No pude leer los datos del video.</span>'; });
+}
+function pintarArmar() {
+  var d = ARM.data; if (!d || S.vista !== 'armar') return;
+  $('#ar-1').innerHTML = '<h3>1 · La idea</h3><p class="muted" style="margin:0 0 10px">Elige la idea que narraste. Si grabaste otra cosa, elige «Solo mi voz y el personaje» (sin imágenes por parte).</p><div class="row"><select id="ar-idea" style="max-width:560px">' +
+    (ARM.ideas || []).map(function (i) { return '<option value="' + esc(i.id) + '"' + (i.id === ARM.idea ? ' selected' : '') + '>' + esc(i.titulo) + '</option>'; }).join('') + '<option value="libre"' + (ARM.idea === 'libre' ? ' selected' : '') + '>Solo mi voz y el personaje (sin guion)</option></select></div>';
+  var tarj = d.partes.length ? '<h3>2 · Una imagen o video por cada parte</h3><p class="muted" style="margin:0 0 10px">Sube lo que va de fondo mientras dices cada parte (una captura de tu juego, un clip tuyo o uno con permiso), o pulsa <b>🔎 Buscar b-roll</b>: busco fotos con licencia libre en internet (mando, banderas, ciudades…) y clips en tus directos (donde dijiste o se ve la palabra). Nada se baja hasta que tú le des «Usar». Si una parte se queda sin imagen, sale un degradado de atardecer. «Quitar» solo borra la copia que está en el panel.</p><div class="row" style="margin:0 0 4px"><button class="btn p s" data-bus-todas="1">🔎 Buscar b-roll para las partes sin imagen</button><span id="bus-todas" class="muted"></span></div>' + d.partes.map(function (p) {
+    var b = p.broll, prev = b ? (b.tipo === 'video' ? '<video muted preload="metadata" src="' + file(b.ruta) + '" style="height:110px;border-radius:10px;background:#000"></video>' : '<img src="' + file(b.ruta) + '" alt="Imagen de la parte ' + p.n + '" style="height:110px;border-radius:10px;background:#000">') : '<div style="height:110px;width:62px;border-radius:10px;border:2px dashed rgba(255,255,255,.28);display:grid;place-items:center;font-size:.7rem;text-align:center" class="muted">sin imagen</div>';
+    return '<div class="ar-parte" data-ar-drop="' + p.n + '" style="margin-top:10px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22);display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:none">' + prev + '</div>' +
+      '<div class="grow" style="min-width:220px"><div class="muted" style="font-size:.8rem">Parte ' + p.n + ' · ' + esc(p.etiqueta) + '</div><div>' + esc(p.texto.replace(/⚠\s*\[[^\]]*\]/g, '')) + '</div><div class="muted" style="font-size:.85rem;margin-top:4px">🎞 Sugerida: ' + esc(p.sugerida || '—') + '</div>' +
+      (p.credito ? '<div class="muted" style="font-size:.8rem;margin-top:4px">📷 ' + esc(p.credito.autor) + ' · ' + esc(p.credito.licencia) + ' · ' + esc(p.credito.fuente || 'Wikimedia Commons') + (p.credito.requiere ? ' — el crédito sale en el video y en <b>creditos.txt</b>' : ' — no exige crédito') + '</div>' : '') + '<div id="ar-up-' + p.n + '" style="margin-top:4px"></div></div>' +
+      '<div class="row" style="flex:none"><button class="btn p s" data-bus-abrir="' + p.n + '">🔎 Buscar b-roll</button><label class="btn s">' + (b ? 'Cambiar' : 'Subir') + ' imagen o video<input type="file" data-ar-file="' + p.n + '" accept="image/*,video/*" hidden></label>' + (b ? '<button class="btn s" data-ar-quitar="' + p.n + '">Quitar</button>' : '') + '</div><div id="ar-bus-' + p.n + '" style="flex-basis:100%"></div></div>';
+  }).join('') : '<h3>2 · Imágenes</h3><p class="muted" style="margin:0">Sin guion no hay partes: el fondo será un degradado y el personaje hablará con tu voz. Elige una idea arriba para poner imágenes por parte.</p>';
+  $('#ar-2').innerHTML = tarj;
+  Object.keys(ARM.bus || {}).forEach(function (k) { pintarBus(+k); });
+  var vz = d.voces.filter(function (x) { return x.ruta === ARM.voz; })[0], seg = vz ? vz.seg : 30;
+  $('#ar-3').innerHTML = '<h3>3 · Tu voz</h3><div class="row" style="flex-wrap:wrap;margin-bottom:10px"><label class="btn p s">Cargar mi audio<input type="file" data-ar-vozfile="1" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.flac,.ogg,.opus,.mp4,.mov" hidden></label><label class="chk"><input type="checkbox" id="ar-limpiar" checked> Limpiar la voz al cargarla (quita ruido y eco)</label><span id="ar-vup" class="muted"></span></div>' + (d.voces.length ? '<p class="muted" style="margin:0 0 10px">La grabación de la narración (mejor ya limpia). Para leer el guion mientras grabas usa «Leerlo en grande» en <b>Ideas</b>, y limpia el audio en <b>Voz</b>.</p><div class="row" style="flex-wrap:wrap"><select id="ar-voz" style="max-width:520px">' +
+    ['limpia', 'entrada'].map(function (o) { var l = d.voces.filter(function (x) { return x.origen === o; }); return l.length ? '<optgroup label="' + (o === 'limpia' ? 'Ya limpias (recomendado)' : 'Sin limpiar') + '">' + l.map(function (x) { return '<option value="' + esc(x.ruta) + '"' + (x.ruta === ARM.voz ? ' selected' : '') + '>' + esc(x.nombre) + ' · ' + dur(x.seg) + '</option>'; }).join('') + '</optgroup>' : ''; }).join('') + '</select><audio controls preload="none" style="height:36px;flex:1;min-width:200px" src="' + (ARM.voz ? file(ARM.voz) : '') + '"></audio></div>'
+    : '<p class="muted" style="margin:0">Todavía no tienes grabaciones. Ve a <b>Voz</b>, carga tu narración y límpiala.</p><div class="row" style="margin-top:8px"><button class="btn p s" data-ir="voz">Ir a Voz</button></div>');
+  var ok = ARM.voz && d.poses > 0;
+  $('#ar-4').innerHTML = '<h3>4 · Armar</h3><div class="row" style="flex-wrap:wrap"><label class="chk"><input type="checkbox" id="ar-subs" checked> Subtítulos (la palabra que dices resaltada)</label><label class="chk"><input type="checkbox" id="ar-sfx" checked> Sonidos en los cortes</label><label class="chk"><input type="checkbox" id="ar-flash" checked> Destello blanco al final</label>' +
+    '<label class="chk"><input type="checkbox" id="ar-poses"' + (d.poses >= 2 ? ' checked' : ' disabled') + '> Cambiar de pose (' + d.poses + ' marcadas)</label><label class="chk"><input type="checkbox" id="ar-acortar"> Acortar las pausas largas de mi voz</label></div>' +
+    '<div class="row" style="margin-top:10px;flex-wrap:wrap"><div class="ctrl"><label class="muted">Música de fondo (baja sola cuando hablas)</label><select id="ar-musica"><option value="sin" selected>Sin música</option><option value="outrun-1">Outrun · Miami de noche</option><option value="synthwave-1">Synthwave · años 80</option><option value="darksynth-1">Darksynth · misterio</option><option value="drone-1">Drone · tensión oscura</option><option value="trap-1">Trap · urbano</option><option value="cinematic-1">Cinematográfica</option><option value="chillwave-1">Chillwave · suave</option><option value="lofi-1">Lo-fi · tranquila</option></select></div><div class="ctrl"><label class="muted">Volumen de la música</label><select id="ar-musdb"><option value="-26">Bajito</option><option value="-22" selected>Normal</option><option value="-18">Alto</option></select></div><div class="ctrl"><label class="muted">Efectos de sonido</label><select id="ar-sfxn"><option value="sutil">Sutiles</option><option value="normal" selected>Normales</option></select></div></div>' +
+    '<details open style="margin-top:10px"><summary style="cursor:pointer"><b>Cierre «Comenta…»</b> <span class="muted">(la palabra sale de la idea; puedes cambiarla)</span></summary><div class="row" style="flex-wrap:wrap;margin-top:8px;gap:8px"><label class="chk"><input type="checkbox" id="ar-cierre" checked> Poner el cierre</label><input type="text" id="ar-cpal" placeholder="Palabra" value="GTA" style="width:120px"><input type="text" id="ar-ctxt" placeholder="y te paso la guía completa" value="y te paso la guía completa" style="flex:1;min-width:200px;width:auto"><input type="text" id="ar-cnom" placeholder="@tucuenta (opcional)" style="width:170px"></div><p class="muted" style="margin:6px 0 0;font-size:.8rem">Sale en los últimos 3 s: «tu @ · COMENTA «PALABRA» · y te paso las fuentes». Acuérdate de contestar a quien comente con lo que prometes (las fuentes de la idea están en «Para publicar»).</p></details>' +
+    '<div class="row" style="margin-top:10px;flex-wrap:wrap"><div class="ctrl"><label class="muted">Estilo de edición</label><select id="ar-estilo"><option value="blooby" selected>Blooby (como tu video de referencia)</option><option value="short">Corto: una palabra a la vez (como el Short de referencia)</option><option value="simple">Sencillo (subtítulos arriba del personaje)</option></select></div><div class="ctrl"><label class="muted">Tamaño del personaje</label><select id="ar-tam"><option value="grande">Grande</option><option value="mas">Más grande</option><option value="mediano" selected>Mediano (recomendado)</option><option value="chico">Chico</option></select></div><div class="ctrl"><label class="muted">Qué tanto abre la boca</label><select id="ar-ap"><option value="poca">Poca</option><option value="normal" selected>Normal</option><option value="mucha">Mucha</option></select></div></div>' +
+    '<div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px;align-items:center" title="Ojo: el logo de GTA VI es marca de Rockstar. El kit de Viegas Estudio recomienda NO usarlo (puede hacer creer que el video es oficial). Úsalo solo si tú decides; mejor pon tu propio logo."><label class="chk"><input type="checkbox" id="ar-logo"' + (d.logo ? '' : ' disabled') + '> Logo arriba (solo estilo Corto) <span class="muted" style="font-size:.76rem">· ojo con el logo de GTA VI: es marca de Rockstar</span></label>' + (d.logo ? '<img src="' + file(d.logo) + '?v=' + Date.now() + '" alt="Logo" style="height:34px;border-radius:6px;background:rgba(255,255,255,.08)"><button class="btn s" data-ar-logoquitar="1">Quitar logo</button>' : '') + '<label class="btn s">Subir mi logo<input type="file" data-ar-logofile="1" accept="image/*" hidden></label><button class="btn s" data-ar-logolibre="1">Bajar el logo libre (Wikimedia)</button><span id="ar-logomsg" class="muted" style="font-size:.8rem"></span></div>' +
+    '<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn p" data-ar-crear="preview"' + (ok ? '' : ' disabled') + '>Vista previa (rápida)</button><button class="btn s" data-ar-crear="final"' + (ok ? '' : ' disabled') + '>Video final (1080×1920)</button></div>' +
+    '<p class="muted" style="margin:10px 0 0">🔔 Te aviso cuando termine (abajo a la derecha). Calculo unos <b>' + fmtS(36 + Math.round(seg * 0.75)) + '</b> para la vista previa y unos <b>' + fmtS(36 + Math.round(seg * 0.85)) + '</b> para el final (la primera vez escucho tu voz con Whisper; las siguientes es más rápido).</p><div id="job-armar" style="margin-top:8px"></div>' +
+    '<h3 style="margin-top:18px">Mis videos armados</h3>' + (d.videos.length ? d.videos.map(function (x) { return '<div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22)"><div class="row" style="justify-content:space-between"><b>' + esc(x.nombre) + '</b><span class="muted">' + x.mb + ' MB</span></div><video controls preload="metadata" src="' + file(x.ruta) + '" style="max-height:460px;max-width:100%;margin-top:8px;border-radius:12px;background:#000"></video>' + (x.portada ? '<div class="row" style="margin-top:8px;gap:10px;align-items:center"><img src="' + file(x.portada) + '&v=' + x.mb + '" alt="Portada" style="height:90px;border-radius:8px"><a class="btn s" href="' + file(x.portada) + '" download>Bajar la portada</a><span class="muted" style="font-size:.8rem">Úsala de portada en TikTok, Reels o Shorts</span></div>' : '') + '<div class="row" style="margin-top:8px"><button class="btn s" data-av-abrir="' + esc(x.ruta) + '">Abrir carpeta</button><button class="btn s" data-copia="' + esc(x.ruta) + '">Copiar ruta</button></div></div>'; }).join('') : '<p class="muted" style="margin:0">Aquí van a aparecer.</p>');
+  $('#ar-5').innerHTML = '<h3>Video de referencia (opcional)</h3><p class="muted" style="margin:0 0 10px">Sube un video de GTA 6 con el estilo que quieres copiar. Claude lo estudia (cortes, ritmo, subtítulos, sonidos, cómo empieza y cómo cierra) y lo convierte en una plantilla para tus videos. Dime en el chat que ya lo subiste.</p><div class="row" style="flex-wrap:wrap"><label class="btn p s">Subir video de referencia<input type="file" data-ar-reffile="1" accept="video/*,.mp4,.mov,.webm,.mkv" hidden></label><button class="btn s" data-av-abrir="' + esc(d.carpetaReferencias) + '">Abrir carpeta de referencias</button><span id="ar-rup" class="muted"></span></div>' +
+    (d.referencias && d.referencias.length ? d.referencias.map(function (x) { return '<div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22)"><div class="row" style="justify-content:space-between"><b>' + esc(x.nombre) + '</b><span class="muted">' + x.mb + ' MB</span></div><video controls preload="metadata" src="' + file(x.ruta) + '" style="max-height:340px;max-width:100%;margin-top:8px;border-radius:12px;background:#000"></video></div>'; }).join('') : '');
+  pintarPublicar(d); armarRestaurarOpc(); armarCierreDefecto(d);
+  // soltar un archivo sobre la tarjeta de cada parte
+  [].slice.call(document.querySelectorAll('[data-ar-drop]')).forEach(function (el) {
+    el.ondragover = function (ev) { ev.preventDefault(); el.style.outline = '2px dashed var(--acento)'; };
+    el.ondragleave = function () { el.style.outline = ''; };
+    el.ondrop = function (ev) { ev.preventDefault(); el.style.outline = ''; armarSubir(+el.dataset.arDrop, ev.dataTransfer.files[0]); };
+  });
+}
+/* ------------ opciones de «Armar»: se recuerdan al repintar la pantalla (y entre visitas) ------------ */
+var ARM_OPC = ['ar-subs', 'ar-sfx', 'ar-flash', 'ar-poses', 'ar-acortar', 'ar-musica', 'ar-musdb', 'ar-sfxn', 'ar-cierre', 'ar-cnom', 'ar-estilo', 'ar-tam', 'ar-ap', 'ar-logo'];
+function armarRestaurarOpc() {
+  var o = {}; try { o = JSON.parse(localStorage.getItem('mk_arm_opc') || '{}'); } catch (e) { o = {}; }
+  ARM.opc = ARM.opc || o;
+  ARM_OPC.forEach(function (id) { var el = document.getElementById(id); if (!el || !(id in ARM.opc)) return; if (el.type === 'checkbox') el.checked = !!ARM.opc[id]; else el.value = ARM.opc[id]; });
+}
+// cierre «Comenta…»: la palabra y la promesa salen de la IDEA (idea.cierre o la palabra clave de su gancho); si las cambias, se recuerdan solo para esa idea. Tu @ sale de «cuenta» (panel_config.json).
+function armarCierreDefecto(d) {
+  var pal = document.getElementById('ar-cpal'), txt = document.getElementById('ar-ctxt'), nom = document.getElementById('ar-cnom'); if (!pal || !txt) return;
+  ARM.cierreEdit = ARM.cierreEdit || {}; var ce = ARM.cierreEdit[ARM.idea] || {}, sg = d.cierreSug || {};
+  pal.value = ce.pal != null ? ce.pal : (sg.palabra || 'GTA'); txt.value = ce.txt != null ? ce.txt : (sg.texto || 'y te paso las fuentes');
+  if (nom && !((ARM.opc || {})['ar-cnom']) && d.cuenta) nom.value = d.cuenta;
+}
+document.addEventListener('change', function (e) {
+  if (e.target.id === 'ar-cpal' || e.target.id === 'ar-ctxt') { ARM.cierreEdit = ARM.cierreEdit || {}; var ce = ARM.cierreEdit[ARM.idea] = ARM.cierreEdit[ARM.idea] || {}; ce[e.target.id === 'ar-cpal' ? 'pal' : 'txt'] = e.target.value; return; }
+  if (ARM_OPC.indexOf(e.target.id) < 0) return;
+  ARM.opc = ARM.opc || {}; ARM.opc[e.target.id] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  try { localStorage.setItem('mk_arm_opc', JSON.stringify(ARM.opc)); } catch (err) { /* sin almacenamiento */ }
+});
+/* ------------ para publicar: títulos, textos y hashtags por red ------------ */
+function pintarPublicar(d) {
+  var c = $('#ar-6'); if (!c) return;
+  var P = d.publicar, hojasDir = (d.hojasDirectos || []).map(function (h) { return '<button class="btn s" data-av-abrir="' + esc(h.ruta) + '" title="' + esc(h.ruta) + '">' + esc(h.nombre.replace(/_[\w-]{11}$/, '').replace(/_/g, ' ')) + '</button>'; }).join('');
+  var pie = '<h4 style="margin:18px 0 6px">Las hojas de tus directos (clips ya hechos)</h4><p class="muted" style="margin:0 0 8px;font-size:.85rem">Son los archivos <b>hoja_publicacion.md</b> de cada directo, con título, texto y hashtags de cada clip (TikTok, Shorts y Facebook) y la hora sugerida. Están en <b>' + esc(d.carpetaPublicar || '') + '</b>.</p><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn s" data-av-abrir="' + esc(d.carpetaPublicar || '') + '">Abrir la carpeta 5_PUBLICAR</button>' + hojasDir + '</div>';
+  if (!P) { c.innerHTML = '<h3>5 · Para publicar</h3><p class="muted" style="margin:0 0 6px">Elige una idea arriba y aquí te salen los títulos posibles y los textos con hashtags para TikTok, Instagram y YouTube.</p>' + pie; return; }
+  ARM.pub = {};
+  var bloque = function (titulo, clave, texto) { ARM.pub[clave] = texto; return '<div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.22)"><div class="row" style="justify-content:space-between;gap:8px"><b>' + titulo + '</b><button class="btn s" data-pub-copia="' + clave + '">Copiar</button></div><div style="white-space:pre-wrap;margin-top:8px;font-size:.92rem">' + esc(texto) + '</div></div>'; };
+  var h = '<h3>5 · Para publicar</h3><p class="muted" style="margin:0 0 10px">Títulos posibles y textos con hashtags, listos para copiar y pegar. Pocos hashtags en TikTok y Shorts, 3 a 5 en Instagram.</p>';
+  if (P.verificar) h += '<details style="margin:0 0 10px"><summary class="muted" style="cursor:pointer">⚠ Antes de publicar, confirma esto</summary><p style="margin:8px 0 0;font-size:.88rem">' + esc(P.verificar) + '</p></details>';
+  h += '<details style="margin:0 0 10px"><summary class="muted" style="cursor:pointer">⚖️ Antes de publicar: derechos de GTA 6 (lo básico)</summary><ul style="margin:8px 0 0 18px;padding:0;font-size:.86rem;line-height:1.55"><li>La política de Rockstar permite material del juego para uso <b>no comercial</b>; en la práctica muchos canales monetizan, pero Rockstar puede pedir que lo quites en cualquier momento.</li><li>Rockstar retira: <b>finales y destripes de la historia</b>, cinemáticas montadas, programas de TV del juego tal cual.</li><li>La <b>radio del juego</b> puede darte un reclamo de derechos: quítale el sonido.</li><li><b>No uses IA</b> para hacer personajes, coches o escenas del juego (Take-Two ha retirado clips así).</li><li>YouTube no monetiza <b>sangre o violencia gráfica</b> en los primeros 7 s ni en la miniatura.</li><li>Clips de <b>otros creadores</b>: pide permiso y da crédito; TikTok y YouTube penalizan lo reutilizado.</li><li>Pon en la descripción: «Contenido de fan, sin relación con Rockstar Games ni Take-Two Interactive» (ya va en los textos de abajo).</li></ul><p class="muted" style="margin:6px 0 0;font-size:.78rem">Información general del kit de Viegas Estudio, no es asesoría legal.</p></details>' +
+    '<h4 style="margin:6px 0 4px">Títulos posibles</h4>' + P.titulos.map(function (t, i) { ARM.pub['t' + i] = t; return '<div class="row" style="justify-content:space-between;gap:8px;margin-top:6px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.22)"><span class="grow">' + esc(t) + '</span><button class="btn s" data-pub-copia="t' + i + '">Copiar</button></div>'; }).join('');
+  h += bloque('TikTok', 'tt', P.tiktok.completo) + bloque('Instagram (Reels)', 'ig', P.instagram.completo) + bloque('YouTube Shorts · título', 'yt', P.youtube.titulo) + bloque('YouTube Shorts · descripción' + (P.creditos.length ? ' (ya incluye los créditos de las imágenes)' : ''), 'yd', P.youtube.completo);
+  h += '<div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px"><button class="btn p s" data-pub-hoja="1">Guardar todo en una hoja</button>' + (d.hoja ? '<button class="btn s" data-av-abrir="' + esc(d.hoja) + '">Abrir mi hoja</button>' : '') + '<span class="muted" style="font-size:.82rem">' + (d.hoja ? 'Guardada en: ' + esc(d.hoja) : 'Se guarda como hoja_publicacion.md dentro de la carpeta de esta idea.') + '</span></div>';
+  c.innerHTML = h + pie;
+}
+document.addEventListener('click', function (e) {
+  var cp = e.target.closest ? e.target.closest('[data-pub-copia]') : null; if (cp) { copiarTexto((ARM.pub || {})[cp.dataset.pubCopia] || '', 'Copiado'); return; }
+  var hj = e.target.closest ? e.target.closest('[data-pub-hoja]') : null; if (hj) { api('/api/armar/hoja', { idea: ARM.idea }).then(function (r) { if (r.error) return toast(r.error); toast('Hoja guardada'); cargarArmar(); }); }
+});
+/* ------------ buscar b-roll: internet con licencia libre + tus directos ------------ */
+function busParte(n) { return ((ARM.data && ARM.data.partes) || []).filter(function (x) { return x.n === n; })[0]; }
+function busMmss(t) { t = Math.round(t || 0); var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+function pintarBus(n) {
+  var c = $('#ar-bus-' + n); if (!c) return;
+  var st = ARM.bus[n]; if (!st || !st.abierto) { c.innerHTML = ''; return; }
+  var yb = c.querySelector('.yfr-box'), ys = yb ? yb.scrollTop : 0;
+  var p = busParte(n) || {}, sug = p.sug || {}, r = st.res, h = '';
+  h += '<div style="margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--linea);background:rgba(0,0,0,.2)">';
+  h += '<div class="row" style="flex-wrap:wrap;gap:8px"><input type="text" data-bus-q="' + n + '" value="' + esc(st.q || '') + '" placeholder="¿Qué quieres mostrar? (mando, mapa, bandera de Cuba…)" style="flex:1;min-width:200px;width:auto"><button class="btn p s" data-bus-go="' + n + '">Buscar</button><button class="btn s" data-bus-cerrar="' + n + '">Cerrar</button></div>';
+  if ((sug.consultas || []).length) h += '<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px"><span class="muted" style="font-size:.8rem">Ideas para esta parte:</span>' + sug.consultas.map(function (c2, i) { return '<button class="btn s" data-bus-sug="' + n + ':' + i + '">' + esc(c2.etq) + '</button>'; }).join('') + '</div>';
+  if (st.ocupado) h += '<p class="muted" style="margin:10px 0 0">⏳ ' + esc(st.ocupado) + '</p>';
+  if (st.cargando) h += '<p class="muted" style="margin:10px 0 0">⏳ Buscando… (unos segundos)</p>';
+  if (st.err) h += '<p class="err" style="margin:10px 0 0">' + esc(st.err) + '</p>';
+  if (r) {
+    if (r.internet) {
+      h += '<h4 style="margin:14px 0 4px">🌐 De internet (licencia libre)</h4><p class="muted" style="margin:0 0 8px;font-size:.85rem">Busqué «' + esc(r.interpretado) + '» en Wikimedia Commons. Se baja una sola cuando le des «Usar».</p>';
+      h += r.internet.length ? '<div style="display:flex;gap:10px;flex-wrap:wrap">' + r.internet.map(function (x, i) {
+        return '<div style="width:176px;padding:8px;border-radius:12px;background:rgba(255,255,255,.05)"><img src="' + esc(x.miniatura) + '" alt="' + esc(x.titulo) + '" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:112px;object-fit:cover;border-radius:8px;background:#000">' +
+          '<div style="font-size:.76rem;margin-top:6px;line-height:1.25;height:2.5em;overflow:hidden" title="' + esc(x.titulo) + '">' + esc(x.titulo) + '</div><div class="muted" style="font-size:.72rem;line-height:1.25;height:2.5em;overflow:hidden">' + esc(x.autor) + ' · ' + esc(x.licencia) + (x.requiereCredito ? '' : ' (sin crédito)') + '</div>' +
+          '<div class="row" style="margin-top:6px;gap:6px"><button class="btn p s" data-bus-usar="' + n + ':' + i + '">Usar</button><a class="btn s" href="' + esc(x.pagina) + '" target="_blank" rel="noopener noreferrer">Ver ↗</a></div></div>';
+      }).join('') + '</div>' : '<p class="muted" style="margin:0">No encontré fotos con licencia libre para eso. Prueba con otra palabra (en inglés suele rendir más).</p>';
+    } else if (!st.cargando && sug.modo === 'propia') h += '<p class="muted" style="margin:12px 0 0;font-size:.85rem">🌐 Esta parte es de <b>tu juego</b> (las capturas son de Rockstar y no las busco en internet). Si quieres una imagen de internet, escribe qué buscar arriba y pulsa «Buscar».</p>';
+    if (r.errorInternet) h += '<p class="err" style="margin:10px 0 0">' + esc(r.errorInternet) + '</p>';
+    if (r.directos) {
+      var D = r.directos;
+      h += '<h4 style="margin:16px 0 4px">🎮 De tus directos</h4><p class="muted" style="margin:0 0 8px;font-size:.85rem">Momentos donde se oye o se ve: «' + esc((r.claves || []).join('», «')) + '». Se corta un clip vertical (sin tu cámara). Largo: <select data-bus-dur="' + n + '" style="width:auto;padding:3px 8px;display:inline-block">' + [4, 6, 8, 10].map(function (s) { return '<option value="' + s + '"' + ((st.dur || 6) === s ? ' selected' : '') + '>' + s + ' s</option>'; }).join('') + '</select></p>';
+      h += D.hits.length ? '<div style="display:flex;gap:10px;flex-wrap:wrap">' + D.hits.map(function (x, i) {
+        return '<div style="width:176px;padding:8px;border-radius:12px;background:rgba(255,255,255,.05)"><img src="' + esc(x.cuadro) + '" alt="Cuadro del directo" loading="lazy" style="width:100%;height:210px;object-fit:cover;border-radius:8px;background:#000">' +
+          '<div class="muted" style="font-size:.72rem;margin-top:6px;line-height:1.25;height:2.5em;overflow:hidden" title="' + esc(x.directo) + '">' + esc(x.directo) + ' · ' + busMmss(x.t) + (x.fuente === 'pantalla' ? ' (en pantalla)' : '') + '</div><div style="font-size:.76rem;line-height:1.25;height:3.8em;overflow:hidden" title="' + esc(x.texto) + '">«' + esc(x.texto) + '»</div>' +
+          '<div class="row" style="margin-top:6px"><button class="btn p s" data-bus-dir="' + n + ':' + i + '">Usar este clip</button></div></div>';
+      }).join('') + '</div>' : '<p class="muted" style="margin:0">No aparece esa palabra en tus directos' + (D.sinVideo ? ' (' + D.sinVideo + ' directo' + (D.sinVideo > 1 ? 's' : '') + ' ya no tiene el video en el disco y no se busca ahí)' : '') + '. Escribe otra palabra arriba o sube tu propia captura.</p>';
+    }
+  }
+  // ---- otros videos de YouTube (Creative Commons por defecto) ----
+  var Y = st.yt || {};
+  h += '<h4 style="margin:18px 0 4px">📺 De otros videos de YouTube</h4><p class="muted" style="margin:0 0 8px;font-size:.85rem">Clips de gameplay parecidos a lo que dices, aunque no sean exactamente lo mismo. Busco primero videos con licencia <b>Creative Commons</b> (se pueden reutilizar dando crédito, y el crédito sale solo en el video). Ojo: esa licencia cubre lo que hizo ese creador, <b>no el juego</b>, que sigue siendo de Rockstar.</p>' +
+    '<div class="row" style="flex-wrap:wrap;gap:10px"><button class="btn p s" data-bus-yt="' + n + '">Buscar en YouTube</button><label class="chk" style="font-size:.82rem"><input type="checkbox" data-bus-otros="' + n + '"' + (Y.otros ? ' checked' : '') + '> Incluir videos de otros creadores con licencia normal (⚠ pueden dar reclamo de derechos)</label></div>';
+  if (Y.cargando) h += '<p class="muted" style="margin:10px 0 0">⏳ Buscando en YouTube… (unos segundos)</p>';
+  if (Y.err) h += '<p class="err" style="margin:10px 0 0">' + esc(Y.err) + '</p>';
+  if (Y.res) {
+    h += Y.res.length ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">' + Y.res.map(function (v, i) {
+      var ab = Y.abierto === v.id;
+      return '<div style="width:220px;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);' + (ab ? 'outline:2px solid var(--acento);' : '') + '"><img src="' + esc(v.miniatura) + '" alt="' + esc(v.titulo) + '" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:124px;object-fit:cover;border-radius:8px;background:#000">' +
+        '<div style="font-size:.76rem;margin-top:6px;line-height:1.25;height:3.8em;overflow:hidden" title="' + esc(v.titulo) + '">' + esc(v.titulo) + '</div><div class="muted" style="font-size:.72rem;line-height:1.3">' + esc(v.canal) + ' · ' + esc(v.dur) + (v.vistas ? ' · ' + v.vistas.toLocaleString('es') + ' vistas' : '') + '</div>' +
+        '<div style="margin-top:4px;font-size:.74rem">' + (v.cc ? '<b style="color:#3ddc84">✓ Creative Commons</b>' : '<b style="color:#ffc93c">⚠ Otro creador · licencia normal</b>') + '</div>' + clipBadge(Y, v) +
+        '<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn p s" data-bus-ytm="' + n + ':' + i + '">' + (ab ? 'Cerrar capturas' : '🎞 Ver capturas') + '</button><a class="btn s" href="https://www.youtube.com/watch?v=' + esc(v.id) + '" target="_blank" rel="noopener noreferrer">Ver ↗</a></div></div>';
+    }).join('') + '</div>' : '<p class="muted" style="margin:10px 0 0">No encontré videos con licencia Creative Commons para eso. Prueba otra palabra' + (Y.otros ? '' : ', o marca «Incluir videos de otros creadores»') + '.</p>';
+    h += (Y.res.length ? clipBarHtml(n, st, null) : '') + busTiraHtml(n, st);
+  }
+  h += '</div>'; c.innerHTML = h;
+  var yb2 = c.querySelector('.yfr-box'); if (yb2) yb2.scrollTop = ys;
+}
+// una captura (celda) de una hoja de miniaturas de YouTube, mostrada con CSS: no se baja nada al disco
+function tiraEstilo(L, t, w) {
+  var per = L.rows * L.cols, idx = Math.max(0, Math.min(L.total - 1, per * L.frag.length - 1, Math.floor(t * L.fps))), k = Math.floor(idx / per), pos = idx - k * per, r = Math.floor(pos / L.cols), cc = pos % L.cols, s = w / L.w, hh = Math.round(L.h * s * 100) / 100;
+  return 'width:' + w + 'px;height:' + hh + 'px;background:#000 url(\'' + esc(L.frag[k]) + '\') no-repeat;background-size:' + (L.cols * w) + 'px ' + (L.rows * hh) + 'px;background-position:-' + (cc * w) + 'px -' + (r * hh) + 'px;';
+}
+function busTiraHtml(n, st) {
+  var Y = st.yt || {}, v = (Y.res || []).filter(function (x) { return x.id === Y.abierto; })[0]; if (!v) return '';
+  var i = Y.res.indexOf(v), M = (Y.mom || {})[v.id], selT = (Y.sel || {})[v.id];
+  var h = '<div style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--linea)"><div class="row" style="justify-content:space-between;gap:8px"><b style="font-size:.9rem">🎞 Capturas de «' + esc(v.titulo.slice(0, 70)) + '»</b><button class="btn s" data-bus-ytc="' + n + '">Cerrar</button></div>';
+  if (!M) return h + '<p class="muted" style="margin:10px 0 0">⏳ Leyendo el video… (abajo a la derecha te aviso cuando termine)</p></div>';
+  if (M.error) return h + '<p class="err" style="margin:10px 0 0">' + esc(M.error) + '</p></div>';
+  if (M.hits && M.hits.length) h += '<div class="muted" style="font-size:.78rem;margin:10px 0 4px">' + (M.hits[0].fuente === 'audio' ? 'Donde se dice (transcrito del audio del video):' : 'Donde se nombra en los subtítulos:') + '</div><div class="row" style="flex-wrap:wrap;gap:6px">' + M.hits.map(function (x) { return '<button class="btn s" data-bus-ytsel="' + n + ':' + i + ':' + x.t + '" style="' + (selT === x.t ? 'outline:2px solid var(--acento);' : '') + '"><b>' + busMmss(x.t) + '</b> «' + esc(x.texto.slice(0, 38)) + '»</button>'; }).join('') + '</div>';
+  else {
+    var TR = (Y.trans || {})[v.id], tr = M.trans || {};
+    var msg = M.idiomaOtro ? 'Este video está en otro idioma (' + esc(M.idioma) + '): no busco por palabras, elige mirando las capturas o con el reconocimiento de imágenes.'
+      : tr.hecha ? (tr.frases ? 'Escuché el audio del video y esa palabra no se dice: elige mirando las capturas.' : 'Escuché el audio del video y en este video no se habla (solo gameplay): elige mirando las capturas.')
+      : M.errorSubs ? '⚠ ' + esc(M.errorSubs) : M.sinSubs ? 'Este video no tiene subtítulos' : 'Esa palabra no sale en los subtítulos: elige mirando las capturas.';
+    h += '<p class="' + (M.errorSubs && !tr.hecha ? 'err' : 'muted') + '" style="margin:10px 0 0;font-size:.82rem">' + msg + '</p>';
+    if (TR && TR.cargando) h += '<p class="muted" style="margin:6px 0 0;font-size:.82rem">⏳ Escuchando el audio del video para encontrar los momentos… (abajo a la derecha ves el avance)</p>';
+    else if (TR && TR.err) h += '<p class="err" style="margin:6px 0 0;font-size:.82rem">' + esc(TR.err) + '</p>';
+    if (M.necesitaTrans && !(TR && TR.cargando)) h += '<div class="row" style="margin-top:6px;gap:8px"><button class="btn p s" data-bus-trans="' + n + ':' + i + '">🎙 Escuchar el audio para encontrar momentos (≈ ' + (M.transEst >= 90 ? Math.round(M.transEst / 60) + ' min' : M.transEst + ' s') + ')</button>' + (M.duracion > 1800 ? '<span class="muted" style="font-size:.76rem">Solo los primeros 30 min</span>' : '') + '</div>';
+  }
+  var L = M.tira && M.tira.ver, D = (M.tira && M.tira.det) || L, sel = typeof selT === 'number', CL = (Y.clip || {})[v.id];
+  h += clipBarHtml(n, st, i);
+  var acciones = '<div class="grow" style="min-width:190px"><div style="font-size:.9rem">' + (sel ? 'Momento elegido: <b>' + busMmss(selT) + '</b>' : '<span class="muted">Toca una captura para elegir el momento.</span>') + '</div>' +
+    '<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn p s" data-bus-ytusar="' + n + ':' + i + '"' + (sel ? '' : ' disabled') + '>' + (sel ? 'Usar ' + (st.dur || 6) + ' s desde ' + busMmss(selT) : 'Elige un momento') + '</button><a class="btn s" href="https://www.youtube.com/watch?v=' + esc(v.id) + (sel ? '&t=' + Math.floor(selT) + 's' : '') + '" target="_blank" rel="noopener noreferrer">Verlo en YouTube ↗</a></div>' +
+    '<div class="row" style="margin-top:8px;gap:6px;font-size:.78rem"><span class="muted">o escribe el minuto:</span><input type="text" data-bus-ytt="' + n + ':' + i + '" placeholder="1:25" style="width:76px;padding:4px 8px"></div></div>';
+  if (!L) { // YouTube todavía no publicó las capturas de este video: quedan las 3 que siempre trae
+    h += '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">' + (M.respaldo || []).map(function (x) { return '<button class="btn s" data-bus-ytsel="' + n + ':' + i + ':' + x.t + '" style="padding:4px;' + (selT === x.t ? 'outline:2px solid var(--acento);' : '') + '"><img src="' + esc(x.thumb) + '" alt="" referrerpolicy="no-referrer" style="width:120px;height:68px;object-fit:cover;border-radius:4px;display:block"><span style="font-size:.7rem">' + busMmss(x.t) + '</span></button>'; }).join('') + '</div>' + acciones + '</div>';
+    return h;
+  }
+  var paso = Math.max(1, Math.ceil(L.total / 150)), cel = [];
+  for (var f = 0; f < L.total; f += paso) cel.push(f / L.fps);
+  h += '<div class="row" style="gap:14px;margin-top:10px;flex-wrap:wrap;align-items:flex-start">' + (sel ? '<div style="' + tiraEstilo(D, selT, 288) + 'border-radius:8px;flex:none"></div>' : '<div class="muted" style="width:288px;height:162px;border:2px dashed rgba(255,255,255,.25);border-radius:8px;display:grid;place-items:center;text-align:center;font-size:.8rem;flex:none;padding:0 10px">La captura elegida se ve aquí, más grande</div>') + acciones + '</div>';
+  h += '<div class="muted" style="font-size:.75rem;margin:12px 0 4px">Una captura cada ~' + Math.max(1, Math.round(paso / L.fps)) + ' s (' + cel.length + ' capturas, baja con la rueda del mouse):</div>' +
+    '<div class="yfr-box" style="max-height:300px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:4px;padding:2px">' + cel.map(function (t) {
+      var on = typeof selT === 'number' && Math.abs(selT - t) < paso / L.fps / 2 + 0.01 && Math.abs(selT - t) <= paso / L.fps, pc = clipP(CL, t * L.fps);
+      return '<button data-bus-ytsel="' + n + ':' + i + ':' + (Math.round(t * 10) / 10) + '" title="' + busMmss(t) + '" style="position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:4px;' + (on ? 'outline:3px solid var(--acento);' : pc >= 0.5 ? 'outline:3px solid #3ddc84;' : pc >= 0.3 ? 'outline:2px solid #ffc93c;' : '') + '"><div style="' + tiraEstilo(L, t, 128) + 'border-radius:4px"></div><span style="position:absolute;left:3px;bottom:2px;font-size:.62rem;background:rgba(0,0,0,.7);color:#fff;padding:0 4px;border-radius:4px">' + busMmss(t) + '</span>' + (pc >= 0.3 ? '<span style="position:absolute;right:3px;top:3px;font-size:.62rem;font-weight:700;background:' + (pc >= 0.5 ? '#3ddc84' : '#ffc93c') + ';color:#111;padding:0 4px;border-radius:4px">' + Math.round(pc * 100) + '%</span>' : '') + '</button>';
+    }).join('') + '</div></div>';
+  return h;
+}
+/* ------------ reconocimiento de imágenes: el panel «mira» las capturas y marca las que muestran lo que buscas ------------ */
+function clipP(C, f) { if (!C || !C.mapa) return 0; var s = C.stride || 1, ni = Math.round(f / s) * s; return C.mapa[ni] || 0; }
+function clipTop(C, n) {
+  var fr = (C.frames || []).slice().sort(function (a, b) { return b.p - a.p; }), out = [];
+  for (var k = 0; k < fr.length && out.length < n; k++) { if (out.some(function (o) { return Math.abs(o.t - fr[k].t) < 8; })) continue; out.push(fr[k]); }
+  return out;
+}
+function clipBadge(Y, v) {
+  var C = (Y.clip || {})[v.id]; if (!C) return '';
+  if (C.cargando) return '<div class="muted" style="margin-top:4px;font-size:.74rem">⏳ Mirando las capturas…</div>';
+  if (C.err) return '<div class="err" style="margin-top:4px;font-size:.72rem">⚠ ' + esc(C.err.slice(0, 80)) + '</div>';
+  var t = clipTop(C, 1)[0]; if (!t) return '';
+  return '<div style="margin-top:4px;font-size:.76rem"><b style="color:' + (t.p >= 0.5 ? '#3ddc84' : t.p >= 0.3 ? '#ffc93c' : '#9a93ad') + '">🔍 ' + (t.p >= 0.3 ? Math.round(t.p * 100) + ' % en ' + busMmss(t.t) : 'nada parecido') + '</b></div>';
+}
+function clipBarHtml(n, st, i) {
+  var Y = st.yt || {}, v = i == null ? null : Y.res[i], C = v ? (Y.clip || {})[v.id] : null, cq = Y.clipQ != null ? Y.clipQ : (st.q || '');
+  var h = '<div style="margin:12px 0 4px;padding:10px;border-radius:10px;background:rgba(120,80,255,.12)"><div class="muted" style="font-size:.78rem;margin-bottom:6px">🔍 <b>Reconocimiento de imágenes</b>: el panel mira las capturas y marca (en verde, con su porcentaje) las que muestran lo que buscas. Entiende mejor el inglés si la palabra es rara: <i>helicopter, boat, map…</i></div>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap"><input type="text" data-bus-cq="' + n + '" value="' + esc(cq) + '" placeholder="¿Qué buscar en las capturas? (helicóptero, mapa, barco…)" style="flex:1;min-width:170px;width:auto">' +
+    (v ? '<button class="btn p s" data-bus-clip="' + n + ':' + i + '"' + (C && C.cargando ? ' disabled' : '') + '>🔍 Reconocer en este video</button>' : '<button class="btn p s" data-bus-clipall="' + n + '">🔍 Reconocer en los ' + (Y.res || []).length + ' videos</button>') + '</div>';
+  if (v && C && C.cargando) h += '<p class="muted" style="margin:8px 0 0;font-size:.82rem">⏳ Mirando las capturas… (abajo a la derecha ves el avance)</p>';
+  if (v && C && C.err) h += '<p class="err" style="margin:8px 0 0;font-size:.85rem">' + esc(C.err) + '</p>';
+  if (v && C && C.frames) {
+    var top = clipTop(C, 6), buenos = top.filter(function (f) { return f.p >= 0.3; }), M = (Y.mom || {})[v.id], L = M && M.tira && M.tira.ver;
+    if (buenos.length && L) h += '<div class="muted" style="font-size:.78rem;margin:10px 0 4px">Lo que más se parece a «' + esc(C.q) + '» (' + esc((C.frases || []).join(' / ')) + '):</div><div class="row" style="gap:6px;flex-wrap:wrap">' + buenos.map(function (f) {
+      return '<button data-bus-ytsel="' + n + ':' + i + ':' + (Math.round(f.t * 10) / 10) + '" title="Elegir este momento" style="position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:4px;outline:' + (f.p >= 0.5 ? '3px solid #3ddc84' : '2px solid #ffc93c') + '"><div style="' + tiraEstilo(L, f.t, 112) + 'border-radius:4px"></div><span style="position:absolute;left:3px;bottom:2px;font-size:.62rem;background:rgba(0,0,0,.75);color:#fff;padding:0 4px;border-radius:4px">' + busMmss(f.t) + '</span><span style="position:absolute;right:3px;top:3px;font-size:.62rem;font-weight:700;background:' + (f.p >= 0.5 ? '#3ddc84' : '#ffc93c') + ';color:#111;padding:0 4px;border-radius:4px">' + Math.round(f.p * 100) + '%</span></button>';
+    }).join('') + '</div>';
+    else h += '<p class="muted" style="margin:10px 0 0;font-size:.85rem">No veo nada parecido a «' + esc(C.q) + '» en este video' + (top.length ? ' (lo más cercano: ' + busMmss(top[0].t) + ', ' + Math.round(top[0].p * 100) + ' %)' : '') + '. Prueba con otra palabra, en inglés si no sale.</p>';
+  }
+  return h + '</div>';
+}
+function busClipPedir(n, i) {
+  var st = ARM.bus[n], Y = st.yt, v = Y.res[i], q = Y.clipQ != null ? Y.clipQ : (st.q || '');
+  return api('/api/broll/clip', { id: v.id, texto: q, en: st.en || '' }).then(function (r) { r.q = q; return r; });
+}
+function busClipCargar(n, v, r) {
+  return fetch('/api/broll/clip-resultado?key=' + encodeURIComponent(r.key)).then(function (x) { return x.json(); }).then(function (R) {
+    var Y = ARM.bus[n].yt; Y.clip = Y.clip || {};
+    if (R.error) { Y.clip[v.id] = { err: R.error }; return; }
+    var mapa = {}; (R.frames || []).forEach(function (f) { mapa[f.i] = f.p; });
+    Y.clip[v.id] = { q: r.q, frames: R.frames || [], stride: R.stride || 1, mapa: mapa, frases: R.textos || r.frases || [] };
+  });
+}
+function clipEsperar(jobId) { return new Promise(function (ok) { (function tick() { api('/api/job?id=' + jobId).then(function (j) { if (j.estado === 'corriendo') setTimeout(tick, 1500); else ok(j); }).catch(function () { setTimeout(tick, 3000); }); })(); }); }
+function busClip(n, i) { // un solo video, con su tarjeta de avance en la esquina
+  var st = ARM.bus[n], Y = st && st.yt, v = Y && Y.res && Y.res[i]; if (!v) return;
+  Y.clip = Y.clip || {}; Y.sel = Y.sel || {}; Y.clip[v.id] = { cargando: true }; pintarBus(n);
+  busClipPedir(n, i).then(function (r) {
+    if (r.error) { Y.clip[v.id] = { err: r.error }; pintarBus(n); return toast(r.error); }
+    var listo = function () { var C = Y.clip[v.id], t = C && C.frames && clipTop(C, 1)[0]; if (t && t.p >= 0.3) Y.sel[v.id] = t.t; pintarBus(n); };
+    if (r.cache) return busClipCargar(n, v, r).then(function () { listo(); toast('Ya había mirado ese video con esa palabra: aquí está el resultado.'); });
+    permisoAvisos();
+    iniciarTarea(r.job).then(function () { seguir(r.job, function (j) {
+      if (j.estado !== 'listo') { Y.clip[v.id] = { err: j.mensaje || 'No pude mirar ese video.' }; return pintarBus(n); }
+      busClipCargar(n, v, r).then(listo);
+    }); });
+  });
+}
+function busClipTodos(n) { // todos los videos de la lista, uno tras otro; al final los que tienen coincidencias salen primero
+  var st = ARM.bus[n], Y = st && st.yt; if (!Y || !Y.res || !Y.res.length) return toast('Primero busca videos en YouTube.');
+  var q = Y.clipQ != null ? Y.clipQ : (st.q || ''); if (!String(q).trim()) return toast('Escribe qué buscar en las capturas.');
+  var ids = Y.res.map(function (v) { return v.id; }), k = 0; permisoAvisos(); Y.clip = Y.clip || {}; Y.sel = Y.sel || {};
+  var ta = busTarea('Mirando los ' + ids.length + ' videos para encontrar «' + String(q).slice(0, 30) + '»', ids.length * 20, 'Armar video → parte ' + n + ' → «📺 De otros videos de YouTube»: los videos con coincidencias salen primero, con su porcentaje.', 'Video 1 de ' + ids.length + '…');
+  (function sig() {
+    if (k >= ids.length) {
+      var mejor = function (v) { var C = (Y.clip || {})[v.id], t = C && C.frames && clipTop(C, 1)[0]; return t ? t.p : -1; };
+      Y.res.sort(function (a, b) { return mejor(b) - mejor(a); }); pintarBus(n); return actFin(ta, 'listo', '');
+    }
+    var i = Y.res.map(function (v) { return v.id; }).indexOf(ids[k]), v = Y.res[i]; ta.detalle = 'Video ' + (k + 1) + ' de ' + ids.length + ': «' + v.titulo.slice(0, 40) + '»';
+    Y.clip[v.id] = { cargando: true }; pintarBus(n);
+    var sigue = function () { k++; pintarBus(n); sig(); };
+    busClipPedir(n, i).then(function (r) {
+      if (r.error) { Y.clip[v.id] = { err: r.error }; return sigue(); }
+      var fin = function () { busClipCargar(n, v, r).then(function () { var C = Y.clip[v.id], t = C && C.frames && clipTop(C, 1)[0]; if (t && t.p >= 0.3 && typeof Y.sel[v.id] !== 'number') Y.sel[v.id] = t.t; sigue(); }); };
+      if (r.cache) return fin();
+      clipEsperar(r.job).then(function (j) { if (j.estado !== 'listo') { Y.clip[v.id] = { err: j.mensaje || 'No pude mirar ese video.' }; return sigue(); } fin(); });
+    }).catch(function () { Y.clip[v.id] = { err: 'Se cortó la conexión con el panel.' }; sigue(); });
+  })();
+}
+// avisos en la esquina de abajo a la derecha (el mismo centro de actividad que usan los videos y las voces)
+function busTarea(titulo, estimado, destino, detalle) { return actAdd({ tipo: 'busqueda', titulo: titulo, estimado: estimado, destino: destino, detalle: detalle || '', estado: 'corriendo' }); }
+function busYtBuscar(n) {
+  var st = ARM.bus[n]; if (!st || !st.q) { toast('Escribe qué quieres mostrar arriba.'); return; }
+  var Y = st.yt = st.yt || {}; Y.cargando = true; Y.err = ''; Y.res = null; Y.mom = {}; Y.sel = {}; Y.abierto = null; pintarBus(n);
+  var ta = busTarea('Buscando videos en YouTube', 8, 'Armar video → parte ' + n + ' → «📺 De otros videos de YouTube»: salen los videos para que elijas.', 'Buscando «' + st.q + '»' + (Y.otros ? ' (también de otros creadores)' : ' con licencia Creative Commons') + '…');
+  fetch('/api/broll/youtube?q=' + encodeURIComponent(st.q) + (Y.otros ? '&otros=1' : '')).then(function (r) { return r.json(); }).then(function (r) {
+    Y.cargando = false; if (r.error) Y.err = r.error; Y.res = r.videos || []; pintarBus(n); actFin(ta, r.error ? 'error' : 'listo', r.error || '');
+  }).catch(function () { Y.cargando = false; Y.err = 'No pude buscar ahora.'; pintarBus(n); actFin(ta, 'error', 'No pude buscar en YouTube ahora.'); });
+}
+function busYtClaves(n) {
+  var st = ARM.bus[n] || {}, r = st.res || {}, w = [];
+  (r.claves || []).forEach(function (k) { w.push(k); });
+  String((r.interpretado || '') + ' ' + (st.q || '')).split(/\s+/).forEach(function (k) { if (k.replace(/[^\p{L}\d]/gu, '').length >= 4) w.push(k.replace(/[^\p{L}\d]/gu, '')); });
+  return w.filter(function (k, i) { return w.indexOf(k) === i; }).slice(0, 12);
+}
+function busYtMomentos(n, i) {
+  var st = ARM.bus[n], Y = st && st.yt, v = Y && Y.res && Y.res[i]; if (!v) return;
+  Y.mom = Y.mom || {};
+  if (Y.abierto === v.id) { Y.abierto = null; return pintarBus(n); } // segundo clic: cierra
+  Y.abierto = v.id;
+  if (Y.mom[v.id] && !Y.mom[v.id].error) return pintarBus(n); // ya se leyó antes
+  Y.mom[v.id] = null; pintarBus(n);
+  var ta = busTarea('Buscando los momentos de «' + v.titulo.slice(0, 40) + '»', 14, 'Armar video → parte ' + n + ' → «📺 De otros videos de YouTube»: aparecen las capturas del video para que elijas el momento.', 'Leyendo el video y sus subtítulos…');
+  busYtCargarMom(n, v).then(function (r) {
+    // un fallo de subtítulos NO es un error: las capturas siguen y, si el video no tiene subtítulos, se ofrece (o se hace sola) la transcripción del audio
+    ta.detalle = ''; actFin(ta, r.error ? 'error' : 'listo', r.error || (r.errorSubs ? 'No pude bajar los subtítulos; puedes elegir con las capturas o transcribir el audio.' : ''));
+    var i2 = (Y.res || []).map(function (x) { return x.id; }).indexOf(v.id);
+    if (!r.error && r.necesitaTrans && r.duracion && r.duracion <= 1200 && i2 >= 0) busYtTranscribir(n, i2, true); // videos de hasta 20 min: se escucha solo (≈ 3 min como mucho)
+  });
+}
+function busYtCargarMom(n, v) { // lee subtítulos / transcripción y capturas del video; guarda el resultado en Y.mom
+  var st = ARM.bus[n], Y = st.yt; Y.mom = Y.mom || {}; Y.sel = Y.sel || {};
+  return fetch('/api/broll/youtube-momentos?id=' + encodeURIComponent(v.id) + '&claves=' + encodeURIComponent(busYtClaves(n).join(',')) + '&q=' + encodeURIComponent(st.q || '')).then(function (r) { return r.json(); }).then(function (r) {
+    Y.mom[v.id] = r; if (r.hits && r.hits.length && !r.error) Y.sel[v.id] = r.hits[0].t; pintarBus(n); return r;
+  }).catch(function () { var r = { error: 'No pude leer ese video.', hits: [] }; Y.mom[v.id] = r; pintarBus(n); return r; });
+}
+function busYtTranscribir(n, i, auto) { // «escucha» el audio del video con Whisper cuando no hay subtítulos (trabajo con su tarjeta de avance)
+  var st = ARM.bus[n], Y = st && st.yt, v = Y && Y.res && Y.res[i]; if (!v) return;
+  Y.trans = Y.trans || {}; if (Y.trans[v.id] && Y.trans[v.id].cargando) return;
+  Y.trans[v.id] = { cargando: true }; pintarBus(n); permisoAvisos();
+  var listo = function () { delete Y.trans[v.id]; return busYtCargarMom(n, v); };
+  api('/api/broll/transcribir', { id: v.id }).then(function (r) {
+    if (r.error) { Y.trans[v.id] = { err: r.error }; pintarBus(n); return toast(r.error); }
+    if (r.cache) return listo();
+    iniciarTarea(r.job).then(function () { seguir(r.job, function (j) {
+      if (j.estado !== 'listo') { Y.trans[v.id] = { err: j.mensaje || 'No pude escuchar ese video.' }; return pintarBus(n); }
+      listo();
+    }); });
+  }).catch(function () { Y.trans[v.id] = { err: 'Se cortó la conexión con el panel.' }; pintarBus(n); });
+}
+function busYtUsar(n, i) {
+  var st = ARM.bus[n], Y = st && st.yt, v = Y && Y.res && Y.res[i], p = busParte(n); if (!v || !p) return;
+  var t0 = (Y.sel || {})[v.id]; if (typeof t0 !== 'number') return toast('Elige un momento primero.');
+  if (p.broll && !confirm('La parte ' + n + ' ya tiene una imagen o video. ¿Reemplazarla? (solo cambia la copia que está dentro del panel)')) return;
+  var acepto = false;
+  if (!v.cc) { if (!confirm('Este video es de OTRO creador y tiene la licencia normal de YouTube (no Creative Commons).\n\nCortar un tramo suyo puede traerte un reclamo de derechos de autor o quitarte la monetización del video. El crédito del canal saldrá en el video.\n\n¿Quieres usarlo de todas formas?')) return; acepto = true; }
+  permisoAvisos(); st.ocupado = 'Bajando ' + (st.dur || 6) + ' s de «' + v.titulo.slice(0, 50) + '» desde ' + busMmss(t0) + '… (puede tardar medio minuto)'; pintarBus(n);
+  var ta = busTarea('Bajando ' + (st.dur || 6) + ' s de «' + v.titulo.slice(0, 40) + '»', 35, 'Armar video → parte ' + n + ': el clip queda como b-roll, con el crédito del canal.', 'Descargando solo ese tramo (desde ' + busMmss(t0) + ')…');
+  api('/api/broll/usar-youtube', { idea: ARM.idea, parte: n, id: v.id, t0: t0, dur: st.dur || 6, acepto: acepto }).then(function (r) {
+    st.ocupado = ''; if (r.error) { st.err = r.error; pintarBus(n); actFin(ta, 'error', r.error); return toast(r.error); }
+    toast('Listo: el clip de YouTube quedó en la parte ' + n + ' (el crédito sale solo en el video)'); actFin(ta, 'listo', ''); cargarArmar();
+  }).catch(function () { st.ocupado = ''; pintarBus(n); actFin(ta, 'error', 'Se cortó la conexión con el panel.'); });
+}
+function busAbrir(n, q, enc) {
+  var p = busParte(n); if (!p) return;
+  var st = ARM.bus[n] = ARM.bus[n] || { dur: 6 }, sug = p.sug || {}, c0 = (sug.consultas || [])[0];
+  st.abierto = true; st.usaSug = !q;
+  st.q = q || (c0 ? c0.etq : (sug.claves && sug.claves[0]) || ''); st.en = enc || (!q && c0 ? c0.en : '');
+  if (!st.q) { st.res = null; st.err = ''; pintarBus(n); return Promise.resolve(); }
+  return busBuscar(n);
+}
+function busBuscar(n) {
+  var st = ARM.bus[n], p = busParte(n); if (!st || !st.q) { if (st) { st.err = 'Escribe qué quieres mostrar.'; pintarBus(n); } return Promise.resolve(); }
+  var sug = (p && p.sug) || {};
+  st.cargando = true; st.res = null; st.err = ''; pintarBus(n);
+  var u = '/api/broll/buscar?q=' + encodeURIComponent(st.q) + (st.en ? '&en=' + encodeURIComponent(st.en) : '') + (st.usaSug && (sug.claves || []).length ? '&claves=' + encodeURIComponent(sug.claves.join(',')) : '') + (st.usaSug && sug.modo === 'propia' && !(sug.consultas || []).length ? '&internet=0' : '');
+  return fetch(u).then(function (r) { return r.json(); }).then(function (r) {
+    st.cargando = false; if (r.error) st.err = r.error; else st.res = r; pintarBus(n);
+  }).catch(function () { st.cargando = false; st.err = 'No pude buscar ahora. ¿Sigue abierto el panel?'; pintarBus(n); });
+}
+function busUsar(n, que, idx) {
+  var st = ARM.bus[n], p = busParte(n); if (!st || !st.res || !p) return;
+  if (p.broll && !confirm('La parte ' + n + ' ya tiene una imagen o video. ¿Reemplazarla? (solo cambia la copia que está dentro del panel; tu archivo original no se toca)')) return;
+  permisoAvisos();
+  if (que === 'net') {
+    var x = st.res.internet[idx]; if (!x) return;
+    st.ocupado = 'Bajando «' + x.titulo + '»…'; pintarBus(n);
+    api('/api/broll/usar', { idea: ARM.idea, parte: n, url: x.url, titulo: x.titulo, autor: x.autor, licencia: x.licencia, pagina: x.pagina, requiereCredito: x.requiereCredito }).then(function (r) {
+      st.ocupado = ''; if (r.error) { st.err = r.error; pintarBus(n); return toast(r.error); }
+      toast('Listo: la imagen quedó en la parte ' + n + (x.requiereCredito ? ' (el crédito sale solo en el video)' : '')); cargarArmar();
+    });
+  } else {
+    var h = st.res.directos.hits[idx]; if (!h) return;
+    st.ocupado = 'Cortando ' + (st.dur || 6) + ' s de «' + h.directo + '» en ' + busMmss(h.t0) + '… (unos segundos)'; pintarBus(n);
+    api('/api/broll/usar-directo', { idea: ARM.idea, parte: n, dir: h.dir, t0: h.t0, dur: st.dur || 6 }).then(function (r) {
+      st.ocupado = ''; if (r.error) { st.err = r.error; pintarBus(n); return toast(r.error); }
+      toast('Listo: el clip quedó en la parte ' + n); cargarArmar();
+    });
+  }
+}
+function busTodas() {
+  var pend = ((ARM.data && ARM.data.partes) || []).filter(function (p) { return !p.broll; });
+  var m = function (t) { var c = $('#bus-todas'); if (c) c.textContent = t; };
+  if (!pend.length) return m('Todas las partes ya tienen imagen.');
+  var i = 0; m('Buscando 1 de ' + pend.length + '…');
+  (function sig() {
+    if (i >= pend.length || S.vista !== 'armar') return m(S.vista === 'armar' ? 'Listo: mira cada parte y elige con «Usar».' : '');
+    var n = pend[i++].n; m('Buscando ' + i + ' de ' + pend.length + '…');
+    busAbrir(n).then(function () { setTimeout(sig, 900); });
+  })();
+}
+document.addEventListener('click', function (e) {
+  var t = e.target.closest ? e.target.closest('[data-bus-abrir],[data-bus-go],[data-bus-cerrar],[data-bus-sug],[data-bus-usar],[data-bus-dir],[data-bus-todas],[data-bus-yt],[data-bus-ytm],[data-bus-ytsel],[data-bus-ytusar],[data-bus-ytc],[data-bus-clip],[data-bus-clipall],[data-bus-trans]') : null; if (!t) return;
+  var D = t.dataset;
+  if (D.busYt) return busYtBuscar(+D.busYt);
+  if (D.busTrans) { var tt = D.busTrans.split(':'); return busYtTranscribir(+tt[0], +tt[1], false); }
+  if (D.busClip) { var c1 = D.busClip.split(':'); return busClip(+c1[0], +c1[1]); }
+  if (D.busClipall) return busClipTodos(+D.busClipall);
+  if (D.busYtm) { var y1 = D.busYtm.split(':'); return busYtMomentos(+y1[0], +y1[1]); }
+  if (D.busYtsel) { var y2 = D.busYtsel.split(':'), s2 = ARM.bus[+y2[0]], v2 = s2.yt.res[+y2[1]]; s2.yt.sel = s2.yt.sel || {}; s2.yt.sel[v2.id] = parseFloat(y2[2]); return pintarBus(+y2[0]); }
+  if (D.busYtc) { var s4 = ARM.bus[+D.busYtc]; s4.yt.abierto = null; return pintarBus(+D.busYtc); }
+  if (D.busYtusar) { var y3 = D.busYtusar.split(':'); return busYtUsar(+y3[0], +y3[1]); }
+  if (D.busTodas) return busTodas();
+  if (D.busAbrir) { var n0 = +D.busAbrir; if (ARM.bus[n0] && ARM.bus[n0].abierto) { ARM.bus[n0].abierto = false; return pintarBus(n0); } return busAbrir(n0); }
+  if (D.busCerrar) { var n1 = +D.busCerrar; ARM.bus[n1].abierto = false; return pintarBus(n1); }
+  if (D.busGo) { var n2 = +D.busGo, inp = document.querySelector('[data-bus-q="' + n2 + '"]'), st2 = ARM.bus[n2]; if (!st2) return; var nuevo = inp ? inp.value.trim() : st2.q; if (nuevo !== st2.q) { st2.usaSug = false; st2.en = ''; } st2.q = nuevo; return busBuscar(n2); }
+  if (D.busSug) { var a = D.busSug.split(':'), nn = +a[0], c = ((busParte(nn) || {}).sug || {}).consultas[+a[1]]; if (!c) return; var st3 = ARM.bus[nn]; st3.usaSug = true; st3.q = c.etq; st3.en = c.en; return busBuscar(nn); }
+  if (D.busUsar) { var b = D.busUsar.split(':'); return busUsar(+b[0], 'net', +b[1]); }
+  if (D.busDir) { var b2 = D.busDir.split(':'); return busUsar(+b2[0], 'dir', +b2[1]); }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.busCq) { e.preventDefault(); var sq = ARM.bus[+e.target.dataset.busCq]; if (sq) { sq.yt = sq.yt || {}; sq.yt.clipQ = e.target.value; } var bq = e.target.parentElement.querySelector('[data-bus-clip],[data-bus-clipall]'); if (bq) bq.click(); return; }
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.busQ) { e.preventDefault(); var n = +e.target.dataset.busQ, st = ARM.bus[n]; if (!st) return; var v = e.target.value.trim(); if (v !== st.q) { st.usaSug = false; st.en = ''; } st.q = v; busBuscar(n); }
+});
+document.addEventListener('change', function (e) {
+  if (e.target.dataset && e.target.dataset.busDur) { var st = ARM.bus[+e.target.dataset.busDur]; if (st) st.dur = +e.target.value; }
+  if (e.target.dataset && e.target.dataset.busCq) { var s5 = ARM.bus[+e.target.dataset.busCq]; if (s5) { s5.yt = s5.yt || {}; s5.yt.clipQ = e.target.value; } }
+  if (e.target.dataset && e.target.dataset.busOtros) { var s1 = ARM.bus[+e.target.dataset.busOtros]; if (s1) { s1.yt = s1.yt || {}; s1.yt.otros = e.target.checked; } }
+  if (e.target.dataset && e.target.dataset.busYtt) { // minuto escrito a mano (m:ss o h:mm:ss)
+    var a = e.target.dataset.busYtt.split(':'), s3 = ARM.bus[+a[0]], v3 = s3 && s3.yt.res[+a[1]], pt = e.target.value.trim().split(':').map(Number);
+    if (v3 && pt.length && pt.every(function (x) { return isFinite(x) && x >= 0; })) { s3.yt.sel[v3.id] = pt.reduce(function (z, x) { return z * 60 + x; }, 0); pintarBus(+a[0]); }
+  }
+});
+function armarSubir(n, f) {
+  if (!f) return; permisoAvisos();
+  var m = function (h) { var c = $('#ar-up-' + n); if (c) c.innerHTML = h; };
+  m('⏳ Cargando «' + esc(f.name) + '»… 0 %');
+  subirA('/api/armar/subir', f.name, f, function (p) { m('⏳ Cargando «' + esc(f.name) + '»… ' + p + ' %'); }, function (r) {
+    if (!r.ok) { m('<span class="err">' + esc(r.error || 'No se pudo cargar.') + '</span>'); return toast(r.error || 'No se pudo cargar.'); }
+    toast('Imagen de la parte ' + n + ' cargada'); cargarArmar();
+  }, '&idea=' + encodeURIComponent(ARM.idea || 'libre') + '&parte=' + n);
+}
+function armarLogoMsg(h) { var c = $('#ar-logomsg'); if (c) c.innerHTML = h; }
+function armarSubirLogo(f) {
+  if (!f) return; armarLogoMsg('⏳ Cargando «' + esc(f.name) + '»…');
+  subirA('/api/armar/logo', f.name, f, function () { }, function (r) { if (!r.ok) { armarLogoMsg('<span class="err">' + esc(r.error || 'No se pudo cargar.') + '</span>'); return toast(r.error || 'No se pudo cargar.'); } toast('Logo cargado'); cargarArmar(); });
+}
+document.addEventListener('click', function (e) {
+  if (e.target.closest && e.target.closest('[data-ar-logolibre]')) {
+    if (!confirm('Voy a bajar de Wikimedia Commons el logo de GTA VI con licencia libre (una imagen pequeña) y guardarlo en tu carpeta 9_VIDEOS\\recursos. ¿Lo bajo?')) return;
+    armarLogoMsg('⏳ Bajando el logo…');
+    api('/api/armar/logo-libre', {}).then(function (r) { if (r.error) { armarLogoMsg('<span class="err">' + esc(r.error) + '</span>'); return toast(r.error); } toast('Logo listo: «' + r.titulo + '» (' + r.licencia + ')'); cargarArmar(); });
+    return;
+  }
+  if (e.target.closest && e.target.closest('[data-ar-logoquitar]')) { api('/api/armar/logo-quitar', {}).then(function (r) { if (r.error) return toast(r.error); toast('Logo quitado'); cargarArmar(); }); }
+});
+function armarSubirVoz(f) {
+  if (!f) return; permisoAvisos();
+  var limpiar = $('#ar-limpiar') ? $('#ar-limpiar').checked : true;
+  var m = function (h) { var c = $('#ar-vup'); if (c) c.innerHTML = h; };
+  m('⏳ Cargando «' + esc(f.name) + '»… 0 %');
+  subirA('/api/voz/subir', f.name, f, function (p) { m('⏳ Cargando «' + esc(f.name) + '»… ' + p + ' %'); }, function (r) {
+    if (!r.ok) { m('<span class="err">' + esc(r.error || 'No se pudo cargar.') + '</span>'); return toast(r.error || 'No se pudo cargar.'); }
+    m('');
+    if (!limpiar) { ARM.vozNombre = r.nombre; toast('Audio cargado'); return cargarArmar(); }
+    api('/api/voz/limpiar', { archivo: r.nombre, nivel: 'normal' }).then(function (r2) {
+      if (r2.error) return toast(r2.error);
+      toast('Audio cargado. Lo estoy limpiando; te aviso cuando termine (abajo a la derecha).');
+      iniciarTarea(r2.job).then(function () { seguir(r2.job, function (j) { if (j.estado === 'listo' && j.resultado) ARM.voz = j.resultado; if (S.vista === 'armar') cargarArmar(); }); });
+    });
+  });
+}
+function armarSubirReferencia(f) {
+  if (!f) return; permisoAvisos();
+  var m = function (h) { var c = $('#ar-rup'); if (c) c.innerHTML = h; };
+  m('⏳ Cargando «' + esc(f.name) + '»… 0 %');
+  subirA('/api/armar/referencia', f.name, f, function (p) { m('⏳ Cargando «' + esc(f.name) + '»… ' + p + ' %'); }, function (r) {
+    if (!r.ok) { m('<span class="err">' + esc(r.error || 'No se pudo cargar.') + '</span>'); return toast(r.error || 'No se pudo cargar.'); }
+    aviso('Video de referencia cargado: «' + r.nombre + '»', 'Armar video → «Video de referencia». Dile a Claude en el chat que ya lo subiste para que lo estudie.'); cargarArmar();
+  });
+}
+document.addEventListener('change', function (e) {
+  var lf = e.target.closest ? e.target.closest('[data-ar-logofile]') : null; if (lf) { armarSubirLogo(lf.files[0]); lf.value = ''; return; }
+  var vf = e.target.closest ? e.target.closest('[data-ar-vozfile]') : null; if (vf) { armarSubirVoz(vf.files[0]); vf.value = ''; return; }
+  var rf = e.target.closest ? e.target.closest('[data-ar-reffile]') : null; if (rf) { armarSubirReferencia(rf.files[0]); rf.value = ''; return; }
+  if (e.target.id === 'ar-idea') { ARM.idea = e.target.value; ARM.bus = {}; cargarArmar(); return; }
+  if (e.target.id === 'ar-voz') { ARM.voz = e.target.value; pintarArmar(); return; }
+  var fi = e.target.closest ? e.target.closest('[data-ar-file]') : null; if (fi) { armarSubir(+fi.dataset.arFile, fi.files[0]); fi.value = ''; }
+});
+document.addEventListener('click', function (e) {
+  var q = e.target.closest('[data-ar-quitar]'); if (q) { api('/api/armar/quitar', { idea: ARM.idea || 'libre', parte: +q.dataset.arQuitar }).then(function (r) { if (r && r.error) return toast(r.error); toast('Imagen quitada'); cargarArmar(); }); return; }
+  var cr = e.target.closest('[data-ar-crear]');
+  if (cr && !cr.disabled) {
+    permisoAvisos(); cr.disabled = true;
+    api('/api/armar/crear', { idea: ARM.idea || 'libre', voz: ARM.voz, calidad: cr.dataset.arCrear, subs: $('#ar-subs').checked, sfx: $('#ar-sfx').checked, flash: $('#ar-flash').checked, poses: $('#ar-poses').checked && !$('#ar-poses').disabled, tamano: $('#ar-tam').value, estilo: $('#ar-estilo').value, acortar: $('#ar-acortar').checked, musica: $('#ar-musica').value, musicaDb: +$('#ar-musdb').value, sfxNivel: $('#ar-sfxn').value, cierre: $('#ar-cierre').checked ? { palabra: $('#ar-cpal').value, texto: $('#ar-ctxt').value, nombre: $('#ar-cnom').value } : null, logo: !!($('#ar-logo') && $('#ar-logo').checked && !$('#ar-logo').disabled), apertura: $('#ar-ap').value }).then(function (r) {
+      cr.disabled = false; if (r.error) return toast(r.error);
+      toast('Empecé a armar el video. Te aviso cuando termine (abajo a la derecha) y queda en «Mis videos armados».');
+      iniciarTarea(r.job).then(function () { seguir(r.job, function () { if (S.vista === 'armar') cargarArmar(); }); });
+    });
+  }
+});
+function vPronto(v) {
+  var t = { avatar: ['Avatar', 'La calavera del tatuaje de Jason como personaje que habla con tu voz (la boca se mueve con el audio).'] }[S.vista];
+  v.innerHTML = '<h1>' + t[0] + '</h1><p class="sub">Todavía no está en esta primera versión.</p><div class="card vidrio">' + esc(t[1]) + '</div>';
+}
+
+saludo(); riel();
+$('#view').innerHTML = '<div class="card vidrio"><h3>Cargando tus directos…</h3><p class="muted" style="margin:0">La primera vez del día puede tardar unos segundos.</p></div>';
+function falloCarga(e) {
+  $('#view').innerHTML = '<div class="card vidrio"><h3 class="err">No pude hablar con el servidor del panel</h3><p class="muted">Revisa que la ventana minimizada <b>«Servidor del panel»</b> siga abierta (está en la barra de tareas). Si la cerraste, abre otra vez <b>ABRIR_PANEL.bat</b>. Si sale un error en esa ventana, mándale una captura a Claude.</p><button class="btn p" onclick="location.reload()">Reintentar</button></div>';
+}
+api('/api/config').then(function (c) { S.cfg = c; aplicarTema(); riel(); }).catch(function () { });
+cargarDirectos().then(function () { fondo(); pintar(); }).catch(falloCarga);
+// si el panel se recargó con trabajos todavía corriendo en el servidor, se vuelven a mostrar y se siguen
+api('/api/jobs').then(function (l) {
+  (l || []).filter(function (j) { return j.estado === 'corriendo' && !ACT.some(function (a) { return a.job === j.id; }); }).forEach(function (j) {
+    var a = actAdd({ tipo: j.tipo, titulo: j.titulo || 'Trabajo en marcha', estimado: j.estimado, destino: j.destino, estado: 'corriendo', job: j.id, inicio: j.inicio, accion: accionPara(j) });
+    JOBACT[j.id] = a; seguir(j.id);
+  });
+}).catch(function () { });
+campana(); renderAct(true);
+window.addEventListener('unhandledrejection', function () { if (!S.directos.length && $('#view').textContent.indexOf('Cargando') >= 0) falloCarga(); });
+</script>
+</body>
+</html>

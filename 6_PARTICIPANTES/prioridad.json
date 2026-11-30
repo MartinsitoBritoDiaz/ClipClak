@@ -1,0 +1,12 @@
+{
+  "_ayuda": "Participantes a priorizar (hoy son tema). NO se ignora a los demás: si en un momento se dicen estos nombres, el momento suma puntos extra. Edita esta lista cuando cambie quién está en tendencia. 'nombres' = cómo los llaman en voz alta (sin acentos, en minúscula).",
+  "bonoPorNombre": 0.25,
+  "maximoBono": 0.5,
+  "personas": [
+    { "persona": "Vanessa (Valu) Valcárcel", "nombres": ["vanessa", "valu", "valcarcel"] },
+    { "persona": "Manuel Conet", "nombres": ["manuel", "conet"] },
+    { "persona": "Las Mellas", "nombres": ["mella", "mellas", "gemela", "gemelas"] },
+    { "persona": "Bororo", "nombres": ["bororo"] },
+    { "persona": "Monchy Cadenas", "nombres": ["monchy", "cadena", "cadenas"] }
+  ]
+}

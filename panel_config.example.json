@@ -1,0 +1,16 @@
+{
+ "nombre": "Casa Clips",
+ "tema": "neon",
+ "grabacion": {
+  "calidad": "360p",
+  "ventanaHoras": 24,
+  "discoMinimoGB": 10
+ },
+ "resolucionSalida": 1440,
+ "overlayLayout": "alternar",
+ "claveRed": "CAMBIA_ESTA_CLAVE",
+ "retencionClipsHoras": 2,
+ "retencionMemesHoras": 2,
+ "retencionMemesDesde": "2026-11-27T04:42:23.428607+00:00",
+ "maxClipsSinCola": 15
+}
