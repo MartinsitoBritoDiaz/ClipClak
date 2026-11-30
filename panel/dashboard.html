@@ -63,6 +63,10 @@ video{max-width:100%}
 .btn.s{padding:6px 10px;font-size:12px}
 .btn.az{background:var(--azul)}
 .btn.ok{background:var(--ok);color:var(--noche)}
+.rd-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.rd-k div{background:var(--panel);border:1px solid var(--panel2);border-radius:14px;padding:12px 14px}.rd-k b{display:block;font:700 22px 'Poppins',sans-serif}.rd-k span{font-size:12px;opacity:.7}
+.rd-i{border-left:4px solid var(--azul,#4C6FFF);background:var(--panel);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.45}.rd-i.ok{border-color:#3DDC84}.rd-i.warn,.rd-i.aviso{border-color:#F2C14E}
+.rd-g{background:var(--panel);border:1px solid var(--panel2);border-radius:14px;padding:12px 14px;margin:10px 0}.rd-g h4{margin:0 0 8px;font-size:14px}.rd-f{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;margin:6px 0}.rd-f i{display:block;height:8px;border-radius:4px;background:var(--azul,#4C6FFF)}.rd-f small{opacity:.65}
+.rd-r{display:flex;gap:10px;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--panel2);border-radius:12px;padding:10px 12px;margin:8px 0;text-decoration:none;color:inherit;min-height:44px}.rd-r b{font-size:14px}.rd-r span{font-size:12px;opacity:.7;display:block}.rd-r em{font:800 15px 'JetBrains Mono',monospace;font-style:normal;white-space:nowrap}
 .valor{font:800 12px 'JetBrains Mono',monospace;padding:4px 9px;border-radius:8px;color:var(--noche);cursor:default}
 .valor.alto{background:#3DDC84}.valor.medio{background:#F2C14E}.valor.bajo{background:#FF8A80}.valor.pend{background:var(--panel2);color:var(--texto,#ccc)}
 .rank{background:var(--panel);border:2px solid var(--panel2);border-radius:16px;padding:12px 14px;margin-bottom:14px;display:none}
@@ -311,6 +315,7 @@ h2 .n{font:500 12px 'Poppins',sans-serif;background:#1B2030;color:#9BA2B5}
 .vz-cnt{font-size:12px;color:#8B92A5}
 @media(max-width:820px){.vz-cuerpo{grid-template-columns:1fr;grid-template-rows:minmax(0,42vh) minmax(0,1fr);overflow:auto}.vz-lado{border-left:0;border-top:1px solid var(--linea)}.vz-medio{padding:10px}.vz-top{padding:8px 12px}}
 </style>
+<script>if(/[?&]demo=1/.test(location.search)){document.head.insertAdjacentHTML('beforeend','<style>video,img:not(.logo-fijo),canvas{filter:blur(16px) saturate(.8)}</style>')}</script>
 </head><body><div class="shell">
 <aside class="side" id="side">
   <div class="brand"><svg class="logo" viewBox="0 0 228 164" aria-hidden="true"><path d="M32 4H188A28 28 0 0 1 216 32V96A28 28 0 0 1 188 124H90L36 154L50 124H32A28 28 0 0 1 4 96V32A28 28 0 0 1 32 4Z" transform="translate(8 8)" fill="#2F5BFF" stroke="#2F5BFF" stroke-width="6" stroke-linejoin="round"/><path d="M32 4H188A28 28 0 0 1 216 32V96A28 28 0 0 1 188 124H90L36 154L50 124H32A28 28 0 0 1 4 96V32A28 28 0 0 1 32 4Z" fill="#E0102F" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><text x="110" y="58" text-anchor="middle" fill="#fff" style="font:italic 900 34px Archivo;font-stretch:80%">NO CORRE</text><text x="110" y="104" text-anchor="middle" fill="#fff" style="font:italic 900 50px Archivo;font-stretch:112%">A NA’</text></svg><div><b>No Corre a Na’</b><span>Panel de clips</span></div></div>
@@ -912,6 +917,24 @@ function pintarRanking(clips) {
   const it = (c) => `<div class="it" data-ir="${esc(c.id)}"><b class="valor ${c.valor.puntos >= 68 ? 'alto' : c.valor.puntos >= 58 ? 'medio' : 'bajo'}">${c.valor.puntos}</b><span>${esc((c.titulo || c.id).slice(0, 34))}</span></div>`;
   el.style.display = 'block';
   el.innerHTML = `<h4>🔥 Los que creo que más van a gustar</h4><div class="fila">${con.slice(0, 4).map(it).join('')}</div><h4>🧊 Los que menos</h4><div class="fila">${con.slice(-3).reverse().map(it).join('')}</div><div class="meta">Es un estimado: mira el movimiento, el audio, cuánta gente sale y lo que dicen. Pasa el dedo por la puntuación para ver por qué.</div>`;
+}
+
+let firmaRend = '';
+const nf = (n) => Number(n || 0).toLocaleString('es-DO');
+async function cargarRend() {
+  const box = $('#rendBox'); if (!box) return;
+  let d; try { d = await (await fetch('/api/rendimiento')).json(); } catch { if (!firmaRend) box.textContent = 'No pude cargar el rendimiento. Reintenta en un momento.'; return; }
+  if (!d || d.error || !d.totales) { box.textContent = (d && d.error) || 'Todavía no hay datos de Instagram. Toca «Actualizar».'; return; }
+  const firma = d.leido + ':' + d.totales.reels; if (firma === firmaRend) return; firmaRend = firma;
+  const t = d.totales, pf = d.perfil || {};
+  const maxP = (arr) => Math.max(1, ...arr.map((x) => x.mediana || 0));
+  const grupos = Object.entries(d.grupos || {}).map(([nom, arr]) => `<div class="rd-g"><h4>${esc(nom)}</h4>${arr.filter((x) => !x.chica).sort((a, b) => b.mediana - a.mediana).map((x) => `<div class="rd-f"><span>${esc(x.nombre)} <small>(${x.n})</small></span><i style="width:${Math.max(4, Math.round(100 * x.mediana / maxP(arr)))}%"></i><b>${nf(x.mediana)}</b></div>`).join('') || '<small>Pocos datos todavía.</small>'}<small>Vistas típicas (mediana). Entre paréntesis, cuántos reels.</small></div>`).join('');
+  const top = [...(d.reels || [])].sort((a, b) => b.vistas - a.vistas).slice(0, 10);
+  box.innerHTML = `<div class="fila" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><b>@${esc(pf.usuario || '')}</b> · ${nf(pf.seguidores)} seguidores<br><small style="opacity:.65">Actualizado ${esc(new Date(d.leido).toLocaleString('es-DO'))}</small></div><button class="btn s" id="rendAct">Actualizar</button></div>
+    <div class="rd-k"><div><b>${nf(t.reels)}</b><span>reels medidos</span></div><div><b>${nf(t.vistas)}</b><span>vistas en total</span></div><div><b>${nf(t.mediana)}</b><span>vistas de un reel típico</span></div><div><b>${nf(t.guardados)}</b><span>guardados</span></div></div>
+    ${(d.insights || []).map((i) => `<div class="rd-i ${esc(i.nivel || '')}">${esc(i.texto)}</div>`).join('')}
+    <h3>Qué tipo de reel rinde más</h3>${grupos}
+    <h3>Los 10 con más vistas</h3>${top.map((r) => `<a class="rd-r" href="${esc(r.enlace)}" target="_blank" rel="noopener"><div><b>${esc(r.titulo || 'Sin título')}</b><span>${esc(r.tipo || '')} · se quedan ${r.retencion != null ? r.retencion + ' %' : '—'}</span></div><em>${nf(r.vistas)}</em></a>`).join('')}`;
 }
 function vzRefrescar() {
   if (!VZ.abierto || VZ.tipo !== 'clip') return;
